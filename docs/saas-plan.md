@@ -19,6 +19,7 @@ Goal: earn money with the video skills. The customer pastes the URL of a site or
 | Director's card | The agent writes 2. The customer chooses 1 with a click | The click is a real approval, so `check_director_card.py` passes with no change |
 | Agent runtime | Claude Agent SDK in the worker container, one working folder per job | See 2.1 |
 | Skills and assets | Versioned copy with a lock file (`vendor.lock.json`) | See 2.2 |
+| Backend framework | Effect 4 in the worker: services as Layers, typed errors, stages as Effect programs | Asked by Martín on 2026-12-11 |
 | Queue | pg-boss | The SaaS already needs Postgres. No Redis. Low volume, jobs of minutes |
 | Deployment | 1 Droplet with Docker Compose (web, worker, Postgres, Caddy) + Spaces | Lowest cost for the MVP. Managed Postgres when there are paying customers |
 
@@ -109,7 +110,7 @@ fixtures/site/           fictional test site
 | Check | Result on 2026-12-11 |
 | --- | --- |
 | `pnpm typecheck` | 0 errors |
-| `pnpm test` | 23 pass, 0 fail |
+| `pnpm test` | 26 pass, 0 fail |
 | `pnpm e2e <fixture>` (no database) | Done: MP4 written |
 | `pnpm e2e <fixture> --queue` (Postgres + pg-boss) | Done in 178 s: all states in order, emails `choose` and `ready` in the outbox |
 | `ffprobe` on the MP4 | h264 + aac, 1080 × 1920, 30 fps, 20.01 s |
@@ -126,6 +127,7 @@ Render time on 2 CPU cores: previz 42 s, final 96-100 s.
 | Music: `sound-designer` `soundtrack.py` (FluidSynth), fallback `compose.py` | Music stems synthesized with numpy. SFX, mix helpers and master from `soundlib.py` | FluidSynth could not be installed in the build workspace, so that path could not be tested. The Dockerfile does not install it |
 | Master at -1 dBTP | Master at -2 dBTP | The AAC encode raised the true peak from -1.1 to -0.8 dBTP and the final check failed |
 | The job starts on submit | The job starts when the customer opens the email link | Without this, anyone can spend compute with the email of another person |
+| Plain async worker | Worker rewritten with Effect 4 (`apps/worker/src`) | Asked by Martín. The packages and the Next.js server code stay plain async |
 | Critique with the 4 previz roles | Done only by `SdkRunner`. `FixtureRunner` runs rule checks only | The roles need the LLM |
 
 ## 10. Open items
