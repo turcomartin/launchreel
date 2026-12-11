@@ -1,0 +1,17 @@
+{
+  "name": "@launchreel/render",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "bundle": "tsx src/cli.ts bundle",
+    "typecheck": "tsc -p .",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@launchreel/reel-template": "workspace:*",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "sharp": "^0.34.0"
+  }
+}

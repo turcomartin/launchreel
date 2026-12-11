@@ -1,0 +1,25 @@
+{
+  "name": "launchreel",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sync-vendor": "node scripts/sync-vendor.mjs",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "migrate": "pnpm --filter @launchreel/db migrate",
+    "e2e": "pnpm --filter @launchreel/worker e2e",
+    "worker": "pnpm --filter @launchreel/worker start",
+    "web": "pnpm --filter @launchreel/web dev",
+    "smoke:web": "node scripts/web-smoke.mjs"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "@types/node": "^22.10.0",
+    "playwright": "1.63.0"
+  }
+}

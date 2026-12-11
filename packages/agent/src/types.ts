@@ -1,0 +1,79 @@
+import { z } from 'zod';
+import type { Capture } from '@launchreel/capture';
+import type { ReelSpec } from '@launchreel/reel-template/spec';
+
+/** The Director's card of the video-producer skill (templates/DIRECTOR.md). One line per field. */
+const line = (min: number, max = 400) => z.string().trim().min(min).max(max).refine((s) => !s.includes('\n'), 'one line only');
+export const DirectorCard = z.object({
+  id: z.enum(['A', 'B']),
+  title: line(3, 60),
+  IDEA: line(8).refine((s) => s.split(/\s+/).length >= 4, 'IDEA needs one full sentence'),
+  FEELING: line(3, 80),
+  IMAGE: line(8),
+  SOUND: line(5),
+  ARC: line(8).refine((s) => /\d/.test(s), 'ARC needs seconds for each beat'),
+  MOOD: line(3),
+  NEVER: line(2),
+});
+export type DirectorCard = z.infer<typeof DirectorCard>;
+export const CardPair = z.tuple([DirectorCard, DirectorCard]).refine(([a, b]) => a.id === 'A' && b.id === 'B' && a.IDEA !== b.IDEA, 'need card A and card B with different ideas');
+
+/** DIRECTOR.md in the format that check_director_card.py reads (KEY: value on one line). */
+export function cardToMarkdown(card: DirectorCard, approval?: { words: string; date: string }): string {
+  const keys = ['IDEA', 'FEELING', 'IMAGE', 'SOUND', 'ARC', 'MOOD', 'NEVER'] as const;
+  return [
+    `# Director's card`,
+    '',
+    `Option ${card.id}: ${card.title}. Written by the agent from the customer's site. The customer chose it.`,
+    '',
+    ...keys.map((k) => `${k}: ${card[k]}`),
+    '',
+    '## Approval',
+    `APPROVED_BY_USER: ${approval ? `${approval.words} (${approval.date})` : ''}`,
+    '',
+  ].join('\n');
+}
+
+export const Fix = z.object({
+  role: z.string().min(1),
+  issue: z.string().min(1),
+  change: z.string().min(1),
+  /** Dot path of the spec field this fix changes, for example "scenes.name.label". */
+  field: z.string().optional(),
+});
+export type Fix = z.infer<typeof Fix>;
+
+export type Usage = { engine: string; costUsd?: number; inputTokens?: number; outputTokens?: number; turns?: number; seconds: number };
+export type JobCtx = { jobDir: string; capture: Capture; log?: (m: string) => void };
+/** `dir` is the critique folder: brief.md, stills/, cuts/, contact.jpg, audio.txt, audio.png, qc.txt. */
+export type CritiqueInputs = { dir: string; audioReport: string };
+
+export interface AgentRunner {
+  readonly name: string;
+  /** Two complete Director's cards. The customer picks one. */
+  draftCards(ctx: JobCtx): Promise<{ cards: [DirectorCard, DirectorCard]; usage: Usage }>;
+  /** Shot list + ReelSpec for the chosen card. */
+  writeSpec(ctx: JobCtx, card: DirectorCard): Promise<{ spec: ReelSpec; shotList: string; usage: Usage }>;
+  /** One critique round on the previz. Returns the fix list and the spec with the fixes applied. */
+  critique(ctx: JobCtx, card: DirectorCard, spec: ReelSpec, inputs: CritiqueInputs): Promise<{ fixes: Fix[]; spec: ReelSpec; usage: Usage }>;
+}
+
+/** The brief every critic gets, word for word (video-critique section 3). */
+export function critiqueBrief(card: DirectorCard, spec: ReelSpec, approval?: { words: string; date: string }): string {
+  const t = spec.timeline;
+  return [
+    '# Critique brief (previz round)',
+    '',
+    cardToMarkdown(card, approval),
+    '## The film',
+    `Keynote-style launch reel for ${spec.brand.name}. 1080 x 1920, 30 fps, ${spec.durationSec} s, 120 BPM. Made from a fixed template and a JSON spec.`,
+    `Shots: intro 0 s, name ${t.name} s, statement ${t.statement} s, phone (the hit) ${t.phone} s, desktop ${t.desktop} s, end card ${t.end} s.`,
+    '',
+    '## Limits',
+    'Only spec fields can change: texts (they must be on the customer site), labels, card choice and order, 2 brand colors, times on the beat, scroll. The template code, the device frames and the music engine cannot change in this round.',
+    '',
+    '## The question',
+    'Would the owner of this site post this reel today? If not, which spec change gets it there?',
+    '',
+  ].join('\n');
+}

@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/turcomartin/video-projects",
+  "note": "Read-only source. Run `pnpm sync-vendor` to copy these paths into vendor/video-projects/. Run `pnpm sync-vendor --update` to move each entry to the newest commit of its branch.",
+  "entries": [
+    {
+      "branch": "main",
+      "commit": "997397ff6ddfef47e559d10e21be5102f10f93a2",
+      "paths": [
+        "ASSETS.md",
+        ".claude/skills/apple-show-video",
+        ".claude/skills/video-producer",
+        ".claude/skills/sound-designer",
+        ".claude/skills/video-critique",
+        "projects/portfolio-reel/public/fonts",
+        "projects/portfolio-reel/src",
+        "projects/portfolio-reel/README.md"
+      ]
+    }
+  ]
+}

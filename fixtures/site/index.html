@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brisa | Scheduling for small clinics</title>
+<meta name="description" content="Brisa is a fictional product for tests. Book patients in seconds, send reminders, and fill empty slots.">
+<meta property="og:site_name" content="Brisa">
+<meta name="theme-color" content="#0f766e">
+<style>
+:root { --brand-primary: #0f766e; --brand-accent: #f59e0b; --ink: #0b1f1d; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); background: #f7faf9; line-height: 1.5; }
+header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 14px 6vw; background: #ffffff; border-bottom: 1px solid #dfe9e7; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 22px; text-decoration: none; color: var(--ink); }
+nav a { margin-left: 22px; color: #35524e; text-decoration: none; font-size: 15px; }
+.btn { display: inline-block; padding: 12px 22px; border-radius: 999px; background: var(--brand-primary); color: #fff; text-decoration: none; font-weight: 600; }
+.btn.alt { background: var(--brand-accent); color: #2b1a00; }
+.hero { padding: 90px 6vw 80px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; background: linear-gradient(160deg, #e6f4f1, #f7faf9 60%); }
+h1 { font-size: clamp(36px, 5vw, 64px); line-height: 1.05; margin: 0 0 18px; letter-spacing: -0.02em; }
+h1 em { font-style: normal; color: var(--brand-primary); }
+.hero p { font-size: 19px; max-width: 34em; color: #35524e; }
+.mock { background: #fff; border-radius: 18px; box-shadow: 0 30px 80px #0f766e33; padding: 22px; }
+.slot { display: flex; justify-content: space-between; padding: 12px 14px; border-radius: 10px; margin: 8px 0; background: #eef6f4; font-size: 15px; }
+.slot.busy { background: #0f766e; color: #fff; }
+.slot.free { background: #fef3c7; }
+section { padding: 90px 6vw; }
+section h2 { font-size: clamp(28px, 3.4vw, 44px); margin: 0 0 10px; letter-spacing: -0.02em; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 34px; }
+.card { background: #fff; border-radius: 16px; padding: 26px; border: 1px solid #dfe9e7; }
+.card b { display: block; font-size: 19px; margin-bottom: 6px; }
+.num { font-size: 54px; font-weight: 800; color: var(--brand-primary); }
+.dark { background: #0b1f1d; color: #e6f4f1; }
+.dark .card { background: #12302c; border-color: #1d4a44; }
+footer { padding: 40px 6vw; background: #071513; color: #9fbdb8; font-size: 14px; }
+.cookie-banner { position: fixed; left: 0; right: 0; bottom: 0; padding: 16px 6vw; background: #111; color: #fff; z-index: 99; }
+.chat-widget { position: fixed; right: 20px; bottom: 90px; width: 60px; height: 60px; border-radius: 30px; background: #f59e0b; z-index: 98; }
+@media (max-width: 800px) { .hero, .grid { grid-template-columns: 1fr; } nav { display: none; } section, .hero { padding: 56px 6vw; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-label="Brisa logo"><rect width="34" height="34" rx="9" fill="#0f766e"/><path d="M8 13c4-4 8 4 12 0s6-2 6-2M8 21c4-4 8 4 12 0s6-2 6-2" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    Brisa
+  </a>
+  <nav><a href="#features">Features</a><a href="#results">Results</a><a href="#pricing">Pricing</a><a class="btn" href="#start">Start free</a></nav>
+</header>
+<div class="hero">
+  <div>
+    <h1>Full calendars, <em>calm front desks.</em></h1>
+    <p>Book patients in seconds, send reminders, and fill empty slots. Made for small clinics.</p>
+    <p><a class="btn" href="#start">Start free</a> &nbsp; <a class="btn alt" href="#demo">See a demo</a></p>
+  </div>
+  <div class="mock">
+    <div class="slot busy"><span>09:00 Ana Ruiz</span><span>Confirmed</span></div>
+    <div class="slot"><span>09:30 Leo Sosa</span><span>Reminder sent</span></div>
+    <div class="slot free"><span>10:00 Free slot</span><span>Offer to waitlist</span></div>
+    <div class="slot busy"><span>10:30 Mia Chen</span><span>Confirmed</span></div>
+    <div class="slot"><span>11:00 Tom Vega</span><span>Reminder sent</span></div>
+  </div>
+</div>
+<section id="features">
+  <h2>Everything the front desk needs</h2>
+  <p>One screen for the whole day.</p>
+  <div class="grid">
+    <div class="card"><b>Book in seconds</b>Patients choose a time from their phone. No calls.</div>
+    <div class="card"><b>Automatic reminders</b>Messages go out the day before. Patients confirm with one tap.</div>
+    <div class="card"><b>Fill empty slots</b>A cancelled visit goes to the waitlist at once.</div>
+  </div>
+</section>
+<section id="results" class="dark">
+  <h2>Fewer no-shows from week one</h2>
+  <p>Numbers from this fictional test page.</p>
+  <div class="grid">
+    <div class="card"><div class="num">38%</div>fewer missed visits</div>
+    <div class="card"><div class="num">2 min</div>to set up a calendar</div>
+    <div class="card"><div class="num">24/7</div>online booking</div>
+  </div>
+</section>
+<section id="pricing">
+  <h2>Simple pricing</h2>
+  <p>One plan per clinic. Cancel at any time.</p>
+  <div class="grid">
+    <div class="card"><b>Solo</b>One calendar, all the reminders.</div>
+    <div class="card"><b>Clinic</b>Up to ten calendars and a waitlist.</div>
+    <div class="card"><b>Group</b>Many sites, one view.</div>
+  </div>
+  <p style="margin-top:30px"><a class="btn" href="#start">Start free</a></p>
+</section>
+<footer>Brisa is a fictional brand made for launchreel tests.</footer>
+<div class="cookie-banner" id="cookie-consent">We use cookies. <button>Accept</button></div>
+<div class="chat-widget" aria-label="Open chat"></div>
+</body>
+</html>
