@@ -7,8 +7,9 @@
 //   CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { makeRunner } from '@launchreel/agent';
+import { Cause, Effect, Exit, Layer } from 'effect';
 import { REPO_ROOT } from '@launchreel/render';
+import { Agent, AgentLive, SettingsLive, StudioLive, consoleJobLog, step } from './services';
 import { recordChoice, stageCapture, stageCards, stageCritique, stageRender, stageScript } from './stages';
 
 const argv = process.argv.slice(2);
@@ -23,28 +24,36 @@ if (!url) {
 }
 const cardId = (flag('--card') ?? 'A') as 'A' | 'B';
 const t0 = Date.now();
-const log = (m: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1).padStart(6)} s] ${m}`);
+const stamp = () => `[${((Date.now() - t0) / 1000).toFixed(1).padStart(6)} s]`;
+const say = (m: string) => Effect.sync(() => console.log(`${stamp()} ${m}`));
 
-if (argv.includes('--queue')) {
-  const { runQueueE2E } = await import('./e2e-queue');
-  await runQueueE2E(url, cardId, log);
-} else {
+/** The stages in this process. No database, no queue: only the services the stages ask for. */
+const direct = Effect.gen(function* () {
   const jobDir = path.resolve(flag('--out') ?? path.join(REPO_ROOT, '.data/e2e', new Date().toISOString().replace(/[:.]/g, '-')));
-  await fs.mkdir(jobDir, { recursive: true });
-  const runner = await makeRunner();
-  log(`job folder: ${jobDir}; agent: ${runner.name}`);
-  log('state: capturing');
-  await stageCapture(jobDir, url, log);
-  log('state: drafting_cards');
-  await stageCards(jobDir, runner, log);
-  log(`state: awaiting_choice -> this script chooses card ${cardId} (on the web, the customer does)`);
-  await recordChoice(jobDir, cardId, `e2e test run chose idea ${cardId}`, new Date().toISOString().slice(0, 10));
-  log('state: scripting');
-  await stageScript(jobDir, runner, log);
-  log('state: critiquing');
-  const c = await stageCritique(jobDir, runner, log);
-  for (const f of c.fixes) log(`  fix [${f.role}] ${f.issue} -> ${f.change}`);
-  log('state: rendering');
-  const r = await stageRender(jobDir, log);
-  log(`state: done -> ${r.file}`);
+  yield* step('make the job folder', () => fs.mkdir(jobDir, { recursive: true }));
+  yield* say(`job folder: ${jobDir}; agent: ${(yield* Agent).name}`);
+  yield* say('state: capturing');
+  yield* stageCapture(jobDir, url);
+  yield* say('state: drafting_cards');
+  yield* stageCards(jobDir);
+  yield* say(`state: awaiting_choice -> this script chooses card ${cardId} (on the web, the customer does)`);
+  yield* recordChoice(jobDir, cardId, `e2e test run chose idea ${cardId}`, new Date().toISOString().slice(0, 10));
+  yield* say('state: scripting');
+  yield* stageScript(jobDir);
+  yield* say('state: critiquing');
+  const c = yield* stageCritique(jobDir);
+  yield* Effect.forEach(c.fixes, (f) => say(`  fix [${f.role}] ${f.issue} -> ${f.change}`), { discard: true });
+  yield* say('state: rendering');
+  const r = yield* stageRender(jobDir);
+  yield* say(`state: done -> ${r.file}`);
+  return 'done';
+}).pipe(Effect.provide(Layer.mergeAll(SettingsLive, AgentLive, StudioLive, consoleJobLog(stamp))));
+
+const program = argv.includes('--queue') ? (await import('./e2e-queue')).runQueueE2E(url, cardId, (m) => console.log(`${stamp()} ${m}`)) : direct;
+
+const exit = await Effect.runPromiseExit(program);
+if (Exit.isFailure(exit)) {
+  console.error(`${stamp()} FAILED\n${Cause.pretty(exit.cause)}`);
+  process.exit(1);
 }
+process.exit(exit.value === 'done' ? 0 : 1);

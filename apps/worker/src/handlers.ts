@@ -1,162 +1,214 @@
-// Queue handlers: one per state. Each one moves the job state, runs a stage, saves the job
-// folder to storage and puts the next job in the queue.
-import fs from 'node:fs';
-import fsp from 'node:fs/promises';
-import path from 'node:path';
-import { makeRunner, type AgentRunner } from '@launchreel/agent';
-import { UrlNotAllowed } from '@launchreel/capture';
-import { QUEUES, addCost, addEvent, boss, enqueue, getJob, moveJob, one, q, type Job, type JobState, type User } from '@launchreel/db';
-import { publicUrl, sendEmail } from '@launchreel/db/mail';
-import { dataDir, getStorage, syncDown, syncUp } from '@launchreel/storage';
-import { recordChoice, stageCapture, stageCards, stageCritique, stageRender, stageScript, type Log } from './stages';
+// Queue handlers: one per state. pg-boss gives a job; an Effect program does the work.
+// Each handler moves the job state, runs a stage, saves the job folder and sends the next job.
+import { Cause, Effect, Exit, Layer, Option } from 'effect';
+import { QUEUES, boss, type Job, type JobState } from '@launchreel/db';
+import { dataDir, getStorage } from '@launchreel/storage';
+import { JobNotReady, type StageError } from './errors';
+import { Agent, JobFiles, JobLog, Jobs, Settings, WorkerLive } from './services';
+import { recordChoice, stageCapture, stageCards, stageCritique, stageRender, stageScript } from './stages';
 
-const REMIND_AFTER_SEC = Number(process.env.REMIND_AFTER_HOURS ?? 24) * 3600;
-const EXPIRE_AFTER_SEC = Number(process.env.EXPIRE_AFTER_DAYS ?? 7) * 86400;
-const RETENTION_DAYS = Number(process.env.RETENTION_DAYS ?? 30);
-const LINK_DAYS = 7;
+type Boss = Awaited<ReturnType<typeof boss>>;
+type Base = Layer.Success<typeof WorkerLive>;
+type StageBody = (job: Job, dir: string) => Effect.Effect<void, StageError, Base | JobLog>;
 
-export const jobDirOf = (id: string) => path.join(dataDir(), 'jobs', id);
-const workPrefix = (id: string) => `jobs/${id}/work`;
-export const videoKey = (id: string) => `jobs/${id}/reel.mp4`;
-const skipSync = (rel: string) => rel === 'agent' || rel === 'stems' || rel === 'reel.mp4';
-
-async function ensureDir(id: string) {
-  const dir = jobDirOf(id);
-  if (!fs.existsSync(dir)) {
-    await fsp.mkdir(dir, { recursive: true });
-    await syncDown(getStorage(), workPrefix(id), dir); // another worker (or a restart) made the earlier stages
-  }
-  return dir;
-}
-const userOf = (job: Job) => one<User>('select * from users where id = $1', [job.user_id]);
-const jobUrl = (id: string) => `${publicUrl()}/jobs/${id}`;
-
-type Ctx = { job: Job; dir: string; log: Log; runner: AgentRunner };
-
-/** Wraps a stage: state move, job folder, retries, error state, error email. */
-function stage(queue: string, state: JobState, fn: (c: Ctx) => Promise<void>) {
-  return async (b: Awaited<ReturnType<typeof boss>>, runner: AgentRunner) => {
-    await b.work<{ jobId: string }>(queue, { includeMetadata: true, batchSize: 1, pollingIntervalSeconds: 1 }, async ([j]) => {
-      const job = await getJob(j.data.jobId);
-      if (!job) return;
-      if (!(await moveJob(job.id, state, `Started: ${state}`))) {
-        console.log(`[${job.id.slice(0, 8)}] skip ${queue}: the job is in state ${job.state}`);
-        return;
-      }
-      const log: Log = (m) => {
-        console.log(`[${job.id.slice(0, 8)}] ${m}`);
-        void addEvent(job.id, state, m).catch(() => {});
+/** Job log for the queue: console + the job_events table. */
+const queueJobLog = (job: Job, state: JobState) =>
+  Layer.effect(
+    JobLog,
+    Effect.gen(function* () {
+      const jobs = yield* Jobs;
+      return {
+        info: (m: string) =>
+          Effect.sync(() => console.log(`[${job.id.slice(0, 8)}] ${m}`)).pipe(
+            Effect.andThen(jobs.event(job.id, state, m)),
+            Effect.catch(() => Effect.void),
+          ),
       };
-      try {
-        const dir = await ensureDir(job.id);
-        await fn({ job, dir, log, runner });
-        await syncUp(getStorage(), dir, workPrefix(job.id), skipSync);
-      } catch (e) {
-        const err = e as Error;
-        // includeMetadata: true adds these fields (the generic argument hides them from the type).
-        const meta = j as unknown as { retryCount: number; retryLimit: number };
-        const final = err instanceof UrlNotAllowed || meta.retryCount >= meta.retryLimit;
-        if (!final) {
-          await addEvent(job.id, state, `Failed, will retry: ${err.message.split('\n')[0]}`);
-          throw err;
-        }
-        console.error(`[${job.id.slice(0, 8)}] ${state} failed:`, err);
-        const forCustomer = err instanceof UrlNotAllowed ? `We cannot open this URL (${err.reason}).` : 'Something failed while we made your reel. You can try again.';
-        await moveJob(job.id, 'error', `Failed: ${err.message.slice(0, 2000)}`, { error: forCustomer });
-        const user = await userOf(job);
-        if (user) await sendEmail(user.email, 'error', 'We could not make your reel', `${forCustomer}\n\n${jobUrl(job.id)}`, job.id);
-      }
-    });
-  };
-}
+    }),
+  );
 
-const handlers = [
-  stage(QUEUES.capture, 'capturing', async ({ job, dir, log }) => {
-    const c = await stageCapture(dir, job.url, log);
-    await q('update jobs set brand = $2 where id = $1', [job.id, c.brand.name]);
-    await enqueue(QUEUES.cards, { jobId: job.id });
-  }),
+/**
+ * One stage run: state move, job folder, body, save. On a failure:
+ * - a retryable error with attempts left: fail the pg-boss job, so pg-boss runs it again (durable);
+ * - else: state `error`, a message for the customer, an email.
+ */
+const runStage = (state: JobState, body: StageBody, jobId: string, attempt: { count: number; limit: number }) =>
+  Effect.gen(function* () {
+    const jobs = yield* Jobs;
+    const files = yield* JobFiles;
+    const job = yield* jobs.get(jobId);
+    if (!job) return 'skipped' as const;
+    if (!(yield* jobs.move(job.id, state, `Started: ${state}`))) {
+      yield* Effect.sync(() => console.log(`[${job.id.slice(0, 8)}] skip: the job is in state ${job.state}, not ready for ${state}`));
+      return 'skipped' as const;
+    }
+    const work = Effect.gen(function* () {
+      const dir = yield* files.open(job.id);
+      yield* body(job, dir);
+      yield* files.save(job.id);
+    }).pipe(Effect.provide(queueJobLog(job, state)));
 
-  stage(QUEUES.cards, 'drafting_cards', async ({ job, dir, log, runner }) => {
-    const r = await stageCards(dir, runner, log);
-    await addCost(job.id, r.usage);
-    await q('delete from cards where job_id = $1', [job.id]);
-    for (const c of r.cards) await q('insert into cards (job_id, id, title, body) values ($1, $2, $3, $4)', [job.id, c.id, c.title, JSON.stringify(c)]);
-    await q('update jobs set agent_engine = $2 where id = $1', [job.id, runner.name]);
-    await moveJob(job.id, 'awaiting_choice', 'Two ideas are ready. Waiting for the customer.');
-    const user = await userOf(job);
-    if (user) await sendEmail(user.email, 'choose', 'Choose the idea for your reel', `We wrote 2 ideas for the reel of ${job.url}.\nChoose one here:\n${jobUrl(job.id)}\n\nA: ${r.cards[0].title}\nB: ${r.cards[1].title}`, job.id);
-    await enqueue(QUEUES.remind, { jobId: job.id }, { startAfterSec: REMIND_AFTER_SEC, retryLimit: 0 });
-    await enqueue(QUEUES.expire, { jobId: job.id }, { startAfterSec: EXPIRE_AFTER_SEC, retryLimit: 0 });
-  }),
+    return yield* work.pipe(
+      Effect.as('done' as const),
+      Effect.catch((err: StageError) =>
+        Effect.gen(function* () {
+          if (err.retryable && attempt.count < attempt.limit) {
+            yield* jobs.event(job.id, state, `Failed, will retry: ${err.message.split('\n')[0]}`);
+            return yield* err; // pg-boss sees a failed job and retries it
+          }
+          yield* Effect.sync(() => console.error(`[${job.id.slice(0, 8)}] ${state} failed: ${err.message}`));
+          yield* jobs.move(job.id, 'error', `Failed: ${err.message.slice(0, 2000)}`, { error: err.forCustomer });
+          yield* jobs.notify(job, 'error', 'We could not make your reel', `${err.forCustomer}\n\n${jobs.url(job.id)}`);
+          return 'failed' as const;
+        }),
+      ),
+    );
+  });
 
-  stage(QUEUES.script, 'scripting', async ({ job, dir, log, runner }) => {
-    if (!job.card_choice || !job.choice_words || !job.chosen_at) throw new Error('the job has no card choice');
-    await recordChoice(dir, job.card_choice, job.choice_words, job.chosen_at.toISOString().slice(0, 10));
-    const r = await stageScript(dir, runner, log);
-    await addCost(job.id, r.usage);
-    await q('update jobs set spec = $2, shot_list = $3 where id = $1', [job.id, JSON.stringify(r.spec), r.shotList]);
-    await enqueue(QUEUES.critique, { jobId: job.id });
-  }),
-
-  stage(QUEUES.critique, 'critiquing', async ({ job, dir, log, runner }) => {
-    const r = await stageCritique(dir, runner, log);
-    await addCost(job.id, r.usage, r.previzSeconds);
-    await q('update jobs set spec = $2, fixes = $3 where id = $1', [job.id, JSON.stringify(r.spec), JSON.stringify(r.fixes)]);
-    await enqueue(QUEUES.render, { jobId: job.id });
-  }),
-
-  stage(QUEUES.render, 'rendering', async ({ job, dir, log }) => {
-    const r = await stageRender(dir, log);
-    await getStorage().putFile(videoKey(job.id), r.file, 'video/mp4');
-    await q('insert into assets (job_id, kind, key) values ($1, $2, $3)', [job.id, 'reel', videoKey(job.id)]);
-    await addCost(job.id, {}, r.seconds);
-    await moveJob(job.id, 'done', 'The reel is ready.', { video_key: videoKey(job.id) }, { probe: r.probe, audioWarnings: r.audioWarnings });
-    const user = await userOf(job);
-    if (user) await sendEmail(user.email, 'ready', 'Your reel is ready', `Your reel of ${job.url} is ready.\nDownload it here (the files are deleted after ${RETENTION_DAYS} days):\n${jobUrl(job.id)}`, job.id);
-  }),
+const stages: ReadonlyArray<{ queue: string; state: JobState; body: StageBody }> = [
+  {
+    queue: QUEUES.capture,
+    state: 'capturing',
+    body: (job, dir) =>
+      Effect.gen(function* () {
+        const jobs = yield* Jobs;
+        const c = yield* stageCapture(dir, job.url);
+        yield* jobs.sql('update jobs set brand = $2 where id = $1', [job.id, c.brand.name]);
+        yield* jobs.enqueue(QUEUES.cards, job.id);
+      }),
+  },
+  {
+    queue: QUEUES.cards,
+    state: 'drafting_cards',
+    body: (job, dir) =>
+      Effect.gen(function* () {
+        const jobs = yield* Jobs;
+        const agent = yield* Agent;
+        const settings = yield* Settings;
+        const r = yield* stageCards(dir);
+        yield* jobs.cost(job.id, r.usage);
+        yield* jobs.sql('delete from cards where job_id = $1', [job.id]);
+        yield* Effect.forEach(r.cards, (c) => jobs.sql('insert into cards (job_id, id, title, body) values ($1, $2, $3, $4)', [job.id, c.id, c.title, JSON.stringify(c)]), { discard: true });
+        yield* jobs.sql('update jobs set agent_engine = $2 where id = $1', [job.id, agent.name]);
+        yield* jobs.move(job.id, 'awaiting_choice', 'Two ideas are ready. Waiting for the customer.');
+        yield* jobs.notify(job, 'choose', 'Choose the idea for your reel', `We wrote 2 ideas for the reel of ${job.url}.\nChoose one here:\n${jobs.url(job.id)}\n\nA: ${r.cards[0].title}\nB: ${r.cards[1].title}`);
+        yield* jobs.enqueue(QUEUES.remind, job.id, { startAfterSec: settings.remindAfterSec, retryLimit: 0 });
+        yield* jobs.enqueue(QUEUES.expire, job.id, { startAfterSec: settings.expireAfterSec, retryLimit: 0 });
+      }),
+  },
+  {
+    queue: QUEUES.script,
+    state: 'scripting',
+    body: (job, dir) =>
+      Effect.gen(function* () {
+        const jobs = yield* Jobs;
+        if (!job.card_choice || !job.choice_words || !job.chosen_at) return yield* new JobNotReady({ why: 'the job has no card choice' });
+        yield* recordChoice(dir, job.card_choice, job.choice_words, job.chosen_at.toISOString().slice(0, 10));
+        const r = yield* stageScript(dir);
+        yield* jobs.cost(job.id, r.usage);
+        yield* jobs.sql('update jobs set spec = $2, shot_list = $3 where id = $1', [job.id, JSON.stringify(r.spec), r.shotList]);
+        yield* jobs.enqueue(QUEUES.critique, job.id);
+      }),
+  },
+  {
+    queue: QUEUES.critique,
+    state: 'critiquing',
+    body: (job, dir) =>
+      Effect.gen(function* () {
+        const jobs = yield* Jobs;
+        const r = yield* stageCritique(dir);
+        yield* jobs.cost(job.id, r.usage, r.previzSeconds);
+        yield* jobs.sql('update jobs set spec = $2, fixes = $3 where id = $1', [job.id, JSON.stringify(r.spec), JSON.stringify(r.fixes)]);
+        yield* jobs.enqueue(QUEUES.render, job.id);
+      }),
+  },
+  {
+    queue: QUEUES.render,
+    state: 'rendering',
+    body: (job, dir) =>
+      Effect.gen(function* () {
+        const jobs = yield* Jobs;
+        const files = yield* JobFiles;
+        const { retentionDays } = yield* Settings;
+        const r = yield* stageRender(dir);
+        const key = yield* files.publishVideo(job.id, r.file);
+        yield* jobs.sql('insert into assets (job_id, kind, key) values ($1, $2, $3)', [job.id, 'reel', key]);
+        yield* jobs.cost(job.id, {}, r.seconds);
+        yield* jobs.move(job.id, 'done', 'The reel is ready.', { video_key: key }, { probe: r.probe, audioWarnings: r.audioWarnings });
+        yield* jobs.notify(job, 'ready', 'Your reel is ready', `Your reel of ${job.url} is ready.\nDownload it here (the files are deleted after ${retentionDays} days):\n${jobs.url(job.id)}`);
+      }),
+  },
 ];
 
-async function reminders(b: Awaited<ReturnType<typeof boss>>) {
-  await b.work<{ jobId: string }>(QUEUES.remind, async ([j]) => {
-    const job = await getJob(j.data.jobId);
-    if (job?.state !== 'awaiting_choice') return;
-    const user = await userOf(job);
-    if (user) await sendEmail(user.email, 'reminder', 'Your reel waits for your choice', `Choose 1 of the 2 ideas and we make the reel:\n${jobUrl(job.id)}`, job.id);
-    await addEvent(job.id, job.state, 'Reminder sent.');
+const remind = (jobId: string) =>
+  Effect.gen(function* () {
+    const jobs = yield* Jobs;
+    const job = yield* jobs.get(jobId);
+    if (job?.state !== 'awaiting_choice' || job.card_choice) return;
+    yield* jobs.notify(job, 'reminder', 'Your reel waits for your choice', `Choose 1 of the 2 ideas and we make the reel:\n${jobs.url(job.id)}`);
+    yield* jobs.event(job.id, job.state, 'Reminder sent.');
   });
-  await b.work<{ jobId: string }>(QUEUES.expire, async ([j]) => {
-    const job = await getJob(j.data.jobId);
-    if (job?.state !== 'awaiting_choice') return;
-    await moveJob(job.id, 'expired', `No choice in ${EXPIRE_AFTER_SEC / 86400} days.`);
+
+const expire = (jobId: string) =>
+  Effect.gen(function* () {
+    const jobs = yield* Jobs;
+    const { expireAfterSec } = yield* Settings;
+    const job = yield* jobs.get(jobId);
+    if (job?.state !== 'awaiting_choice' || job.card_choice) return;
+    yield* jobs.move(job.id, 'expired', `No choice in ${expireAfterSec / 86400} days.`);
   });
-}
 
 /** Daily: delete the files of old jobs, old sessions and old login links. */
-export async function cleanup(): Promise<number> {
-  const old = await q<{ id: string }>(`select id from jobs where files_deleted_at is null and finished_at < now() - ($1 || ' days')::interval`, [String(RETENTION_DAYS)]);
-  for (const { id } of old) {
-    await getStorage().removePrefix(`jobs/${id}`);
-    await fsp.rm(jobDirOf(id), { recursive: true, force: true });
-    await q('update jobs set files_deleted_at = now(), video_key = null where id = $1', [id]);
-    await addEvent(id, 'cleanup', `Files deleted after ${RETENTION_DAYS} days.`);
-  }
-  await q('delete from sessions where expires_at < now()');
-  await q(`delete from login_tokens where expires_at < now() - interval '1 day'`);
+export const cleanup = Effect.gen(function* () {
+  const jobs = yield* Jobs;
+  const files = yield* JobFiles;
+  const { retentionDays } = yield* Settings;
+  const old = yield* jobs.sql(`select id from jobs where files_deleted_at is null and finished_at < now() - ($1 || ' days')::interval`, [String(retentionDays)]);
+  yield* Effect.forEach(
+    old,
+    (row) =>
+      Effect.gen(function* () {
+        const id = String(row.id);
+        yield* files.remove(id);
+        yield* jobs.sql('update jobs set files_deleted_at = now(), video_key = null where id = $1', [id]);
+        yield* jobs.event(id, 'cleanup', `Files deleted after ${retentionDays} days.`);
+      }),
+    { discard: true },
+  );
+  yield* jobs.sql('delete from sessions where expires_at < now()');
+  yield* jobs.sql(`delete from login_tokens where expires_at < now() - interval '1 day'`);
   return old.length;
-}
+});
 
-export async function startWorker() {
-  const b = await boss();
-  const runner = await makeRunner();
-  for (const h of handlers) await h(b, runner);
-  await reminders(b);
-  await b.work(QUEUES.cleanup, async () => {
-    console.log(`cleanup: files of ${await cleanup()} old jobs deleted`);
-  });
-  await b.schedule(QUEUES.cleanup, '17 4 * * *');
-  console.log(`worker: ready (agent: ${runner.name}, storage: ${getStorage().kind}, data: ${dataDir()})`);
-  return b;
-}
+/**
+ * Start the pg-boss workers. The services are built once, in the scope of the caller,
+ * and shared by all jobs. Returns `run`: it runs an Effect with those services as a Promise.
+ */
+export const startWorker = Effect.gen(function* () {
+  const b: Boss = yield* Effect.promise(() => boss());
+  const context = yield* Layer.build(WorkerLive);
+  const agent = yield* Agent.pipe(Effect.provide(context));
+  /** For pg-boss: success resolves, a failure rejects (pg-boss then retries the job). */
+  const run = <A, E>(eff: Effect.Effect<A, E, Base>): Promise<A> =>
+    Effect.runPromiseExit(eff.pipe(Effect.provide(context))).then((exit) => {
+      if (Exit.isSuccess(exit)) return exit.value;
+      const typed = Cause.findErrorOption(exit.cause);
+      throw Option.isSome(typed) && typed.value instanceof Error ? typed.value : new Error(Cause.pretty(exit.cause));
+    });
 
-export const downloadLink = (job: Job) => getStorage().signedUrl(videoKey(job.id), LINK_DAYS * 86400, `${(job.brand ?? 'reel').replace(/[^\w-]+/g, '-').toLowerCase()}-launchreel.mp4`);
+  for (const s of stages) {
+    yield* Effect.promise(() =>
+      b.work<{ jobId: string }>(s.queue, { includeMetadata: true, batchSize: 1, pollingIntervalSeconds: 1 }, async ([j]) => {
+        // includeMetadata: true adds these fields (the generic argument hides them from the type).
+        const meta = j as unknown as { retryCount: number; retryLimit: number };
+        await run(runStage(s.state, s.body, j.data.jobId, { count: meta.retryCount, limit: meta.retryLimit }));
+      }),
+    );
+  }
+  yield* Effect.promise(() => b.work<{ jobId: string }>(QUEUES.remind, ([j]) => run(remind(j.data.jobId))));
+  yield* Effect.promise(() => b.work<{ jobId: string }>(QUEUES.expire, ([j]) => run(expire(j.data.jobId))));
+  yield* Effect.promise(() => b.work(QUEUES.cleanup, () => run(cleanup).then((n) => console.log(`cleanup: files of ${n} old jobs deleted`))));
+  yield* Effect.promise(() => b.schedule(QUEUES.cleanup, '17 4 * * *'));
+  yield* Effect.sync(() => console.log(`worker: ready (agent: ${agent.name}, storage: ${getStorage().kind}, data: ${dataDir()})`));
+  return { run };
+});
