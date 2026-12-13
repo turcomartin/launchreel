@@ -50,14 +50,14 @@ The libraries under the worker (`packages/*`) and the Next.js server code are pl
 
 ## Use it with Claude
 
-Open the repo in [Claude Code](https://claude.com/claude-code). Claude reads [`CLAUDE.md`](CLAUDE.md) and follows 1 of 2 paths. Say which one:
+Open the repo in [Claude Code](https://claude.com/claude-code). Claude reads [`CLAUDE.md`](CLAUDE.md) and picks 1 of 2 paths:
 
 | Path | Say to Claude | Result |
 | --- | --- | --- |
-| 1. Set up | *"Set up launchreel and make a reel of the test site."* | Tools installed, checks pass, 1 MP4 on disk. No database, no LLM |
-| 2. Build the platform | *"Build the launchreel platform."* | The SaaS runs on this machine (web, worker, queue, emails), then on 1 DigitalOcean Droplet |
+| [1. Use it from Claude](docs/claude/path-1-use-from-claude.md) | *"Make a video of https://your-site.com."* | Claude sets up the project and makes the MP4 on this machine. No database, no server |
+| [2. Build the platform](docs/claude/path-2-build-the-platform.md) | *"Build the launchreel platform."* | The SaaS runs on this machine (web, worker, queue, emails), then on 1 DigitalOcean Droplet |
 
-Claude asks for keys and domains. It does not guess them. Put keys in `.env` or the environment, not in the chat.
+If you only ask for a video, Claude uses path 1. Claude asks for keys and domains. It does not guess them. Put keys in `.env` or the environment, not in the chat.
 
 ## Run it locally
 
