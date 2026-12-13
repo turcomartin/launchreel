@@ -5,6 +5,11 @@
   <a href="#how-it-works">How it works</a> · <a href="#the-parts">The parts</a> · <a href="#backend-effect">Backend</a> · <a href="#run-it-locally">Run it</a> · <a href="docs/saas-plan.md">Plan and decisions</a>
 </p>
 
+<p align="center">
+  <a href="docs/video/launchreel.mp4"><img src="docs/img/launchreel.gif" alt="17 s animation: a URL goes through the 7 states and becomes a reel" width="100%"></a><br>
+  <sub>17 s tour. Click it for the 1080p MP4.</sub>
+</p>
+
 ## How it works
 
 <img src="docs/img/pipeline.png" alt="The 7 states of a job, from capture to done" width="100%">
@@ -94,12 +99,13 @@ AGENT_MODE=sdk ANTHROPIC_API_KEY=... pnpm e2e https://your-site.com
 
 ## The README graphics
 
-The images in `docs/img/` are drawn with Python Cairo. The colors and the font (Work Sans) come from `apps/web/src/app/globals.css`. To draw them again:
+The images in `docs/img/` and the video in `docs/video/` are drawn with Python Cairo. The colors and the font (Work Sans) come from `apps/web/src/app/globals.css`. ffmpeg encodes the video. To draw them again:
 
 ```sh
 pip install pycairo
 cp packages/reel-template/public/fonts/WorkSans-Variable.ttf ~/.local/share/fonts/ && fc-cache -f
-python3 scripts/readme-graphics.py
+python3 scripts/readme-graphics.py   # PNGs
+python3 scripts/readme-video.py      # MP4 + GIF preview (needs ffmpeg)
 ```
 
 ## License notes
