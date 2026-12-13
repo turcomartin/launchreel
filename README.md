@@ -1,10 +1,18 @@
-# launchreel
+<p align="center"><img src="docs/img/hero.png" alt="launchreel: paste a URL, get a 20 s vertical launch reel" width="100%"></p>
 
-SaaS: the customer pastes the URL of a site or app and gets a 20 s vertical launch reel (1080 × 1920, keynote style). No Blender.
+<p align="center">
+  <b>URL in. Launch reel out.</b> 1080 × 1920 · 20 s · keynote style · no Blender.<br>
+  <a href="#how-it-works">How it works</a> · <a href="#the-parts">The parts</a> · <a href="#backend-effect">Backend</a> · <a href="#run-it-locally">Run it</a> · <a href="docs/saas-plan.md">Plan and decisions</a>
+</p>
 
-Architecture and decisions: [docs/saas-plan.md](docs/saas-plan.md).
+<p align="center">
+  <a href="docs/video/launchreel.mp4"><img src="docs/img/launchreel.gif" alt="17 s animation: a URL goes through the 7 states and becomes a reel" width="100%"></a><br>
+  <sub>17 s tour. Click it for the 1080p MP4.</sub>
+</p>
 
 ## How it works
+
+<img src="docs/img/pipeline.png" alt="The 7 states of a job, from capture to done" width="100%">
 
 | # | State | What happens | Code |
 | --- | --- | --- | --- |
@@ -16,7 +24,17 @@ Architecture and decisions: [docs/saas-plan.md](docs/saas-plan.md).
 | 6 | `rendering` | `@remotion/renderer` → MP4 → delivery checks → storage | `packages/render` |
 | 7 | `done` | Email with the link. Files are deleted after 30 days | `apps/worker/src/handlers.ts` |
 
+The agent writes JSON only (`ReelSpec`, `packages/reel-template/src/spec.ts`). The Remotion template is fixed code. No customer code runs.
+
+## The parts
+
+<img src="docs/img/system.png" alt="Deployment: Caddy, web, Postgres and worker on 1 Droplet; Claude API, Spaces and the customer site outside" width="100%">
+
+1 DigitalOcean Droplet with Docker Compose (`infra/`). Postgres holds the tables and the pg-boss queue. No Redis.
+
 ## Backend: Effect
+
+<img src="docs/img/worker.png" alt="Worker: stages ask for services, Layers supply them, typed errors decide the retry" width="100%">
 
 The worker (`apps/worker`) is written with [Effect](https://effect.website) 4.
 
@@ -29,8 +47,6 @@ The worker (`apps/worker`) is written with [Effect](https://effect.website) 4.
 | `src/stages.test.ts` | Stage tests with fake Layers (no browser, no render, no database) |
 
 The libraries under the worker (`packages/*`) and the Next.js server code are plain async code. pg-boss is still the queue.
-
-The agent writes JSON only (`ReelSpec`, `packages/reel-template/src/spec.ts`). The Remotion template is fixed code. No customer code runs.
 
 ## Run it locally
 
@@ -80,6 +96,17 @@ AGENT_MODE=sdk ANTHROPIC_API_KEY=... pnpm e2e https://your-site.com
 | `infra/Dockerfile`, `infra/docker-compose.yml` | Not run: no Docker daemon in the build workspace |
 | A real customer URL | Not run: the build workspace has no open internet |
 | How the music sounds | Measured with `analyze_audio.py`. Nobody listened to it |
+
+## The README graphics
+
+The images in `docs/img/` and the video in `docs/video/` are drawn with Python Cairo. The colors and the font (Work Sans) come from `apps/web/src/app/globals.css`. ffmpeg encodes the video. To draw them again:
+
+```sh
+pip install pycairo
+cp packages/reel-template/public/fonts/WorkSans-Variable.ttf ~/.local/share/fonts/ && fc-cache -f
+python3 scripts/readme-graphics.py   # PNGs
+python3 scripts/readme-video.py      # MP4 + GIF preview (needs ffmpeg)
+```
 
 ## License notes
 

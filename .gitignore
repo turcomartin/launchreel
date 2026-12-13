@@ -21,6 +21,7 @@ packages/render/.bundle/
 
 # rendered media and sound stems (they render again from code)
 *.mp4
+!docs/video/*.mp4
 *.mov
 *.wav
 stems/
