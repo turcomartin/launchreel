@@ -1,0 +1,39 @@
+# launchreel: instructions for Claude
+
+launchreel turns a URL into a 20 s vertical launch reel (1080 × 1920). Read `README.md` for the parts and `docs/saas-plan.md` for the decisions.
+
+## Pick a path
+
+There are 2 paths. Read the file of the path before you start it.
+
+| The user says | Path | File |
+| --- | --- | --- |
+| "make a video of <url>", "make a reel", "set up launchreel", "try it" | 1. Use it from Claude: make reels on this machine | [docs/claude/path-1-use-from-claude.md](docs/claude/path-1-use-from-claude.md) |
+| "build the platform", "run the SaaS", "deploy launchreel" | 2. Build the platform: web, worker, queue, emails, server | [docs/claude/path-2-build-the-platform.md](docs/claude/path-2-build-the-platform.md) |
+
+- If the user only asks for a video, use path 1. Do not build the platform for 1 video.
+- If the request does not fit 1 path, ask the user.
+- Path 2 needs everything from path 1. Do path 1 first.
+
+## Rules for every path
+
+- Write in Simplified Technical English: short sentences, 1 instruction per sentence, active voice.
+- Do not edit `vendor/`. It is a copy of `turcomartin/video-projects`. Put SaaS changes in `skills-saas/`. `pnpm sync-vendor --check` must pass.
+- The agent writes JSON only (`ReelSpec`, `packages/reel-template/src/spec.ts`). Do not add code that runs customer code.
+- Never set `CAPTURE_ALLOW_PRIVATE` in production. It turns off the SSRF filter for 127.0.0.1.
+- Never commit `.env`. Never put keys in chat or in files. Ask the user to set them.
+- `apps/web` uses a new Next.js. Read `apps/web/AGENTS.md` before you change it.
+- Report what you ran and what you did not run. Use the format of the "Evidence" and "Gaps" sections in PR #2 and PR #3.
+
+## Where things are
+
+| Task | Start here |
+| --- | --- |
+| A pipeline stage | `apps/worker/src/stages.ts`, tests in `stages.test.ts` |
+| Errors and retries | `apps/worker/src/errors.ts`, `handlers.ts` |
+| The look of the reel | `packages/reel-template/src/` (Remotion) |
+| What the agent writes | `packages/agent/`, `skills-saas/launchreel-director/SKILL.md` |
+| Capture and the SSRF filter | `packages/capture/src/` |
+| Database and states | `packages/db/` |
+| Web pages | `apps/web/src/app/` |
+| README graphics and video | `scripts/readme-graphics.py`, `scripts/readme-video.py` |

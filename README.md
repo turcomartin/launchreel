@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>URL in. Launch reel out.</b> 1080 × 1920 · 20 s · keynote style · no Blender.<br>
-  <a href="#how-it-works">How it works</a> · <a href="#the-parts">The parts</a> · <a href="#backend-effect">Backend</a> · <a href="#run-it-locally">Run it</a> · <a href="docs/saas-plan.md">Plan and decisions</a>
+  <a href="#how-it-works">How it works</a> · <a href="#the-parts">The parts</a> · <a href="#backend-effect">Backend</a> · <a href="#use-it-with-claude">Use it with Claude</a> · <a href="#run-it-locally">Run it</a> · <a href="docs/saas-plan.md">Plan and decisions</a>
 </p>
 
 <p align="center">
@@ -47,6 +47,17 @@ The worker (`apps/worker`) is written with [Effect](https://effect.website) 4.
 | `src/stages.test.ts` | Stage tests with fake Layers (no browser, no render, no database) |
 
 The libraries under the worker (`packages/*`) and the Next.js server code are plain async code. pg-boss is still the queue.
+
+## Use it with Claude
+
+Open the repo in [Claude Code](https://claude.com/claude-code). Claude reads [`CLAUDE.md`](CLAUDE.md) and picks 1 of 2 paths:
+
+| Path | Say to Claude | Result |
+| --- | --- | --- |
+| [1. Use it from Claude](docs/claude/path-1-use-from-claude.md) | *"Make a video of https://your-site.com."* | Claude sets up the project and makes the MP4 on this machine. No database, no server |
+| [2. Build the platform](docs/claude/path-2-build-the-platform.md) | *"Build the launchreel platform."* | The SaaS runs on this machine (web, worker, queue, emails), then on 1 DigitalOcean Droplet |
+
+If you only ask for a video, Claude uses path 1. Claude asks for keys and domains. It does not guess them. Put keys in `.env` or the environment, not in the chat.
 
 ## Run it locally
 
