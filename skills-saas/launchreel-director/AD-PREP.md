@@ -1,0 +1,106 @@
+# Prep step: feed ads for Reels and TikTok
+
+Do this step before you write Director's cards. It decides the intent of the reel. If the reel is an ad for Instagram Reels or TikTok (paid or organic), do all of this step.
+
+## 1. Decide the intent first
+
+Ask the user, or read the request: is this a product demo or a feed ad?
+
+| Intent | What it is | What to use |
+| --- | --- | --- |
+| `demo` | A launch reel that shows the site: name, statement, phone, desktop, end card | The fixed template and `SKILL.md`. No prep step |
+| `feed-ad` | A video that a stranger sees in a feed between other videos, often with the sound off | This prep step. The fixed template is wrong for it |
+
+- Do not use the demo template for a feed ad. Phone mockups, browser cards and an app-icon end card make every variant look like a site demo.
+- The SaaS pipeline makes `demo` reels only. A feed ad is custom work in path 1 (see `docs/claude/path-1-use-from-claude.md`).
+- If the intent is not clear, ask the user. Do not guess.
+
+## 2. Why the demo template fails as an ad (worked example)
+
+A session made 4 ad "alternatives" for a luxury fashion house (Louis Vuitton was the worked example, not a customer).
+
+1. **v1**: the fixed template with 4 labels. All 4 looked the same. All 4 looked like site demos. A client-critic agent said it would pay 0 %.
+2. **v2**: 4 custom ads. Each was different on every axis (section 4). A brand-guardian critic ranked them C (8/10), A (7), B (6), D (6).
+3. **The user chose B.** B is kinetic type on gallery white. It cuts on every beat at 112.5 BPM. It shows huge lines: "14 artists." "7 years." "Art you can carry."
+
+The brand critic ranked the winner low. B won because it was the only one native to the feed:
+
+- It stops the scroll in frame 0: huge high-contrast type, no fade from black, no blank card.
+- It works with the sound off. The type carries the full message.
+- It reads in 1 s: short numbers, 1-3 words per line.
+- It uses feed grammar: a cut on every beat, high contrast, bold type.
+- The product is on screen most of the time.
+- It breaks the pattern of its category. Luxury ads are slow and beige; B is fast and white.
+
+## 3. Rules for the creative
+
+1. **Hook.** Write the hook for frame 0 and for the first 1 s before you write anything else. Frame 0 must show the hook. Do not fade from black. Do not start on an empty or blank frame.
+2. **Sound-off test.** Mute the video. Read only the text on screen. The full message must be clear. If it is not, change the text, not the music.
+3. **1-second read.** Use short numbers and lines of 1-3 words. One line on screen at a time.
+4. **Product time.** Show the product for most of the video. Measure the seconds.
+5. **Pattern break.** Write down the usual look of the category. Do something different on at least 1 axis (pace, color, type).
+6. **Safe zones** (1080 × 1920). The Reels and TikTok UI covers parts of the frame. Keep all text and the CTA out of these areas:
+
+| Area | Keep clear | Covered by |
+| --- | --- | --- |
+| Top | 220 px | Status bar, tabs, "Sponsored" label |
+| Bottom | 480 px | Caption, account name, music line, ad CTA button |
+| Right | 120 px | Like, comment, share, save buttons |
+| Left | 60 px | Edge of the screen |
+
+These numbers are approximations. The apps change their UI, and the UI differs between apps, ads and organic posts. Check 1 frame with a screenshot of the real app UI over it before launch. The demo template uses a bottom margin of 420 px (`apple-show-video` section 3). For ads, use 480 px: the ad CTA button is taller.
+
+## 4. Make orthogonal variants, then test the winner
+
+**Round 1: N orthogonal variants.** Make each variant different on every axis. Do not make 1 template with N labels.
+
+| Axis | Example values |
+| --- | --- |
+| Audience | Collectors, first-time buyers, gift buyers |
+| Job of the ad | Desire, proof, news, urgency |
+| Format | Kinetic type, product close-ups, UGC style, before/after |
+| Pace | 1 cut per beat, 1 cut per bar, 1 long take |
+| Type | Huge bold sans, small serif, handwritten |
+| Color | Gallery white, black, brand color, natural |
+| Sound | Beat-driven, voice-over, silence and SFX |
+| CTA | Shop now, See the collection, Link in bio |
+| Images | Product only, product in use, people |
+
+Write the axes of each variant in a table. If 2 variants share a value on an axis, change 1 of them or write why.
+
+**Round 2: variants of the winner.** After the human picks a winner, make new variants. Each new variant changes 1 variable only:
+
+- the hook (frame 0 and the first 1 s),
+- the pace or the length (for example 6 s, 10 s, 15 s),
+- the tone of the type,
+- the CTA.
+
+Name each variant by the variable it tests.
+
+## 5. Two critics, not one
+
+Run 2 critics as separate agents. Give each the same brief and the same files.
+
+| Critic | Checks |
+| --- | --- |
+| Brand safety | Brand rules, tone, logo use, legal risk, taste |
+| Feed performance | Stopping power in frame 0; the read in the first 1 s with the sound off; a reason to share or save; seconds of product on screen; the safe zones |
+
+- Ask each critic: "Would you pay for this ad? What percentage of the fee?"
+- Show both rankings to the human.
+- Do not let the brand critic choose alone. The brand critic ranks feed-native work low.
+- The human picks the winner.
+
+## 6. Pre-launch checklist
+
+Do not deliver an ad until each line is checked. Write "not checked" for a line you could not check, and tell the user.
+
+- [ ] **Image rights for paid use.** Press-kit images are often for editorial use only. Get written permission for paid ads.
+- [ ] **Talent releases.** Each person on screen has a signed release for paid use.
+- [ ] **Artist credits and consent.** Each artist or work on screen is credited, and the owner agrees.
+- [ ] **Music license.** The music is licensed for paid ads on each platform, or it is synthesized by our code.
+- [ ] **Claims.** A person checks every superlative ("largest", "first", "only") and every date or number against a source.
+- [ ] **Loudness.** The master is -14 LUFS integrated (measure it with `analyze_audio.py`).
+- [ ] **Beat sync.** Measure the offset between each cut and its beat. Do not trust the plan.
+- [ ] **Safe zones.** A frame with the real app UI on top shows no covered text and no covered CTA.
+- [ ] **Sound-off.** A person watched the muted ad and said the message back.

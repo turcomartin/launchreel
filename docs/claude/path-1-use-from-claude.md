@@ -47,7 +47,15 @@ CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
 - Check it: `ffprobe <file>`. Expected: h264 + aac, 1080 × 1920, 30 fps, about 20 s.
 - Stop the test site after the run.
 
-## 1.5 Make a reel of the user's URL
+## 1.5 Decide the intent: demo or feed ad
+
+Do this step before you make a reel for the user.
+
+- If the user wants a launch reel or a product demo, go to 1.6.
+- If the user wants an ad for Instagram Reels or TikTok (paid or organic), do the prep step in [`skills-saas/launchreel-director/AD-PREP.md`](../../skills-saas/launchreel-director/AD-PREP.md). The fixed template makes demos, not feed ads. An ad is custom work.
+- If you do not know, ask the user.
+
+## 1.6 Make a reel of the user's URL
 
 Do this step when the user gave a URL.
 
