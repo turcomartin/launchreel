@@ -120,10 +120,32 @@ When to update:
 - The user chooses 1 variant from many: write in `brief.md` which one and why.
 - The user says "forget my style": delete `.launchreel/profile/` and say that you did it.
 
-Limits. Tell the user when you save:
+Limit. Tell the user when you save: Claude uses the profile in this session, for the cards, the ad scripts and the post text. `pnpm e2e` does not read it. For a `demo` with `AGENT_MODE=sdk`, the agent writes the cards without the profile.
 
-- In a cloud session, the folder is lost when the session ends. To keep it, the user downloads the files, or commits them in their own private fork (`git add -f .launchreel/profile`). Do not do this commit without a request from the user.
-- The profile is used by Claude in this session: for the cards, the ad scripts and the post text. `pnpm e2e` does not read it. For a `demo` with `AGENT_MODE=sdk`, the agent writes the cards without the profile.
+## 7. Guide the user to their own copy of the repo
+
+Git ignores `.launchreel/`. In a cloud session, the folder is lost when the session ends. To keep the profile, the user needs their own copy of the repo. Offer this when you save the profile for the first time.
+
+Find where the session runs: `git remote get-url origin`.
+
+| The remote is | What to say |
+| --- | --- |
+| The original repo (`turcomartin/launchreel`) | Guide the user to make a private copy (steps below) and to open the next session in that copy |
+| A copy that the user owns | Ask: "Do you want me to save your profile in your repo?" |
+
+Steps for a private copy. The user does them on github.com. Claude does not have access to do them.
+
+1. Make a new **private** repository, for example `my-launchreel`. Use "Import repository" with the URL of the original repo.
+2. Open the next Claude session in the new repository.
+3. Do the welcome step there, or give the downloaded `brief.md` and `style.md` to Claude.
+
+Rules:
+
+- Do not recommend the "Fork" button for the profile. A fork of a public repo is public. The profile describes how a person writes. Keep it private.
+- Before you commit the profile, check that the repo is private: `gh api repos/<owner>/<repo> --jq .private` must be `true`. If it is `false`, do not commit. Tell the user why.
+- Commit the profile only when the user asks: `git add -f .launchreel/profile`, then commit and push.
+- Do not commit the profile to the original repo. Do not put it in a PR.
+- If the user does not want a copy, the user can download `brief.md` and `style.md` and give them again in the next session.
 
 ## Done
 
