@@ -27,6 +27,12 @@ export const stageCapture = Effect.fn('stageCapture')(function* (jobDir: string,
   return c;
 });
 
+/** 1b. Materials: photos and clips of the user, with or without a site. ffmpeg and sharp, no LLM. */
+export const stageMaterials = Effect.fn('stageMaterials')(function* (jobDir: string, srcDir: string, withSite: boolean) {
+  const base = withSite ? yield* loadCapture(jobDir) : undefined;
+  return yield* (yield* Studio).ingest(srcDir, jobDir, base);
+});
+
 /** 2. Ideas: the agent writes 2 Director's cards. */
 export const stageCards = Effect.fn('stageCards')(function* (jobDir: string) {
   const agent = yield* Agent;

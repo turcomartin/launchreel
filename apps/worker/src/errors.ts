@@ -14,6 +14,17 @@ export class UrlRefused extends Data.TaggedError('UrlRefused')<{ readonly reason
   }
 }
 
+/** The photos, the clips or the brief of the user cannot be used. A retry cannot help: the user must change the files. */
+export class MaterialsRejected extends Data.TaggedError('MaterialsRejected')<{ readonly reason: string }> {
+  readonly retryable = false;
+  get forCustomer() {
+    return `We cannot use these files (${this.reason}).`;
+  }
+  get message() {
+    return `Materials refused: ${this.reason}`;
+  }
+}
+
 /** A gate of the skills said no: check_director_card.py or check_inputs.py. */
 export class GateFailed extends Data.TaggedError('GateFailed')<{ readonly gate: 'director-card' | 'critique-inputs'; readonly output: string }> {
   readonly retryable = false;
@@ -51,4 +62,4 @@ export class StepFailed extends Data.TaggedError('StepFailed')<{ readonly step: 
   }
 }
 
-export type StageError = UrlRefused | GateFailed | DeliveryFailed | JobNotReady | StepFailed;
+export type StageError = UrlRefused | MaterialsRejected | GateFailed | DeliveryFailed | JobNotReady | StepFailed;

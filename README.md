@@ -16,7 +16,7 @@
 
 | # | State | What happens | Code |
 | --- | --- | --- | --- |
-| 1 | `capturing` | Playwright opens the URL (SSRF filter), takes desktop and mobile screenshots, logo, colors, texts | `packages/capture` |
+| 1 | `capturing` | Playwright opens the URL (SSRF filter), takes desktop and mobile screenshots, logo, colors, texts. From Claude, photos and clips of the user can be the source too (`--materials`) | `packages/capture` |
 | 2 | `drafting_cards` | The agent writes 2 Director's cards | `packages/agent` |
 | 3 | `awaiting_choice` | The customer chooses 1 card on the web. That click is the approval of the card | `apps/web` |
 | 4 | `scripting` | Gate `check_director_card.py`, then shot list + `ReelSpec` JSON, then the music | `apps/worker/src/stages.ts` |
@@ -74,6 +74,7 @@ pnpm test                         # unit tests
 node scripts/serve-fixture.mjs &  # test site on http://127.0.0.1:4321/
 CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
 pnpm e2e https://your-site.com    # a real URL
+pnpm e2e --materials ./my-files   # no site: photos, clips and brief.json (docs/claude/path-1-use-from-claude.md, step 1.7)
 
 # The whole SaaS:
 createdb launchreel && pnpm migrate

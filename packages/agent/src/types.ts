@@ -70,7 +70,7 @@ export function critiqueBrief(card: DirectorCard, spec: ReelSpec, approval?: { w
     `Shots: intro 0 s, name ${t.name} s, statement ${t.statement} s, phone (the hit) ${t.phone} s, desktop ${t.desktop} s, end card ${t.end} s.`,
     '',
     '## Limits',
-    'Only spec fields can change: texts (they must be on the customer site), labels, card choice and order, 2 brand colors, times on the beat, scroll. The template code, the device frames and the music engine cannot change in this round.',
+    'Only spec fields can change: texts (they must be on the customer site or in the words the customer gave), labels, card choice and order, which photo or clip of the customer is in which scene and where a clip starts, 2 brand colors, times on the beat, scroll. The template code, the frames and the music engine cannot change in this round.',
     '',
     '## The question',
     'Would the owner of this site post this reel today? If not, which spec change gets it there?',

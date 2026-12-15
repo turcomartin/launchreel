@@ -28,10 +28,10 @@ Ask the user, or read the request: is this a product demo or a feed ad?
 
 | Intent | What it is | What to use |
 | --- | --- | --- |
-| `demo` | A launch reel that shows the site: name, statement, phone, desktop, end card. It needs a URL | The fixed template and `SKILL.md`. No prep step |
-| `feed-ad` | A video that a stranger sees in a feed between other videos, often with the sound off. Also each video with no URL: it starts from videos, photos or an idea | This prep step. The fixed template is wrong for it |
+| `demo` | A launch reel that shows the site or the photos and clips of the user: name, statement, hero, gallery, end card. It needs a URL, a photo or a clip | The fixed template and `SKILL.md` (path 1, steps 1.6 and 1.7). No prep step |
+| `feed-ad` | A video that a stranger sees in a feed between other videos, often with the sound off. Also each video from only an idea, with no URL, no photo and no clip | This prep step. The fixed template is wrong for it |
 
-- Do not use the demo template for a feed ad. Phone mockups, browser cards and an app-icon end card make every variant look like a site demo.
+- Do not use the demo template for a feed ad. Phone mockups, browser cards and an app-icon end card make every variant look like a site demo. This is true also when the template shows photos and clips of the user: the name, the statement and the end card stay the same.
 - The SaaS pipeline makes `demo` reels only. A feed ad is custom work in path 1 (see [`path-1-use-from-claude.md`](../../../docs/claude/path-1-use-from-claude.md), step 1.5).
 - If the intent is not clear, ask the user. Do not guess.
 

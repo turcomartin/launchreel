@@ -91,7 +91,7 @@ export class SdkRunner implements AgentRunner {
 
   async draftCards(ctx: JobCtx) {
     const dir = await this.workdir(ctx);
-    const { value, usage } = await this.runChecked(ctx, dir, 'Use the launchreel-director skill. Do phase 1: look at capture.json and the screenshots, then write cards.json.', 'cards.json', (raw) => {
+    const { value, usage } = await this.runChecked(ctx, dir, 'Use the launchreel-director skill. Do phase 1: look at capture.json, the screenshots and the files of the customer (capture.json -> media), then write cards.json.', 'cards.json', (raw) => {
       const r = CardPair.safeParse(raw);
       return r.success ? { value: r.data, problems: [] } : { problems: r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
     });

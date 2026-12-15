@@ -37,3 +37,22 @@ test('a dark brand color is lifted for the black background', () => {
   assert.ok(luminance(visibleOnBlack('#0a1a2f')) >= 0.16);
   assert.equal(visibleOnBlack('#4e70ff'), '#4e70ff');
 });
+
+test('a clip and the card frames are valid', () => {
+  const ok = structuredClone(SAMPLE_SPEC);
+  ok.scenes.phone = { headline: 'Made by hand.', shot: 'media-1.mp4', scroll: 0, frame: 'card', start: 1.5 };
+  ok.scenes.desktop = { headline: 'Every detail.', frame: 'card', cards: [{ src: 'media-2.jpg', label: 'The oven' }, { src: 'media-3.mp4', label: 'The dough', start: 2 }] };
+  assert.equal(ReelSpec.safeParse(ok).success, true);
+});
+
+test('"start" on a picture fails, and a video that is not .mp4 fails', () => {
+  const a = structuredClone(SAMPLE_SPEC);
+  a.scenes.phone.start = 1;
+  assert.equal(ReelSpec.safeParse(a).success, false);
+  const b = structuredClone(SAMPLE_SPEC);
+  b.scenes.phone.shot = 'clip.mov';
+  assert.equal(ReelSpec.safeParse(b).success, false);
+  const c = structuredClone(SAMPLE_SPEC);
+  c.brand.logo = 'logo.mp4';
+  assert.equal(ReelSpec.safeParse(c).success, false);
+});

@@ -2,8 +2,8 @@
 // Change for the SaaS: every text, color, image and time comes from the ReelSpec (props).
 // Safe zones (skill section 3): no important text in the top 220 px, bottom 420 px, right 120 px.
 import React from 'react';
-import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
-import { sec, type ReelProps } from './spec';
+import { AbsoluteFill, Audio, Freeze, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { FPS, isClip, sec, type ReelProps } from './spec';
 import { FONT, ThemeCtx, balance, clamp, easeInOut, easeOut, fitSize, makeTheme, useTheme } from './theme';
 import { Glow, Headline, Label, Reveal, useGradientText } from './ui';
 
@@ -98,9 +98,29 @@ const Statement: React.FC<Scene> = ({ dur }) => {
   );
 };
 
+/* A picture or a clip of the user that fills its box (crop, no stretch). A clip has no sound.
+   A clip that is shorter than its scene stops on its last frame. */
+const Media: React.FC<{ name: string; start?: number; zoom?: number }> = ({ name, start, zoom = 0 }) => {
+  const C = useTheme();
+  const f = useCurrentFrame();
+  const fill: React.CSSProperties = { width: '100%', height: '100%', objectFit: 'cover', display: 'block' };
+  if (!isClip(name)) return <Img src={C.asset(name)} style={{ ...fill, transform: `scale(${1 + zoom * f})` }} />;
+  const dur = C.props.assets[name]?.dur;
+  const last = dur ? Math.max(0, Math.floor(dur * FPS) - 2) : Number.MAX_SAFE_INTEGER;
+  return (
+    <Freeze frame={Math.min(sec(start ?? 0) + Math.max(0, f), last)}>
+      <OffthreadVideo src={C.asset(name)} muted style={fill} />
+    </Freeze>
+  );
+};
+
+/** Box for a photo or a clip in a plain card: tall for a portrait file, wide for a landscape file. */
+const cardBox = (meta: { w: number; h: number } | undefined, tall: { W: number; H: number; top: number }, wide: { W: number; H: number; top: number }) =>
+  meta && meta.w > meta.h * 1.15 ? wide : tall;
+
 /* Generic phone frame: a clean screen, no punch hole and no notch (no brand details) */
 const PHONE = { W: 640, H: 1350, bezel: 18 };
-const Phone: React.FC<{ scroll: number; src: string }> = ({ scroll, src }) => {
+const Phone: React.FC<{ scroll: number; src: string; clip?: { name: string; start?: number } }> = ({ scroll, src, clip }) => {
   const C = useTheme();
   const { W, H, bezel } = PHONE;
   const screenW = W - bezel * 2;
@@ -116,8 +136,18 @@ const Phone: React.FC<{ scroll: number; src: string }> = ({ scroll, src }) => {
       }}
     >
       <div style={{ width: screenW, height: H - bezel * 2, borderRadius: 84, overflow: 'hidden', position: 'relative', background: C.midnight }}>
-        <Img src={src} style={{ width: screenW, display: 'block', transform: `translateY(${-scroll}px)` }} />
+        {clip ? <Media name={clip.name} start={clip.start} /> : <Img src={src} style={{ width: screenW, display: 'block', transform: `translateY(${-scroll}px)` }} />}
       </div>
+    </div>
+  );
+};
+
+/* Plain card for the hero: a photo or a clip of the user, no device around it */
+const HeroCard: React.FC<{ name: string; start?: number; W: number; H: number }> = ({ name, start, W, H }) => {
+  const C = useTheme();
+  return (
+    <div style={{ width: W, height: H, borderRadius: 56, overflow: 'hidden', background: C.midnight, boxShadow: `0 0 0 2px #50566280, 0 60px 160px #000, 0 0 120px ${C.primary}55` }}>
+      <Media name={name} start={start} zoom={0.0005} />
     </div>
   );
 };
@@ -127,8 +157,9 @@ const PhoneHero: React.FC<Scene> = ({ dur }) => {
   const C = useTheme();
   const grad = useGradientText();
   const f = useCurrentFrame();
-  const { headline, accent, shot, scroll: scrollFrac } = C.props.spec.scenes.phone;
+  const { headline, accent, shot, scroll: scrollFrac, frame, start } = C.props.spec.scenes.phone;
   const meta = C.props.assets[shot];
+  const card = frame === 'card' ? cardBox(meta, { W: 860, H: 1147, top: 560 }, { W: 980, H: 735, top: 700 }) : null;
   const screenW = PHONE.W - PHONE.bezel * 2;
   const screenH = PHONE.H - PHONE.bezel * 2;
   const imgH = meta ? (meta.h * screenW) / meta.w : screenH;
@@ -156,14 +187,14 @@ const PhoneHero: React.FC<Scene> = ({ dur }) => {
           </Headline>
         </Reveal>
       </div>
-      <div style={{ position: 'absolute', top: 560, left: (1080 - PHONE.W) / 2, perspective: 1600 }}>
+      <div style={{ position: 'absolute', top: card?.top ?? 560, left: (1080 - (card?.W ?? PHONE.W)) / 2, perspective: 1600 }}>
         <div
           style={{
             transform: `translateY(${(1 - rise) * 900}px) rotateX(${(1 - rise) * 28}deg) scale(${0.9 + rise * 0.1})`,
             transformOrigin: '50% 0%',
           }}
         >
-          <Phone scroll={scroll} src={C.asset(shot)} />
+          {card ? <HeroCard name={shot} start={start} W={card.W} H={card.H} /> : <Phone scroll={scroll} src={C.asset(shot)} clip={isClip(shot) ? { name: shot, start } : undefined} />}
         </div>
       </div>
       <AbsoluteFill style={{ background: C.ink, opacity: flash, mixBlendMode: 'overlay' }} />
@@ -175,7 +206,8 @@ const PhoneHero: React.FC<Scene> = ({ dur }) => {
 const Desktop: React.FC<Scene> = ({ dur }) => {
   const C = useTheme();
   const f = useCurrentFrame();
-  const { headline, cards } = C.props.spec.scenes.desktop;
+  const { headline, cards, frame } = C.props.spec.scenes.desktop;
+  const plain = frame === 'card';
   const step = 45;
   const keys: number[] = [0];
   const vals: number[] = [0];
@@ -206,6 +238,32 @@ const Desktop: React.FC<Scene> = ({ dur }) => {
       <div style={{ position: 'absolute', inset: 0, perspective: 2000 }}>
         {cards.map((c, i) => {
           const d = i - pos; // 0 = centered
+          if (plain) {
+            const box = cardBox(C.props.assets[c.src], { W: 640, H: 840, top: 560 }, { W: 940, H: 627, top: 680 });
+            return (
+              <div
+                key={c.src + i}
+                style={{
+                  position: 'absolute',
+                  left: (1080 - box.W) / 2,
+                  top: box.top,
+                  width: box.W,
+                  height: box.H,
+                  transform: `translateX(${d * 1000}px) translateZ(${-Math.abs(d) * 400}px) rotateY(${-d * 22}deg) translateY(${(1 - enter) * 120}px)`,
+                  opacity: interpolate(Math.abs(d), [0, 1], [1, 0.25], clamp),
+                  borderRadius: 36,
+                  overflow: 'hidden',
+                  background: '#0b0f18',
+                  boxShadow: `0 0 0 2px #2a3140, 0 50px 120px #000`,
+                }}
+              >
+                {/* A clip starts when its card comes to the center. */}
+                <Sequence from={Math.max(0, i * step - 6)} layout="none">
+                  <Media name={c.src} start={c.start} zoom={0.0006} />
+                </Sequence>
+              </div>
+            );
+          }
           return (
             <div
               key={c.src + i}
@@ -228,7 +286,13 @@ const Desktop: React.FC<Scene> = ({ dur }) => {
                   <span key={k} style={{ width: 13, height: 13, borderRadius: 7, background: '#323a4a' }} />
                 ))}
               </div>
-              <Img src={C.asset(c.src)} style={{ width: W, display: 'block' }} />
+              {isClip(c.src) ? (
+                <div style={{ width: W, height: H - 44 }}>
+                  <Media name={c.src} start={c.start} />
+                </div>
+              ) : (
+                <Img src={C.asset(c.src)} style={{ width: W, display: 'block' }} />
+              )}
             </div>
           );
         })}

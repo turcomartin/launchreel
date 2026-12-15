@@ -25,7 +25,7 @@ export async function prepareWorkdir(ctx: JobCtx, opts: { copySkills: boolean })
   const c = ctx.capture;
   await fs.writeFile(path.join(dir, 'capture.json'), JSON.stringify(c, null, 2));
   await fs.writeFile(path.join(dir, 'colors.json'), JSON.stringify(pickColors(c.colors.candidates), null, 2));
-  const files = [c.shots.mobileHero.reelFile, c.shots.mobileFull.reelFile, ...c.shots.desktop.map((d) => d.reelFile), ...(c.logo ? [c.logo.file] : [])];
+  const files = [c.shots.mobileHero?.reelFile, c.shots.mobileFull?.reelFile, ...c.shots.desktop.map((d) => d.reelFile), c.logo?.file, ...(c.media ?? []).flatMap((m) => [m.file, m.sheet])].filter((f): f is string => !!f);
   for (const f of files) await fs.copyFile(path.join(ctx.jobDir, f), path.join(dir, f));
   return dir;
 }

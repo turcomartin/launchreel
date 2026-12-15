@@ -1,6 +1,6 @@
 # launchreel: instructions for Claude
 
-launchreel turns a URL into a 20 s vertical launch reel (1080 × 1920). A user with no URL (videos, photos, an idea, a product) gets a custom video in path 1. Read `README.md` for the parts and `docs/saas-plan.md` for the decisions.
+launchreel turns a URL, or the photos and clips of a user, into a 20 s vertical launch reel (1080 × 1920). A user with only an idea gets a custom video in path 1. Read `README.md` for the parts and `docs/saas-plan.md` for the decisions.
 
 ## Start here: welcome the user
 
@@ -29,6 +29,7 @@ There are 2 paths. Read the file of the path before you start it.
 - Write in Simplified Technical English: short sentences, 1 instruction per sentence, active voice.
 - Do not edit `vendor/`. It is a copy of `turcomartin/video-projects`. Put SaaS changes in `skills-saas/`. `pnpm sync-vendor --check` must pass.
 - The agent writes JSON only (`ReelSpec`, `packages/reel-template/src/spec.ts`). Do not add code that runs customer code.
+- A file of a user never goes in a reel as it is. `materials.ts` makes each photo and each clip again and gives it a new name. Keep it that way.
 - Never set `CAPTURE_ALLOW_PRIVATE` in production. It turns off the SSRF filter for 127.0.0.1.
 - Never commit `.env`. Never put keys in chat or in files. Ask the user to set them.
 - `apps/web` uses a new Next.js. Read `apps/web/AGENTS.md` before you change it.
@@ -46,8 +47,9 @@ There are 2 paths. Read the file of the path before you start it.
 | A video with no API key: the Claude session is the agent | `AGENT_MODE=session`, `packages/agent/src/session.ts`, path 1 step 1.6 |
 | The welcome step, the brief and the style profile of the user, path 1 only | Skills in `.claude/skills/`: `welcome`, `style-analyst` (the user has samples), `style-discovery` (no samples) |
 | Keeping the profile between sessions | `scripts/profile.sh`, the hook in `.claude/settings.json`, `welcome` skill sections 6 and 7 |
-| An ad for Reels, TikTok or Shorts (not a demo), or a video with no URL (from videos, photos or an idea), path 1 only | The `ad-prep` skill (`.claude/skills/ad-prep/SKILL.md`). Do it before the cards |
+| An ad for Reels, TikTok or Shorts (not a demo), or a video from only an idea, path 1 only | The `ad-prep` skill (`.claude/skills/ad-prep/SKILL.md`). Do it before the cards |
 | Capture and the SSRF filter | `packages/capture/src/` |
+| Photos and clips of the user in the fixed template, path 1 only | `packages/capture/src/materials.ts`, `pnpm e2e --materials <folder>`, path 1 step 1.7 |
 | Database and states | `packages/db/` |
 | Web pages | `apps/web/src/app/` |
 | README graphics and video | `scripts/readme-graphics.py`, `scripts/readme-video.py` |

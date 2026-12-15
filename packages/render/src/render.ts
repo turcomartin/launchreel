@@ -1,5 +1,6 @@
 // Render one reel from a ReelSpec. The template bundle is fixed: it is built once (at image
 // build time in production). Each job only sends props. No customer code runs here.
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import http from 'node:http';
@@ -7,22 +8,34 @@ import path from 'node:path';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import sharp from 'sharp';
-import { ReelSpec, sec, type AssetMeta, type ReelProps } from '@launchreel/reel-template/spec';
+import { ReelSpec, isClip, sec, type AssetMeta, type ReelProps } from '@launchreel/reel-template/spec';
+import { probe } from './checks';
 import { BUNDLE_DIR, TEMPLATE_DIR, findBrowser } from './paths';
+
+/** A hash of the template code. A bundle of older code is built again, so a render never uses an old template. */
+async function templateHash(): Promise<string> {
+  const h = createHash('sha256');
+  const src = path.join(TEMPLATE_DIR, 'src');
+  for (const f of (await fsp.readdir(src)).sort()) if (!f.endsWith('.test.ts')) h.update(f).update(await fsp.readFile(path.join(src, f)));
+  return h.digest('hex');
+}
 
 export async function buildBundle(force = false): Promise<string> {
   const marker = path.join(BUNDLE_DIR, 'index.html');
-  if (!force && fs.existsSync(marker)) return BUNDLE_DIR;
+  const stamp = path.join(BUNDLE_DIR, 'template.sha256');
+  const hash = await templateHash();
+  if (!force && fs.existsSync(marker) && (await fsp.readFile(stamp, 'utf8').catch(() => '')) === hash) return BUNDLE_DIR;
   await fsp.rm(BUNDLE_DIR, { recursive: true, force: true });
   await bundle({
     entryPoint: path.join(TEMPLATE_DIR, 'src/index.ts'),
     publicDir: path.join(TEMPLATE_DIR, 'public'),
     outDir: BUNDLE_DIR,
   });
+  await fsp.writeFile(stamp, hash);
   return BUNDLE_DIR;
 }
 
-const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.wav': 'audio/wav' };
+const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.mp4': 'video/mp4' };
 
 /** Serves the files of one job folder to the render browser, on 127.0.0.1 only. */
 async function serveDir(dir: string): Promise<{ base: string; close: () => Promise<void> }> {
@@ -63,8 +76,13 @@ async function assetMeta(spec: ReelSpec, jobDir: string): Promise<AssetMeta> {
   for (const f of specFiles(spec)) {
     const p = path.join(jobDir, f);
     if (!fs.existsSync(p)) throw new Error(`spec uses "${f}" but the file is not in the job folder`);
-    const m = await sharp(p).metadata();
-    out[f] = { w: m.width ?? 0, h: m.height ?? 0 };
+    if (isClip(f)) {
+      const v = await probe(p);
+      out[f] = { w: v.width, h: v.height, dur: v.duration };
+    } else {
+      const m = await sharp(p).metadata();
+      out[f] = { w: m.width ?? 0, h: m.height ?? 0 };
+    }
   }
   return out;
 }

@@ -15,6 +15,11 @@ const onBeat = z
   .min(0)
   .refine((v) => Math.abs(v / BEAT_SEC - Math.round(v / BEAT_SEC)) < 1e-6, 'time must be on the beat (multiple of 0.5 s)');
 const file = z.string().regex(/^[\w.-]+\.(png|jpg|jpeg|webp|svg)$/i, 'file name only, no path');
+/** A picture or a clip. A clip is always .mp4: the ingest step converts each video of the user. */
+const media = z.string().regex(/^[\w.-]+\.(png|jpg|jpeg|webp|svg|mp4)$/i, 'file name only, no path');
+export const isClip = (name: string) => /\.mp4$/i.test(name);
+/** Where a clip starts, in seconds. Only for a clip. */
+const clipStart = z.number().min(0).max(600).optional();
 
 /** Phrases that do not come from the customer's site. Every other text must be on the site. */
 export const FIXED_PHRASES = {
@@ -43,13 +48,18 @@ export const ReelSpec = z
       phone: z.object({
         headline: z.string().min(1).max(30),
         accent: z.string().max(30).optional(),
-        shot: file,
-        /** 0 = no scroll, 1 = scroll to the end of the capture (the template caps the speed). */
+        shot: media,
+        /** 0 = no scroll, 1 = scroll to the end of the capture (the template caps the speed). Only for a picture in the phone frame. */
         scroll: z.number().min(0).max(1),
+        /** "phone" (default): a phone mockup, for a screenshot. "card": a plain card, for a photo or a clip of the user. */
+        frame: z.enum(['phone', 'card']).optional(),
+        start: clipStart,
       }),
       desktop: z.object({
         headline: z.string().min(1).max(40),
-        cards: z.array(z.object({ src: file, label: z.string().min(1).max(28) })).min(1).max(3),
+        /** "browser" (default): a browser window, for a screenshot. "card": a plain card, for a photo or a clip of the user. */
+        frame: z.enum(['browser', 'card']).optional(),
+        cards: z.array(z.object({ src: media, label: z.string().min(1).max(28), start: clipStart })).min(1).max(3),
       }),
       end: z.object({ title: z.string().min(1).max(40), label: z.string().max(60).optional(), cta: z.string().min(1).max(28) }),
     }),
@@ -66,14 +76,18 @@ export const ReelSpec = z
     }
     if (t.name > 3) ctx.addIssue({ code: 'custom', path: ['timeline', 'name'], message: 'show the name in the first 3 s' });
     if (s.sound.hit !== t.phone) ctx.addIssue({ code: 'custom', path: ['sound', 'hit'], message: 'the hit must be on the start of the phone scene' });
+    if (s.scenes.phone.start !== undefined && !isClip(s.scenes.phone.shot))
+      ctx.addIssue({ code: 'custom', path: ['scenes', 'phone', 'start'], message: '"start" is only for a clip (.mp4)' });
+    for (const [i, c] of s.scenes.desktop.cards.entries())
+      if (c.start !== undefined && !isClip(c.src)) ctx.addIssue({ code: 'custom', path: ['scenes', 'desktop', 'cards', i, 'start'], message: '"start" is only for a clip (.mp4)' });
     const need = 1.5 * s.scenes.desktop.cards.length + 0.5;
     if (starts[5] - starts[4] < need)
       ctx.addIssue({ code: 'custom', path: ['timeline', 'end'], message: `desktop scene needs ${need} s for ${s.scenes.desktop.cards.length} cards` });
   });
 export type ReelSpec = z.infer<typeof ReelSpec>;
 
-/** Size of each image the reel uses, in pixels. The render step fills this in. */
-export type AssetMeta = Record<string, { w: number; h: number }>;
+/** Size of each image or clip the reel uses, in pixels. `dur` is the length of a clip in seconds. The render step fills this in. */
+export type AssetMeta = Record<string, { w: number; h: number; dur?: number }>;
 export type ReelProps = { spec: ReelSpec; assetBase: string; assets: AssetMeta; audio: boolean };
 
 export const sec = (s: number) => Math.round(s * FPS);

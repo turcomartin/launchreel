@@ -1,6 +1,8 @@
-// End-to-end run of one URL.
+// End-to-end run of one URL, of one folder of photos and clips, or of both.
 //
 //   pnpm e2e <url> [--card A|B] [--out <folder>]     the stages in this process, no database
+//   pnpm e2e --materials <folder>                    no site: photos, clips and brief.json of the user (packages/capture/src/materials.ts)
+//   pnpm e2e <url> --materials <folder>              the site and the files of the user
 //   AGENT_MODE=session pnpm e2e <url>                the Claude session writes the cards and the spec (no API key).
 //                                                    Without --card, the run waits for <job>/agent/choice.json
 //   pnpm e2e <url> --queue [--card A|B]              through Postgres + pg-boss + the worker handlers
@@ -13,7 +15,7 @@ import { Cause, Effect, Exit, Layer } from 'effect';
 import { waitForJson } from '@launchreel/agent';
 import { REPO_ROOT } from '@launchreel/render';
 import { Agent, AgentLive, SettingsLive, StudioLive, consoleJobLog, step } from './services';
-import { recordChoice, stageCapture, stageCards, stageCritique, stageRender, stageScript } from './stages';
+import { recordChoice, stageCapture, stageCards, stageCritique, stageMaterials, stageRender, stageScript } from './stages';
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => {
@@ -21,8 +23,10 @@ const flag = (name: string) => {
   return i < 0 ? undefined : argv[i + 1];
 };
 const url = argv.find((a) => /^https?:\/\//.test(a));
-if (!url) {
-  console.error('usage: pnpm e2e <url> [--card A|B] [--out <folder>] [--queue]');
+// pnpm runs this script in apps/worker. A relative folder is relative to where the user ran the command.
+const materials = flag('--materials') ? path.resolve(process.env.INIT_CWD ?? process.cwd(), flag('--materials')!) : undefined;
+if ((!url && !materials) || (argv.includes('--queue') && (materials || !url))) {
+  console.error('usage: pnpm e2e <url> [--materials <folder>] [--card A|B] [--out <folder>]\n       pnpm e2e --materials <folder> [--card A|B] [--out <folder>]\n       pnpm e2e <url> --queue [--card A|B]     (the queue has no materials)');
   process.exit(2);
 }
 const cardFlag = flag('--card') as 'A' | 'B' | undefined;
@@ -33,11 +37,12 @@ const say = (m: string) => Effect.sync(() => console.log(`${stamp()} ${m}`));
 
 /** The stages in this process. No database, no queue: only the services the stages ask for. */
 const direct = Effect.gen(function* () {
-  const jobDir = path.resolve(flag('--out') ?? path.join(REPO_ROOT, '.data/e2e', new Date().toISOString().replace(/[:.]/g, '-')));
+  const jobDir = path.resolve(process.env.INIT_CWD ?? process.cwd(), flag('--out') ?? path.join(REPO_ROOT, '.data/e2e', new Date().toISOString().replace(/[:.]/g, '-')));
   yield* step('make the job folder', () => fs.mkdir(jobDir, { recursive: true }));
   yield* say(`job folder: ${jobDir}; agent: ${(yield* Agent).name}`);
   yield* say('state: capturing');
-  yield* stageCapture(jobDir, url);
+  if (url) yield* stageCapture(jobDir, url);
+  if (materials) yield* stageMaterials(jobDir, materials, !!url);
   yield* say('state: drafting_cards');
   yield* stageCards(jobDir);
   const today = new Date().toISOString().slice(0, 10);
@@ -68,7 +73,7 @@ const direct = Effect.gen(function* () {
   return 'done';
 }).pipe(Effect.provide(Layer.mergeAll(SettingsLive, AgentLive, StudioLive, consoleJobLog(stamp))));
 
-const program = argv.includes('--queue') ? (await import('./e2e-queue')).runQueueE2E(url, cardId, (m) => console.log(`${stamp()} ${m}`)) : direct;
+const program = argv.includes('--queue') ? (await import('./e2e-queue')).runQueueE2E(url!, cardId, (m) => console.log(`${stamp()} ${m}`)) : direct;
 
 const exit = await Effect.runPromiseExit(program);
 if (Exit.isFailure(exit)) {

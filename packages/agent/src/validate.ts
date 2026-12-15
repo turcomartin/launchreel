@@ -1,7 +1,7 @@
 // Checks on the agent's output. The agent can be wrong, and the site text can try to steer it
 // (prompt injection). So every output passes these checks before it is used.
 import type { Capture } from '@launchreel/capture';
-import { FIXED_PHRASES, ReelSpec } from '@launchreel/reel-template/spec';
+import { FIXED_PHRASES, ReelSpec, isClip } from '@launchreel/reel-template/spec';
 
 const norm = (s: string) =>
   s
@@ -13,7 +13,7 @@ const norm = (s: string) =>
 
 export function siteCorpus(c: Capture): string {
   const t = c.texts;
-  return norm([c.title, c.description, c.brand.name, ...c.brand.candidates, ...t.h1, ...t.h2, ...t.buttons, ...t.nav, ...t.paragraphs, ...c.shots.desktop.map((s) => s.label ?? '')].join(' \n '));
+  return norm([c.title, c.description, c.brand.name, ...c.brand.candidates, ...t.h1, ...t.h2, ...t.buttons, ...t.nav, ...t.paragraphs, ...c.shots.desktop.map((s) => s.label ?? ''), ...(c.media ?? []).map((m) => m.label ?? '')].join(' \n '));
 }
 
 /** Rule of the apple-show-video skill: "Use only content that is on the site. Do not invent claims." */
@@ -49,10 +49,16 @@ export function textProblems(spec: ReelSpec, c: Capture): string[] {
 }
 
 export function fileProblems(spec: ReelSpec, c: Capture): string[] {
-  const shots = new Set([c.shots.mobileFull.reelFile, c.shots.mobileHero.reelFile, ...c.shots.desktop.map((d) => d.reelFile)]);
+  const shots = new Set([c.shots.mobileFull?.reelFile, c.shots.mobileHero?.reelFile, ...c.shots.desktop.map((d) => d.reelFile)].filter((f): f is string => !!f));
+  const media = new Map((c.media ?? []).map((m) => [m.file, m]));
   const bad: string[] = [];
-  if (!shots.has(spec.scenes.phone.shot)) bad.push(`scenes.phone.shot: "${spec.scenes.phone.shot}" is not a capture file`);
-  for (const [i, k] of spec.scenes.desktop.cards.entries()) if (!shots.has(k.src)) bad.push(`scenes.desktop.cards.${i}.src: "${k.src}" is not a capture file`);
+  const check = (at: string, name: string, start: number | undefined) => {
+    const m = media.get(name);
+    if (!shots.has(name) && !m) return void bad.push(`${at}: "${name}" is not a capture file and not a file of the user`);
+    if (isClip(name) && start !== undefined && m?.durationSec !== undefined && start > m.durationSec - 1) bad.push(`${at}: "start" is ${start} s, but "${name}" is ${m.durationSec} s long. Leave 1 s or more of the clip`);
+  };
+  check('scenes.phone.shot', spec.scenes.phone.shot, spec.scenes.phone.start);
+  for (const [i, k] of spec.scenes.desktop.cards.entries()) check(`scenes.desktop.cards.${i}.src`, k.src, k.start);
   if (spec.brand.logo && spec.brand.logo !== c.logo?.file) bad.push(`brand.logo: "${spec.brand.logo}" is not the captured logo`);
   return bad;
 }
