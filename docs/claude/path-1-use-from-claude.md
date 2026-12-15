@@ -4,7 +4,7 @@ Read `CLAUDE.md` first: its rules apply here too.
 
 Use this path when the user wants a video, for example "make a video of my site", "make a launch reel of <url>" or "try launchreel". Claude makes the reel on this machine. There is no database, no web app and no server.
 
-If the user is new (no `.launchreel/profile/brief.md`), do the welcome step first: [`welcome.md`](welcome.md). It answers step 1.5 too.
+If the user is new (no `.launchreel/profile/brief.md`), run the `welcome` skill first ([`.claude/skills/welcome/SKILL.md`](../../.claude/skills/welcome/SKILL.md)). It answers step 1.5 too.
 
 Goal: the project installs, the tests pass, and 1 MP4 comes out.
 
@@ -54,7 +54,7 @@ CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
 Do this step before you make a reel for the user.
 
 - If the user wants a launch reel or a product demo, go to 1.6.
-- If the user wants an ad for Instagram Reels or TikTok (paid or organic), do the prep step in [`ad-prep.md`](ad-prep.md). Do not do 1.6. The fixed template makes demos, not feed ads.
+- If the user wants an ad for Instagram Reels or TikTok (paid or organic), do the prep step in the `ad-prep` skill ([`SKILL.md`](../../.claude/skills/ad-prep/SKILL.md)). Do not do 1.6. The fixed template makes demos, not feed ads.
 - An ad is custom work. This repo has no command that makes an ad. Do not use `pnpm e2e` for an ad. Do not change `packages/reel-template/` for an ad. Make the ad in a separate folder outside the repo, with the skills in `vendor/video-projects/.claude/skills/` (`video-producer`, `sound-designer`, `video-critique`). Tell the user that this is custom work.
 - If you do not know, ask the user.
 
@@ -80,7 +80,7 @@ For a feed ad, the done criteria are different:
 
 - The 3 checks pass, and the test-site reel of 1.4 passes `ffprobe`.
 - Each ad variant is an MP4 that passes `ffprobe`: h264 + aac, 1080 × 1920, 30 fps. The length is the length of the variant (for example 6 s, 10 s or 15 s), not 20 s.
-- The human picked a winner (section 5 of `ad-prep.md`).
-- Each line of the pre-launch checklist (section 6 of `ad-prep.md`) is checked or marked "not checked". Tell the user each "not checked" line. Tell the user where the MP4 is, and send it to them if you can.
+- The human picked a winner (section 5 of the `ad-prep` skill).
+- Each line of the pre-launch checklist (section 6 of the `ad-prep` skill) is checked or marked "not checked". Tell the user each "not checked" line. Tell the user where the MP4 is, and send it to them if you can.
 
 If the user then wants the SaaS (accounts, emails, a public site), go to [Path 2](path-2-build-the-platform.md).

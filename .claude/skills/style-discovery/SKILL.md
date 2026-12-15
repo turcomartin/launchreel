@@ -1,6 +1,12 @@
+---
+name: style-discovery
+description: >-
+  Finds the style of a user who has no samples, by trial and error: rounds of 4 options, the user picks, the next round comes from the picks (a genetic algorithm). Use it when the user has no style yet, has fewer than 3 samples, or wants to try new styles.
+---
+
 # Style discovery: find the style by trial and error
 
-This file is for path 1 only. [`welcome.md`](welcome.md), section 5.2, sends you here when the user has no samples, or fewer than 3.
+This skill is for path 1 only. [`welcome`](../welcome/SKILL.md), section 5.2, sends you here when the user has no samples, or fewer than 3.
 
 The method is a genetic algorithm. The user is the judge. Each round is short: the user looks at 4 options and picks.
 
@@ -33,7 +39,7 @@ Use these genes. Add an allele if the user asks for one. Remove a gene that does
 | Color | White, black, brand color, natural |
 | Sound | Beat-driven, voice-over, silence and SFX |
 
-The first 6 genes are the voice. The last 5 genes are the look. The look genes are the axes of [`ad-prep.md`](ad-prep.md), section 4.
+The first 6 genes are the voice. The last 5 genes are the look. The look genes are the axes of [`ad-prep`](../ad-prep/SKILL.md), section 4.
 
 ## 2. Make each option cheap
 
@@ -92,11 +98,11 @@ Stop when 1 of these is true:
 - 4 rounds are done. Use the last winner. Write the genes that are not locked as "not sure".
 - The user wants to stop.
 
-Then make the final video (section 2) with path 1 or with `ad-prep.md`.
+Then make the final video (section 2) with path 1 or with `ad-prep`.
 
 ## 7. Write the result
 
-Write `.launchreel/profile/style.md` in the format of [`style-analyst.md`](style-analyst.md): the sections, the "Quick rules" list and the avoid list. Add at the top:
+Write `.launchreel/profile/style.md` in the format of [`style-analyst`](../style-analyst/SKILL.md): the sections, the "Quick rules" list and the avoid list. Add at the top:
 
 - "Source: discovery, not samples", and the date.
 - For each gene: the value, and "locked" or "not sure".
@@ -108,4 +114,4 @@ Write the log in `.launchreel/profile/discovery.md`: for each round, the genome 
 - Each video that the user posts is 1 more round. Ask later: "Which one did you post? How did it do?"
 - The pick of the user measures taste. It does not measure the audience. If the user gives real numbers (views, watch time, saves), write them in the log. Give them more weight than taste for the genes Hook, Pace and CTA.
 - A correction from the user ("too loud", "not so formal") is a mutation that the user made. Write it in `style.md` as a rule, with the date.
-- If the user gets real samples later, run `style-analyst.md` on them. Samples replace "not sure" genes.
+- If the user gets real samples later, run `style-analyst` on them. Samples replace "not sure" genes.

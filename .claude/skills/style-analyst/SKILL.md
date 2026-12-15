@@ -1,6 +1,12 @@
+---
+name: style-analyst
+description: >-
+  Makes a style profile from the old posts, captions and video transcripts of the user. Use it when the user gives 3 or more samples of their content, or asks Claude to learn their voice or style from samples.
+---
+
 # Style analyst prompt
 
-[`welcome.md`](welcome.md), section 5.2, uses this prompt. Put the samples of the user in the `<samples>` block. Save the output as `.launchreel/profile/style.md`.
+[`welcome`](../welcome/SKILL.md), section 5.2, uses this prompt. Put the samples of the user in the `<samples>` block. Save the output as `.launchreel/profile/style.md`.
 
 ```text
 You are a social media style analyst. Your job is to learn how the creator makes content, from the samples below, and produce a style profile that another model can use to write new posts and video scripts that sound and feel like this creator.

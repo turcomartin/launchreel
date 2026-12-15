@@ -14,7 +14,7 @@ packages/render/.bundle/
 .data/
 .cache/
 
-# the brief and the style profile of the user (docs/claude/welcome.md)
+# the brief and the style profile of the user (the welcome skill, scripts/profile.sh)
 .launchreel/
 
 # secrets (keep .env.example)

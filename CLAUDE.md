@@ -4,7 +4,12 @@ launchreel turns a URL into a 20 s vertical launch reel (1080 × 1920). Read `RE
 
 ## Start here: welcome the user
 
-If the user wants a video and `.launchreel/profile/brief.md` does not exist, do the welcome step first: [docs/claude/welcome.md](docs/claude/welcome.md). It greets the user, agrees on the goal, the platform and the expectations, and can learn the style of the user. If the file exists, read `.launchreel/profile/` and confirm it in 1 line. Skip the welcome step for code changes and for path 2.
+A hook tells you at the start of the session if the user has a profile (`.launchreel/profile/`).
+
+- No profile, and the user wants a video: run the `welcome` skill first. It greets the user, agrees on the goal, the platform and the expectations, and can learn the style of the user.
+- A profile exists: read it and confirm it in 1 line.
+- After each change to the profile, run `scripts/profile.sh save`. Never `git add` the profile to a work branch.
+- Skip the welcome step for code changes and for path 2.
 
 ## Pick a path
 
@@ -37,8 +42,9 @@ There are 2 paths. Read the file of the path before you start it.
 | Errors and retries | `apps/worker/src/errors.ts`, `handlers.ts` |
 | The look of the reel | `packages/reel-template/src/` (Remotion) |
 | What the agent writes | `packages/agent/`, `skills-saas/launchreel-director/SKILL.md` |
-| The welcome step, the brief and the style profile of the user, path 1 only | `docs/claude/welcome.md`, `docs/claude/style-analyst.md` (the user has samples), `docs/claude/style-discovery.md` (no samples). The data is in `.launchreel/profile/` (not in git) |
-| An ad for Reels or TikTok (not a demo), path 1 only | `docs/claude/ad-prep.md`. Do it before the cards |
+| The welcome step, the brief and the style profile of the user, path 1 only | Skills in `.claude/skills/`: `welcome`, `style-analyst` (the user has samples), `style-discovery` (no samples) |
+| Keeping the profile between sessions | `scripts/profile.sh`, the hook in `.claude/settings.json`, `welcome` skill sections 6 and 7 |
+| An ad for Reels or TikTok (not a demo), path 1 only | The `ad-prep` skill (`.claude/skills/ad-prep/SKILL.md`). Do it before the cards |
 | Capture and the SSRF filter | `packages/capture/src/` |
 | Database and states | `packages/db/` |
 | Web pages | `apps/web/src/app/` |

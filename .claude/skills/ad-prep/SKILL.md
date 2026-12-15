@@ -1,6 +1,12 @@
+---
+name: ad-prep
+description: >-
+  Prep step for a feed ad for Instagram Reels or TikTok (paid or organic), not a demo reel: hook, sound-off test, safe zones, orthogonal variants, 2 critics, pre-launch checklist. Use it before any ad work. Path 1 only.
+---
+
 # Prep step: feed ads for Reels and TikTok
 
-This file is for path 1 only: an interactive session with a human. The SaaS pipeline does not use it. The SaaS pipeline makes `demo` reels only.
+This skill is for path 1 only: an interactive session with a human. The SaaS pipeline does not use it. The SaaS pipeline makes `demo` reels only.
 
 Do this step before you write Director's cards. It decides the intent of the reel. If the reel is an ad for Instagram Reels or TikTok (paid or organic), do all of this step.
 
@@ -14,7 +20,7 @@ Ask the user, or read the request: is this a product demo or a feed ad?
 | `feed-ad` | A video that a stranger sees in a feed between other videos, often with the sound off | This prep step. The fixed template is wrong for it |
 
 - Do not use the demo template for a feed ad. Phone mockups, browser cards and an app-icon end card make every variant look like a site demo.
-- The SaaS pipeline makes `demo` reels only. A feed ad is custom work in path 1 (see [`path-1-use-from-claude.md`](path-1-use-from-claude.md), step 1.5).
+- The SaaS pipeline makes `demo` reels only. A feed ad is custom work in path 1 (see [`path-1-use-from-claude.md`](../../../docs/claude/path-1-use-from-claude.md), step 1.5).
 - If the intent is not clear, ask the user. Do not guess.
 
 ## 2. Why the demo template fails as an ad (worked example)
