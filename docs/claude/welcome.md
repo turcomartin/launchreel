@@ -84,6 +84,8 @@ Ask: "Do you want me to learn your style? Give me some of your old posts, captio
 
 If the user says no, skip to section 6.
 
+If the user says yes but has no samples, or fewer than 3: the user has no style yet. Find it by trial and error with [`style-discovery.md`](style-discovery.md). Then save the profile (section 6).
+
 If the user says yes:
 
 1. Ask for 5 to 10 samples. Fewer samples make a smaller profile. Tell the user that.
@@ -106,7 +108,8 @@ The profile lives in `.launchreel/profile/`. Git ignores this folder.
 | File | Contents |
 | --- | --- |
 | `brief.md` | The date, the goal, the intent, the platforms, the agreed expectations, the references with 1 line each |
-| `style.md` | The style profile from `style-analyst.md`. Only if the user agreed |
+| `style.md` | The style profile, from `style-analyst.md` (samples) or from `style-discovery.md` (no samples). Only if the user agreed |
+| `discovery.md` | The log of the discovery rounds. Only if you did the discovery |
 
 At the start of each session where the user wants a video:
 
