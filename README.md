@@ -57,6 +57,8 @@ Open the repo in [Claude Code](https://claude.com/claude-code). Claude reads [`C
 | [1. Use it from Claude](docs/claude/path-1-use-from-claude.md) | *"Make a video of https://your-site.com."* | Claude sets up the project and makes the MP4 on this machine. No database, no server |
 | [2. Build the platform](docs/claude/path-2-build-the-platform.md) | *"Build the launchreel platform."* | The SaaS runs on this machine (web, worker, queue, emails), then on 1 DigitalOcean Droplet |
 
+The first time you ask for a video, Claude [welcomes you](docs/claude/welcome.md): it asks your goal and your platform (LinkedIn, Instagram, TikTok), tells you what you get, and can learn your style from your old posts. Say "skip" to go straight to the video.
+
 If you only ask for a video, Claude uses path 1. Claude asks for keys and domains. It does not guess them. Put keys in `.env` or the environment, not in the chat.
 
 ## Run it locally

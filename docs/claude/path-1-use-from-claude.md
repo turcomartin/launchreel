@@ -4,6 +4,8 @@ Read `CLAUDE.md` first: its rules apply here too.
 
 Use this path when the user wants a video, for example "make a video of my site", "make a launch reel of <url>" or "try launchreel". Claude makes the reel on this machine. There is no database, no web app and no server.
 
+If the user is new (no `.launchreel/profile/brief.md`), do the welcome step first: [`welcome.md`](welcome.md). It answers step 1.5 too.
+
 Goal: the project installs, the tests pass, and 1 MP4 comes out.
 
 ## 1.1 Check the tools
