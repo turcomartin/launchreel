@@ -1,7 +1,7 @@
 ---
 name: welcome
 description: >-
-  Greets a new launchreel user and agrees on the goal, the platform (LinkedIn, Instagram, TikTok) and the expectations before a video is made. Learns and saves the style of the user. Use it when the user wants a video, a reel or an ad and no profile exists in .launchreel/profile/, when the user says hi, start or "what can you do", or when the user wants to change, save or forget their profile.
+  Greets a new launchreel user and agrees on the goal, the platform (LinkedIn, Instagram, TikTok, YouTube Shorts) and the expectations before a video is made. Learns and saves the style of the user. Use it when the user wants a video, a reel or an ad and no profile exists in .launchreel/profile/, when the user says hi, start or "what can you do", or when the user wants to change, save or forget their profile.
 ---
 
 # Welcome step: greet the user, agree on the goal, learn the style
@@ -55,7 +55,7 @@ If the user asks for your recommendation, give 1 with the reason. The user confi
 | --- | --- |
 | The user wants low cost or a fast result | A demo video |
 | LinkedIn is the main platform | A demo video. A calm video that shows the product is OK there |
-| Strangers on TikTok or Reels are the main target, and the user accepts more time and cost | An ad for the feed |
+| Strangers on TikTok, Reels or YouTube Shorts are the main target, and the user accepts more time and cost | An ad for the feed |
 | 2 platforms that need different videos | The demo video first. An ad later, if the demo works |
 
 An ad for LinkedIn is custom work also. Use the rules of `ad-prep`, but its safe zones are for Reels and TikTok only.
@@ -71,7 +71,8 @@ Each platform changes what a good video is. Tell the user the row of their platf
 | LinkedIn | A professional who scrolls at work, often with the sound off | A clear claim in the first line. A result or a lesson. Text on screen carries the message. A calm pace is OK | The post text is as important as the video. Offer to write it |
 | Instagram Reels | A stranger or a follower between other reels | A hook in frame 0. A cut on the beat. A look that fits the grid of the account | The caption is short. The cover frame is important |
 | TikTok | A stranger. The feed does not depend on followers | A hook in the first 1 s. Fast pace. A native look, not a polished ad | A video that looks like an ad loses viewers |
-| Other (X, YouTube Shorts, a site) | Ask the user | Ask the user | Check the limits of size and length for that platform |
+| YouTube Shorts | A stranger in the Shorts feed, or a person who searched on YouTube | A hook in the first seconds. 1 idea for each video. An end that connects to the start, so the video loops | The title is important: people find Shorts by search also. Offer to write the title and the description |
+| Other (X, a site) | Ask the user | Ask the user | Check the limits of size and length for that platform |
 
 These rows are approximations. Platforms change. Tell the user that.
 
@@ -93,7 +94,7 @@ About the cost. Say it in plain words:
 Also say:
 
 - For an ad on a platform other than Reels and TikTok, the safe zones in `ad-prep` are not checked. The user must check 1 frame in the real app.
-- Claude can write the post text or the caption for the video.
+- Claude can write the post text, the caption or the title for the video.
 
 Then ask: "Is this OK for you?" If the user wants something the repo cannot do, say that, and give the nearest option.
 
