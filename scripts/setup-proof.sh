@@ -26,8 +26,8 @@ case "${1:-status}" in
     echo "setup: proven on $(sed -n 2p "$PROOF"). Do not make the test reel again." ;;
   record)
     f="${2:-}"; [ -f "$f" ] || { echo "usage: setup-proof.sh record <mp4>"; exit 2; }
-    v=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of csv=p=0 "$f" 2>/dev/null | head -1)
-    a=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$f" 2>/dev/null | head -1)
+    v=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of csv=p=0 "$f" 2>/dev/null | head -1 | cut -d, -f1-4 | sed "s/,*$//")
+    a=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$f" 2>/dev/null | head -1 | cut -d, -f1-4 | sed "s/,*$//")
     d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" 2>/dev/null)
     bad=0
     [ "$v" = "h264,1080,1920,30/1" ] || { echo "FAIL video: got '$v', expected 'h264,1080,1920,30/1'"; bad=1; }
