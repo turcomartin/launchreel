@@ -18,21 +18,27 @@ Skip this step when:
 Rules for the talk:
 
 - Ask 1 question at a time. Wait for the answer.
-- Keep each message short: 5 lines maximum, or 1 small table.
+- Keep each message short. A table or a round of style options can make it longer.
+- Use plain words with the user, in the language of the user. Do not use the internal words `demo`, `feed-ad`, "intent", "gene" or "path 1". Say "a demo video" and "an ad for the feed".
+- If the user answers 2 questions in 1 message, do not ask the second one again.
 - The user can skip each question. Use the default and continue.
 - Do not install or run anything during this step. Setup starts in path 1.
 
 ## 1. Greet
 
-Say these 3 things, in the words of the user's language:
+Say these 3 things:
 
 1. What launchreel does: it turns a URL into a 20 s vertical video (1080 × 1920) with music.
 2. What Claude can do here: make a demo reel of a site, make a custom feed ad, and write in the user's style if the user gives samples.
-3. What comes next: 4 short questions, then the video.
+3. What comes next: 5 or 6 short questions, then the video.
 
-## 2. Ask the goal
+Put the first question (section 2) in the same message.
 
-Ask: "What do you want this video to do?" Give examples: announce a launch, show a product, get followers, get clicks, sell.
+## 2. Ask the product and the goal
+
+Ask: "What is your product, and what is its URL?" You need the name, the URL, 1 line about what it does, and if 1 person or a team makes it. Write these facts in `brief.md`. Do not invent a fact about the product later: ask.
+
+Then ask: "What do you want this video to do?" Give examples: announce a launch, show a product, get followers, get clicks, sell.
 
 Then decide the intent. Use the table in [`ad-prep`](../ad-prep/SKILL.md), section 1:
 
@@ -41,7 +47,18 @@ Then decide the intent. Use the table in [`ad-prep`](../ad-prep/SKILL.md), secti
 | To show a site or a product: name, statement, screens, end card | `demo` |
 | A video that stops a stranger in a feed | `feed-ad` |
 
-If you do not know, ask the user. Do not guess.
+If you do not know, ask the user in plain words: "A demo video that shows your product, or an ad that is made to stop a stranger who scrolls?" Do not guess.
+
+If the user asks for your recommendation, give 1 with the reason. The user confirms it.
+
+| The situation | Recommend |
+| --- | --- |
+| The user wants low cost or a fast result | A demo video |
+| LinkedIn is the main platform | A demo video. A calm video that shows the product is OK there |
+| Strangers on TikTok or Reels are the main target, and the user accepts more time and cost | An ad for the feed |
+| 2 platforms that need different videos | The demo video first. An ad later, if the demo works |
+
+An ad for LinkedIn is custom work also. Use the rules of `ad-prep`, but its safe zones are for Reels and TikTok only.
 
 ## 3. Ask the platform
 
@@ -64,15 +81,23 @@ Say what the user gets and what the user does not get. Do not promise results (v
 
 | Intent | The user gets | The user does not get | Time and cost |
 | --- | --- | --- | --- |
-| `demo` | 1 MP4: 20 s, 1080 × 1920, 30 fps, fixed template, music from code | A different length, a voiceover, a person on camera, a custom look | 2 to 4 minutes for each render. `AGENT_MODE=sdk` needs an Anthropic API key and costs tokens (limit: `AGENT_MAX_USD`, default 3) |
+| `demo` | 1 MP4: 20 s, 1080 × 1920, 30 fps, fixed template, music from code | A different length, a voiceover, a person on camera, a custom look, text in the style of the user | 2 to 4 minutes for each render. The real version needs an Anthropic API key and costs tokens |
 | `feed-ad` | Custom work: some variants (for example 6 s, 10 s, 15 s), made outside the repo with the vendored skills | A command that makes it in 1 step. This work is slower and needs more review rounds | More time. More tokens. See [`ad-prep`](../ad-prep/SKILL.md) |
+
+About the cost. Say it in plain words:
+
+- An API key is a password that lets a program use Claude and pay for the use. The user makes it in the Anthropic Console. It is separate from the Claude plan of the user. The user never puts it in the chat. The setup comes later, in path 1.
+- The limit is `AGENT_MAX_USD`: 3 USD by default, for each run of the agent. 1 video has more than 1 run. This repo has no measured cost for 1 video: do not give a number that you do not have.
+- With no key, Claude can make a test video with fixed rules. It costs nothing. It is a test result, not a video to post.
 
 Also say:
 
-- For a platform other than Reels and TikTok, the safe zones in `ad-prep` are not checked. The user must check 1 frame in the real app.
+- For an ad on a platform other than Reels and TikTok, the safe zones in `ad-prep` are not checked. The user must check 1 frame in the real app.
 - Claude can write the post text or the caption for the video.
 
 Then ask: "Is this OK for you?" If the user wants something the repo cannot do, say that, and give the nearest option.
+
+When the user agrees, write `brief.md` and run `scripts/profile.sh save` (section 6). Do it now: the next steps read `brief.md`. If the output of `save` has a "WARNING" line (a cloud session), ask the question of section 7 in your next message, before section 5.
 
 ## 5. Ask for references and for the style
 
@@ -88,9 +113,11 @@ Ask: "Do you have 1 to 3 videos or posts that you like?" The user can give links
 
 Ask: "Do you want me to learn your style? Give me some of your old posts, captions or video transcripts. I keep a short profile in this folder for the next sessions."
 
+Say the limit before the user agrees: Claude uses the style for the text that Claude writes here (the post text, the caption, the script of an ad). The demo video has a fixed template, and its text does not use the style.
+
 If the user says no, skip to section 6.
 
-If the user says yes but has no samples, or fewer than 3: the user has no style yet. Find it by trial and error with [`style-discovery`](../style-discovery/SKILL.md). Then save the profile (section 6).
+If the user says yes but has no samples, or fewer than 3: the user has no style yet. Find it by trial and error with [`style-discovery`](../style-discovery/SKILL.md). If the user has 1 or 2 posts, ask for them: 1 option of round 1 follows them. At the end, show the "Quick rules" list and ask: "Is this you?" Then save the profile (section 6).
 
 If the user says yes:
 
@@ -130,7 +157,7 @@ When to update:
 
 **After each change to the profile, run `scripts/profile.sh save`.** Read the output. If a line says "NOT saved", tell the user.
 
-Limit. Tell the user when you save for the first time: Claude uses the profile in this session, for the cards, the ad scripts and the post text. `pnpm e2e` does not read it. For a `demo` with `AGENT_MODE=sdk`, the agent writes the cards without the profile.
+Limit: Claude uses the profile in this session, for the ad scripts and the post text. `pnpm e2e` does not read it. For a `demo` with `AGENT_MODE=sdk`, the agent writes the cards without the profile. The user knows this from section 5.2.
 
 ## 7. Make sure the profile is not lost
 
@@ -143,9 +170,12 @@ Limit. Tell the user when you save for the first time: Claude uses the profile i
 
 In a cloud session, the home copy is lost when the session ends. Only the git copy stays. The hook gives a warning when a cloud session has a profile with no git copy.
 
-Turn the git copy on, the first time you save a profile:
+Ask for the git copy 1 time for each user:
 
-1. Ask: "Do you want me to keep your profile in a branch of your repo? Then I have it in each session."
+- In a cloud session (`save` prints a "WARNING" line): ask in the first message after the first save. Do not wait for the end of the welcome step. Until the user agrees, each change is lost with the session.
+- On a computer: ask at the end of the welcome step. The home copy is sufficient until then.
+
+1. Say why, then ask: "This session runs in the cloud, so your profile is lost when the session ends. Do you want me to keep your profile in a branch of your repo? Then I have it in each session. The branch holds only the profile." On a computer, the reason is: "Then I have it on your other computers and in cloud sessions."
 2. If the user says yes, run `scripts/profile.sh save --git`. After that, `save` updates the git copy each time.
 3. If the output says that the repo is not private, do not look for another way. The profile describes how a person writes, and it must stay private. Guide the user to a private copy (below).
 
@@ -167,6 +197,7 @@ Rules:
 The welcome step is done when:
 
 - The user knows what they get.
+- You know the product and its URL.
 - `brief.md` exists, or the user skipped the step.
 - `style.md` exists, or the user said no to the style step.
 

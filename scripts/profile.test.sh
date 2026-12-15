@@ -22,9 +22,12 @@ mkdir -p .launchreel/profile; echo goal-1 > .launchreel/profile/brief.md
 ok "hook in a cloud session: warns that the profile is not in git" 'CLAUDE_CODE_REMOTE=true run hook | grep -q WARNING'
 ok "hook on a computer: no warning" '! run hook | grep -q WARNING'
 ok "save: home copy on, git copy off by default" 'run save | grep -q "git: off" && [ -f "$T/home/profiles/t/origin/profile/brief.md" ] && ! remote_has'
+ok "save in a cloud session with no git copy: prints a warning" 'CLAUDE_CODE_REMOTE=true run save | grep -q WARNING'
+ok "save on a computer: no warning" '! run save | grep -q WARNING'
 ok "save --git: refused when the repo is not private" '! FAKE_PRIVATE=false run save --git >/dev/null && ! remote_has'
 ok "save --git: pushes the branch when the repo is private" 'run save --git | grep -q "git: saved" && remote_has'
 ok "the branch holds only the profile" '[ "$(git -C "$T/origin.git" ls-tree -r --name-only launchreel-profile)" = ".launchreel/profile/brief.md" ]'
+ok "save in a cloud session with a git copy: no warning" '! CLAUDE_CODE_REMOTE=true run save | grep -q WARNING'
 ok "save again: up to date, no new commit" 'run save | grep -q "up to date"'
 echo style-1 > .launchreel/profile/style.md
 ok "status: sees a change" 'run status | grep -q "Git copy: changed"'

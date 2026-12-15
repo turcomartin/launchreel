@@ -60,7 +60,11 @@ case "${1:-status}" in
   save)
     has_profile || { echo "No profile in $DIR. Nothing to save."; exit 1; }
     save_home && echo "home: saved ($HOME_COPY)"
-    save_git "${2:-}" ;;
+    save_git "${2:-}"; rc=$?
+    if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "$(git_state)" != saved ]; then
+      echo "WARNING: this is a cloud session and the profile is not saved in git. It is lost when the session ends. Ask the user now (welcome skill, section 7)."
+    fi
+    exit $rc ;;
   restore)
     if from=$(restore); then echo "Profile: present (from: $from)"; else echo "Profile: not found"; exit 1; fi ;;
   forget)
