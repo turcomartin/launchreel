@@ -1,5 +1,7 @@
 # Prep step: feed ads for Reels and TikTok
 
+This file is for path 1 only: an interactive session with a human. The SaaS pipeline does not use it. The SaaS pipeline makes `demo` reels only.
+
 Do this step before you write Director's cards. It decides the intent of the reel. If the reel is an ad for Instagram Reels or TikTok (paid or organic), do all of this step.
 
 ## 1. Decide the intent first
@@ -12,15 +14,15 @@ Ask the user, or read the request: is this a product demo or a feed ad?
 | `feed-ad` | A video that a stranger sees in a feed between other videos, often with the sound off | This prep step. The fixed template is wrong for it |
 
 - Do not use the demo template for a feed ad. Phone mockups, browser cards and an app-icon end card make every variant look like a site demo.
-- The SaaS pipeline makes `demo` reels only. A feed ad is custom work in path 1 (see `docs/claude/path-1-use-from-claude.md`).
+- The SaaS pipeline makes `demo` reels only. A feed ad is custom work in path 1 (see [`path-1-use-from-claude.md`](path-1-use-from-claude.md), step 1.5).
 - If the intent is not clear, ask the user. Do not guess.
 
 ## 2. Why the demo template fails as an ad (worked example)
 
-A session made 4 ad "alternatives" for a luxury fashion house (Louis Vuitton was the worked example, not a customer).
+A session made 4 ad "alternatives" for a luxury fashion house. The brand is not named here.
 
-1. **v1**: the fixed template with 4 labels. All 4 looked the same. All 4 looked like site demos. A client-critic agent said it would pay 0 %.
-2. **v2**: 4 custom ads. Each was different on every axis (section 4). A brand-guardian critic ranked them C (8/10), A (7), B (6), D (6).
+1. **v1**: the fixed template with 4 labels. All 4 looked the same. All 4 looked like site demos. A critic agent, asked as the client, said it would pay 0 %.
+2. **v2**: 4 custom ads. Each was different on every axis (section 4). A brand critic ranked them C (8/10), A (7), B (6), D (6).
 3. **The user chose B.** B is kinetic type on gallery white. It cuts on every beat at 112.5 BPM. It shows huge lines: "14 artists." "7 years." "Art you can carry."
 
 The brand critic ranked the winner low. B won because it was the only one native to the feed:
@@ -79,12 +81,12 @@ Name each variant by the variable it tests.
 
 ## 5. Two critics, not one
 
-Run 2 critics as separate agents. Give each the same brief and the same files.
+Run 2 critics as separate agents. Use the method of `video-critique` (brief, contact sheet, return format in its section 5). Give each critic the same brief and the same files. Use the existing role files in `vendor/video-projects/.claude/skills/video-critique/roles/`. Add the extra checks below to the prompt of each critic.
 
-| Critic | Checks |
-| --- | --- |
-| Brand safety | Brand rules, tone, logo use, legal risk, taste |
-| Feed performance | Stopping power in frame 0; the read in the first 1 s with the sound off; a reason to share or save; seconds of product on screen; the safe zones |
+| Critic | Role file | Extra checks |
+| --- | --- | --- |
+| Brand safety | `brand-product.md` | Brand rules, tone, logo use, legal risk, taste |
+| Feed performance | `scroll-viewer.md` | Stopping power in frame 0; a reason to share or save; seconds of product on screen; the ad safe zones in section 3 (bottom 480 px, not 420 px) |
 
 - Ask each critic: "Would you pay for this ad? What percentage of the fee?"
 - Show both rankings to the human.
@@ -100,7 +102,7 @@ Do not deliver an ad until each line is checked. Write "not checked" for a line 
 - [ ] **Artist credits and consent.** Each artist or work on screen is credited, and the owner agrees.
 - [ ] **Music license.** The music is licensed for paid ads on each platform, or it is synthesized by our code.
 - [ ] **Claims.** A person checks every superlative ("largest", "first", "only") and every date or number against a source.
-- [ ] **Loudness.** The master is -14 LUFS integrated (measure it with `analyze_audio.py`).
+- [ ] **Loudness.** The master is -14 LUFS integrated (measure it with `vendor/video-projects/.claude/skills/sound-designer/scripts/analyze_audio.py`).
 - [ ] **Beat sync.** Measure the offset between each cut and its beat. Do not trust the plan.
 - [ ] **Safe zones.** A frame with the real app UI on top shows no covered text and no covered CTA.
 - [ ] **Sound-off.** A person watched the muted ad and said the message back.
