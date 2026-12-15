@@ -140,7 +140,8 @@ Rules that the validator checks:
 4. `sound.hitSegment` is the segment that starts on the big hit. The hit is at 1.5 s or later, and not later than 70 % of the film.
 5. `start` is only for a clip. The clip must be as long as `start` + the segment.
 6. Each `text`, `end.title` and `end.cta` comes from the user or the site, as for the keynote. `end.cta` can also be 1 of the fixed phrases: "Link in bio ↗", "Link en la bio ↗", "Follow for more", "Seguí para más".
-8. `motion` is `punch` (the default) or `calm`. With `punch`, the camera steps in on each beat, a cut comes in with blur, a clip starts fast and ends slow, and each word of a text lands alone. A clip in a `punch` segment must be 1.3 times as long as its segment. With `calm`, a picture has only a slow move: use it only when the user asks for a quiet film.
+8. `motion` is `punch` (the default) or `calm`. With `punch`, each picture has 1 move: it comes in big and with blur on the cut, then it only drifts. A clip starts fast and ends slow, and each word of a text lands alone. A clip in a `punch` segment must be 1.3 times as long as its segment. With `calm`, a picture has only a slow move and the text comes in complete.
+9. `end.font` is `sans` (the default), `serif` (an italic serif) or `script` (handwriting). `end.media` is the picture behind the end card. The default is the picture of segment 0.
 7. `type` is `bold` (big capitals) or `caption` (a dark box). `pos` is `top`, `center` or `bottom`. The template keeps the text in the safe zone of the platforms.
 
 Craft rules:

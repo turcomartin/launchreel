@@ -103,7 +103,7 @@ const Scrim: React.FC<{ pos: 'top' | 'center' | 'bottom' }> = ({ pos }) => (
   />
 );
 
-type SegProps = { seg: Segment; index: number; frames: number; type: 'bold' | 'caption'; hit: boolean; beat: number; punchy: boolean; last: boolean };
+type SegProps = { seg: Segment; index: number; frames: number; type: 'bold' | 'caption'; hit: boolean; beat: number; punchy: boolean };
 
 /** A clip in a "punch" segment starts fast and ends slow (a speed ramp). It uses 1.3 times the length of the segment. */
 export const RAMP = 1.3;
@@ -113,8 +113,8 @@ const ramp = (frames: number) => (f: number) => {
 };
 
 /** Montage: the picture fills the frame. "calm": a small push on the cut, then a slow move.
- *  "punch": the camera steps in on each beat, the cut is a whip with blur, the hand is not steady. */
-const FullSegment: React.FC<SegProps> = ({ seg, index, frames, type, hit, beat, punchy, last }) => {
+ *  "punch": 1 move on the cut (the picture comes in big, with blur), then a slow drift. */
+const FullSegment: React.FC<SegProps> = ({ seg, index, frames, type, hit, beat, punchy }) => {
   const C = useTheme();
   const f = useCurrentFrame();
   const pos = seg.pos ?? 'top';
@@ -126,24 +126,14 @@ const FullSegment: React.FC<SegProps> = ({ seg, index, frames, type, hit, beat, 
     const drift = move === 'none' ? 1 : move === 'in' ? interpolate(f, [0, frames], [1, 1.09], clamp) : interpolate(f, [0, frames], [1.09, 1], clamp);
     transform = `scale(${drift * interpolate(f, [0, 6], [1.07, 1], { ...clamp, easing: easeOut })})`;
   } else {
-    const k = Math.floor(f / beat); // the beat in this segment
-    const inBeat = f - k * beat;
-    const step = clip ? 0 : 0.035 * k; // a photo: the camera steps in on each beat
-    const kick = (clip ? 0.018 : 0.028) * interpolate(inBeat, [0, 7], [1, 0], { ...clamp, easing: easeOut });
-    const drift = 1.07 + f * 0.0007;
-    // The cut: the new picture comes in big, from one side, with blur. The side changes with each cut.
-    const enter = index === 0 ? 0 : interpolate(f, [0, 6], [1, 0], { ...clamp, easing: easeOut });
-    const exit = last ? 0 : interpolate(f, [frames - 3, frames], [0, 1], clamp);
+    // 1 move for each picture: it comes in big and with blur, from a side that changes with each cut. Then it only drifts.
+    const enter = index === 0 ? 0 : interpolate(f, [0, 7], [1, 0], { ...clamp, easing: easeOut });
     const way = hit ? 0 : index % 3; // 0: zoom through, 1: from the right, 2: from below
-    const dir = seg.move === 'out' ? -1 : 1;
-    const panX = (index % 2 ? 1 : -1) * dir * interpolate(f, [0, frames], [-1.2, 1.2], clamp) + (way === 1 ? enter * 5 : 0) - (way === 1 ? 0 : 0);
-    const panY = (way === 2 ? enter * 4.5 : 0) + interpolate(f, [0, frames], [0.8, -0.8], clamp);
-    const shakeAmp = hit ? interpolate(f, [0, 14], [7, 1], clamp) : 1.2;
-    const sx = shakeAmp * (Math.sin(f * 0.9 + index) * 0.6 + Math.sin(f * 0.37 + index * 2) * 0.4);
-    const sy = shakeAmp * (Math.cos(f * 0.8 + index) * 0.6 + Math.sin(f * 0.29) * 0.4);
-    const scale = (drift + step + kick) * (1 + enter * (way === 0 ? 0.24 : 0.12)) * (1 + exit * 0.06);
-    transform = `translate(${panX}% , ${panY}%) translate(${sx}px, ${sy}px) rotate(${Math.sin(f * 0.11 + index) * 0.2 + enter * (index % 2 ? 1 : -1)}deg) scale(${scale})`;
-    blur = enter * 14 + exit * 8;
+    const drift = 1.05 + f * (clip ? 0.0003 : 0.0007);
+    const panX = (way === 1 ? enter * 5 : 0) + (index % 2 ? 1 : -1) * (seg.move === 'out' ? -1 : 1) * interpolate(f, [0, frames], [-0.8, 0.8], clamp);
+    const panY = way === 2 ? enter * 4.5 : 0;
+    transform = `translate(${panX}%, ${panY}%) rotate(${enter * (index % 2 ? 1 : -1)}deg) scale(${drift * (1 + enter * (way === 0 ? 0.24 : 0.12))})`;
+    blur = enter * 14;
   }
   const flash = hit ? interpolate(f, [0, 2, 12], [0.7, 0.5, 0], clamp) : 0;
   // Each word lands on a half beat. A long text goes faster, so it is complete in the first half of the segment.
@@ -209,21 +199,36 @@ const Backdrop: React.FC<{ name: string; dark?: number }> = ({ name, dark = 0.5 
   </AbsoluteFill>
 );
 
-const EndCard: React.FC<{ title: string; cta?: string; media?: string }> = ({ title, cta, media }) => {
+const END_FONT = {
+  sans: { family: FONT, weight: 800, style: 'normal', spacing: '-0.045em', k: 0.6, max: 150, wrap: 14, line: 1 },
+  serif: { family: "'Playfair Display', serif", weight: 700, style: 'italic', spacing: '-0.01em', k: 0.5, max: 190, wrap: 12, line: 1.04 },
+  script: { family: "'Great Vibes', cursive", weight: 400, style: 'normal', spacing: '0', k: 0.4, max: 250, wrap: 12, line: 1.05 },
+} as const;
+
+const EndCard: React.FC<{ title: string; cta?: string; media?: string; font?: 'sans' | 'serif' | 'script' }> = ({ title, cta, media, font = 'sans' }) => {
   const C = useTheme();
   const f = useCurrentFrame();
+  const F = END_FONT[font];
+  const fancy = font !== 'sans';
   const pop = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: easeOut });
-  const lines = wrap(title, 14);
-  const size = Math.round(Math.min(150, TEXT_W / (Math.max(...lines.map((l) => l.length)) * 0.6)));
+  const lines = wrap(title, F.wrap);
+  const size = Math.round(Math.min(F.max, TEXT_W / (Math.max(...lines.map((l) => l.length)) * F.k)));
+  const rule = interpolate(f, [6, 22], [0, 1], { ...clamp, easing: easeOut });
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      {media ? <Backdrop name={media} dark={0.45} /> : null}
-      <div style={{ position: 'absolute', left: SAFE.left, width: TEXT_W, top: 0, height: H - SAFE.bottom + SAFE.top, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: pop, transform: `scale(${0.92 + pop * 0.08})` }}>
-        {lines.map((l, i) => (
-          <div key={i} style={{ fontFamily: FONT, fontSize: size, fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1, color: C.ink, whiteSpace: 'nowrap', textShadow: '0 0 40px #000000aa' }}>
-            {l}
-          </div>
-        ))}
+      {media ? <Backdrop name={media} dark={fancy ? 0.6 : 0.45} /> : null}
+      <div style={{ position: 'absolute', left: SAFE.left, width: TEXT_W, top: 0, height: H - SAFE.bottom + SAFE.top, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: fancy ? 1 : pop, transform: fancy ? undefined : `scale(${0.92 + pop * 0.08})` }}>
+        {fancy ? <div style={{ width: 260 * rule, height: 3, background: C.primary, marginBottom: 54 }} /> : null}
+        {lines.map((l, i) => {
+          // A fancy line rises and comes into focus, one line after the other.
+          const p = fancy ? interpolate(f - i * 6, [0, 14], [0, 1], { ...clamp, easing: easeOut }) : 1;
+          return (
+            <div key={i} style={{ fontFamily: F.family, fontSize: size, fontWeight: F.weight, fontStyle: F.style, letterSpacing: F.spacing, lineHeight: F.line, color: fancy && i === lines.length - 1 ? C.primary : C.ink, whiteSpace: 'nowrap', padding: '0 0.15em', textShadow: '0 0 40px #000000aa', opacity: p, transform: `translateY(${(1 - p) * 50}px)`, filter: p < 0.98 ? `blur(${((1 - p) * 12).toFixed(1)}px)` : undefined }}>
+              {l}
+            </div>
+          );
+        })}
+        {fancy ? <div style={{ width: 260 * rule, height: 3, background: C.primary, marginTop: 60 }} /> : null}
         {cta ? <div style={{ marginTop: 70, padding: '24px 52px', borderRadius: 999, background: C.primary, color: '#0b0b0b', fontFamily: FONT, fontSize: 44, fontWeight: 700 }}>{cta}</div> : null}
       </div>
     </AbsoluteFill>
@@ -276,12 +281,12 @@ export const Edit: React.FC<EditProps> = (props) => {
           ) : (
             spec.segments.map((g, i) => (
               <Sequence key={i} from={L.segments[i].from} durationInFrames={L.segments[i].frames}>
-                <FullSegment seg={g} index={i} frames={L.segments[i].frames} type={spec.type} hit={i === spec.sound.hitSegment} beat={L.beat * 30} punchy={spec.motion !== 'calm'} last={i === spec.segments.length - 1} />
+                <FullSegment seg={g} index={i} frames={L.segments[i].frames} type={spec.type} hit={i === spec.sound.hitSegment} beat={L.beat * 30} punchy={spec.motion !== 'calm'} />
               </Sequence>
             ))
           )}
           <Sequence from={L.endFrom} durationInFrames={L.totalFrames - L.endFrom}>
-            <EndCard title={spec.end.title} cta={spec.end.cta} media={spec.end.media ?? spec.segments[0].media} />
+            <EndCard title={spec.end.title} cta={spec.end.cta} media={spec.end.media ?? spec.segments[0].media} font={spec.end.font} />
           </Sequence>
         </AbsoluteFill>
       </AbsoluteFill>

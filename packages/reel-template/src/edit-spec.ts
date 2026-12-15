@@ -46,6 +46,8 @@ export const EditSpec = z
     motion: z.enum(['punch', 'calm']).optional(),
     segments: z.array(Segment).min(3).max(24),
     end: z.object({
+      /** The type of the end card. "sans" (default), "serif" (an italic serif) or "script" (handwriting). */
+      font: z.enum(['sans', 'serif', 'script']).optional(),
       title: z.string().min(1).max(40),
       cta: z.string().min(1).max(28).optional(),
       beats: z.number().int().min(2).max(16),

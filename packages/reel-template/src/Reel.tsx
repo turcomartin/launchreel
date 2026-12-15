@@ -12,6 +12,16 @@ export const fontFace = `
   font-family: 'Work Sans';
   src: url('${staticFile('fonts/WorkSans-Variable.ttf')}') format('truetype');
   font-weight: 100 900;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('${staticFile('fonts/PlayfairDisplay-BoldItalic.woff2')}') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Great Vibes';
+  src: url('${staticFile('fonts/GreatVibes-Regular.woff2')}') format('woff2');
 }`;
 
 type Scene = { dur: number };
