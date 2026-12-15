@@ -140,6 +140,7 @@ Rules that the validator checks:
 4. `sound.hitSegment` is the segment that starts on the big hit. The hit is at 1.5 s or later, and not later than 70 % of the film.
 5. `start` is only for a clip. The clip must be as long as `start` + the segment.
 6. Each `text`, `end.title` and `end.cta` comes from the user or the site, as for the keynote. `end.cta` can also be 1 of the fixed phrases: "Link in bio ↗", "Link en la bio ↗", "Follow for more", "Seguí para más".
+8. `motion` is `punch` (the default) or `calm`. With `punch`, the camera steps in on each beat, a cut comes in with blur, a clip starts fast and ends slow, and each word of a text lands alone. A clip in a `punch` segment must be 1.3 times as long as its segment. With `calm`, a picture has only a slow move: use it only when the user asks for a quiet film.
 7. `type` is `bold` (big capitals) or `caption` (a dark box). `pos` is `top`, `center` or `bottom`. The template keeps the text in the safe zone of the platforms.
 
 Craft rules:
@@ -149,6 +150,8 @@ Craft rules:
 - Put the hit on the cut to the second-best picture, between 2 s and 5 s.
 - Do not put text on each segment. 3 or 4 texts are sufficient. A viewer must understand them with no sound.
 - Do not use a clip 2 times with the same `start`.
+- A film of photos with 1.5 s or more for each photo feels like a slide show. Put a fast run of 3 or 4 pictures, 1 beat each, before the hit. A picture of the run can come back later.
+- Clips give more life than photos. If the user has 1 clip, use it 2 times: at the start and before the end card, with a different `start`.
 
 ## Phase 3: critique (one round, on the previz)
 

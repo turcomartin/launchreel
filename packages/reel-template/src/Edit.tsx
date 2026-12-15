@@ -128,22 +128,22 @@ const FullSegment: React.FC<SegProps> = ({ seg, index, frames, type, hit, beat, 
   } else {
     const k = Math.floor(f / beat); // the beat in this segment
     const inBeat = f - k * beat;
-    const step = clip ? 0 : 0.07 * k; // a photo: the camera steps in on each beat
-    const kick = (clip ? 0.035 : 0.06) * interpolate(inBeat, [0, 7], [1, 0], { ...clamp, easing: easeOut });
+    const step = clip ? 0 : 0.035 * k; // a photo: the camera steps in on each beat
+    const kick = (clip ? 0.018 : 0.028) * interpolate(inBeat, [0, 7], [1, 0], { ...clamp, easing: easeOut });
     const drift = 1.07 + f * 0.0007;
     // The cut: the new picture comes in big, from one side, with blur. The side changes with each cut.
     const enter = index === 0 ? 0 : interpolate(f, [0, 6], [1, 0], { ...clamp, easing: easeOut });
     const exit = last ? 0 : interpolate(f, [frames - 3, frames], [0, 1], clamp);
     const way = hit ? 0 : index % 3; // 0: zoom through, 1: from the right, 2: from below
     const dir = seg.move === 'out' ? -1 : 1;
-    const panX = (index % 2 ? 1 : -1) * dir * interpolate(f, [0, frames], [-1.2, 1.2], clamp) + (way === 1 ? enter * 9 : 0) - (way === 1 ? 0 : 0);
-    const panY = (way === 2 ? enter * 8 : 0) + interpolate(f, [0, frames], [0.8, -0.8], clamp);
-    const shakeAmp = hit ? interpolate(f, [0, 14], [14, 2], clamp) : 2.5;
+    const panX = (index % 2 ? 1 : -1) * dir * interpolate(f, [0, frames], [-1.2, 1.2], clamp) + (way === 1 ? enter * 5 : 0) - (way === 1 ? 0 : 0);
+    const panY = (way === 2 ? enter * 4.5 : 0) + interpolate(f, [0, frames], [0.8, -0.8], clamp);
+    const shakeAmp = hit ? interpolate(f, [0, 14], [7, 1], clamp) : 1.2;
     const sx = shakeAmp * (Math.sin(f * 0.9 + index) * 0.6 + Math.sin(f * 0.37 + index * 2) * 0.4);
     const sy = shakeAmp * (Math.cos(f * 0.8 + index) * 0.6 + Math.sin(f * 0.29) * 0.4);
-    const scale = (drift + step + kick) * (1 + enter * (way === 0 ? 0.45 : 0.22)) * (1 + exit * 0.12);
-    transform = `translate(${panX}% , ${panY}%) translate(${sx}px, ${sy}px) rotate(${Math.sin(f * 0.11 + index) * 0.35 + enter * (index % 2 ? 2 : -2)}deg) scale(${scale})`;
-    blur = enter * 26 + exit * 14;
+    const scale = (drift + step + kick) * (1 + enter * (way === 0 ? 0.24 : 0.12)) * (1 + exit * 0.06);
+    transform = `translate(${panX}% , ${panY}%) translate(${sx}px, ${sy}px) rotate(${Math.sin(f * 0.11 + index) * 0.2 + enter * (index % 2 ? 1 : -1)}deg) scale(${scale})`;
+    blur = enter * 14 + exit * 8;
   }
   const flash = hit ? interpolate(f, [0, 2, 12], [0.7, 0.5, 0], clamp) : 0;
   // Each word lands on a half beat. A long text goes faster, so it is complete in the first half of the segment.
