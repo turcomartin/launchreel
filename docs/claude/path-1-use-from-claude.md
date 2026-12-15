@@ -178,6 +178,16 @@ AGENT_MODE=session pnpm e2e --materials .launchreel/materials --format montage -
 - For each clip, `capture.json` lists the seconds with the most motion (`media[].moments`).
 - The SaaS (`AGENT_MODE=sdk`, `--queue`) makes only the `keynote` format.
 
+A carousel for a feed post comes from the same spec:
+
+```bash
+pnpm carousel .data/e2e/<name>
+```
+
+- It reads `spec.json` of the job, which must have a feed format.
+- It writes 1 image of 1080 × 1350 for each picture of the spec, then the end card, in `<job>/carousel/`.
+- A picture that is in 2 segments makes 1 image.
+
 ## Done
 
 Path 1 is done when the 3 checks pass and the setup is proven (`scripts/setup-proof.sh status`). If the user gave a URL or files, there is an MP4 of that source, and it passes `ffprobe`.

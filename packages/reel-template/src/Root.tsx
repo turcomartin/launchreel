@@ -1,6 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
-import { Edit } from './Edit';
+import { CAROUSEL, Carousel, Edit, carouselSlides } from './Edit';
 import { editLayout, type EditProps, type EditSpec } from './edit-spec';
 import { Reel } from './Reel';
 import { FPS, HEIGHT, SAMPLE_SPEC, WIDTH, sec, type ReelProps } from './spec';
@@ -46,6 +46,16 @@ export const Root: React.FC = () => (
       durationInFrames={editLayout(SAMPLE_EDIT).totalFrames}
       defaultProps={editDefaults}
       calculateMetadata={({ props }) => ({ durationInFrames: editLayout(props.spec).totalFrames })}
+    />
+    <Composition
+      id="Carousel"
+      component={Carousel}
+      fps={FPS}
+      width={CAROUSEL.W}
+      height={CAROUSEL.H}
+      durationInFrames={carouselSlides(SAMPLE_EDIT).length + 1}
+      defaultProps={editDefaults}
+      calculateMetadata={({ props }) => ({ durationInFrames: carouselSlides(props.spec).length + 1 })}
     />
   </>
 );

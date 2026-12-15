@@ -1,15 +1,30 @@
 // The feed formats: "montage" (full-screen pictures, a cut on each beat) and "dump" (photos that
 // drop on a stack). Every text, picture, color and time comes from the EditSpec (props).
 // Text stays in the safe zones (SAFE): the apps cover the top, the bottom and the right side.
-import React from 'react';
-import { AbsoluteFill, Audio, Sequence, interpolate, useCurrentFrame } from 'remotion';
+import React, { createContext, useContext } from 'react';
+import { AbsoluteFill, Audio, Freeze, Sequence, interpolate, useCurrentFrame } from 'remotion';
 import { SAFE, editLayout, type EditProps, type Segment } from './edit-spec';
 import { Media, fontFace } from './Reel';
 import type { ReelProps } from './spec';
 import { FONT, ThemeCtx, clamp, easeOut, makeTheme, useTheme } from './theme';
 
-const W = 1080, H = 1920;
-const TEXT_W = W - SAFE.left - SAFE.right; // 900 px
+const W = 1080;
+/** The frame and its margins for text. A reel keeps the safe zones of the apps. A carousel image has plain margins. */
+type Box = { H: number; top: number; bottom: number; left: number; right: number };
+const REEL_BOX: Box = { H: 1920, ...SAFE };
+export const CAROUSEL = { W: 1080, H: 1350 };
+const CAROUSEL_BOX: Box = { H: CAROUSEL.H, top: 40, bottom: 70, left: 70, right: 70 };
+const BoxCtx = createContext<Box>(REEL_BOX);
+/** In a still image (a carousel), each animation is at its end. */
+const StillCtx = createContext(false);
+const useF = () => {
+  const f = useCurrentFrame();
+  return useContext(StillCtx) ? 300 : f;
+};
+const useBox = () => {
+  const b = useContext(BoxCtx);
+  return { ...b, TEXT_W: W - b.left - b.right };
+};
 
 /** Break a text into lines of about `max` characters, at spaces. */
 export const wrap = (s: string, max: number): string[] => {
@@ -25,7 +40,8 @@ export const wrap = (s: string, max: number): string[] => {
 /** The text of a segment. It pops in on the cut, so it reads as part of the beat. */
 const Words: React.FC<{ text: string; type: 'bold' | 'caption'; pos: 'top' | 'center' | 'bottom'; accent?: boolean; step?: number }> = ({ text, type, pos, accent, step = 0 }) => {
   const C = useTheme();
-  const f = useCurrentFrame();
+  const f = useF();
+  const { H, TEXT_W, ...SAFE } = useBox();
   // With `step`, each word lands alone, `step` frames after the word before it.
   let n = 0;
   const word = (w: string, key: number) => {
@@ -207,8 +223,9 @@ const END_FONT = {
 
 const EndCard: React.FC<{ title: string; cta?: string; media?: string; font?: 'sans' | 'serif' | 'script' }> = ({ title, cta, media, font = 'sans' }) => {
   const C = useTheme();
-  const f = useCurrentFrame();
+  const f = useF();
   const F = END_FONT[font];
+  const { H, TEXT_W, ...SAFE } = useBox();
   const fancy = font !== 'sans';
   const pop = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: easeOut });
   const lines = wrap(title, F.wrap);
@@ -297,4 +314,55 @@ export const Edit: React.FC<EditProps> = (props) => {
 const Flash: React.FC = () => {
   const f = useCurrentFrame();
   return <AbsoluteFill style={{ background: '#ffffff', opacity: interpolate(f, [0, 2, 12], [0.6, 0.4, 0], clamp) }} />;
+};
+
+/** The slides of a carousel: 1 for each picture of the spec, in the order of the segments, then the end card.
+ *  A picture that is in 2 segments makes 1 slide. Its text is the first text that the spec puts on it. */
+export const carouselSlides = (spec: EditProps['spec']): { media: string; start?: number; text?: string; pos?: Segment['pos'] }[] => {
+  const slides: { media: string; start?: number; text?: string; pos?: Segment['pos'] }[] = [];
+  for (const g of spec.segments) {
+    if (!g.media) continue;
+    const have = slides.find((x) => x.media === g.media);
+    if (!have) slides.push({ media: g.media, start: g.start, text: g.text, pos: g.pos });
+    else if (!have.text && g.text) Object.assign(have, { text: g.text, pos: g.pos });
+  }
+  return slides;
+};
+
+/** A carousel for a feed post: 1080 x 1350 images. Frame n is image n. The last frame is the end card. */
+export const Carousel: React.FC<EditProps> = (props) => {
+  const theme = makeTheme(props as unknown as ReelProps);
+  const { spec } = props;
+  const slides = carouselSlides(spec);
+  return (
+    <ThemeCtx.Provider value={theme}>
+      <BoxCtx.Provider value={CAROUSEL_BOX}>
+        <AbsoluteFill style={{ background: theme.black }}>
+          <style>{fontFace}</style>
+          {slides.map((g, i) => (
+            <Sequence key={i} from={i} durationInFrames={1}>
+              <StillCtx.Provider value>
+                <AbsoluteFill style={{ overflow: 'hidden' }}>
+                  <Freeze frame={0}>
+                    <Media name={g.media} start={g.start} />
+                  </Freeze>
+                  {g.text ? (
+                    <>
+                      <Scrim pos={g.pos ?? 'top'} />
+                      <Words text={g.text} type={spec.type} pos={g.pos ?? 'top'} accent={i === 0} />
+                    </>
+                  ) : null}
+                </AbsoluteFill>
+              </StillCtx.Provider>
+            </Sequence>
+          ))}
+          <Sequence from={slides.length} durationInFrames={1}>
+            <StillCtx.Provider value>
+              <EndCard title={spec.end.title} cta={spec.end.cta} media={spec.end.media ?? spec.segments[0].media} font={spec.end.font} />
+            </StillCtx.Provider>
+          </Sequence>
+        </AbsoluteFill>
+      </BoxCtx.Provider>
+    </ThemeCtx.Provider>
+  );
 };

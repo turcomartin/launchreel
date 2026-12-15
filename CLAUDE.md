@@ -50,7 +50,7 @@ There are 2 paths. Read the file of the path before you start it.
 | An ad for Reels, TikTok or Shorts (not a demo), or a video from only an idea, path 1 only | The `ad-prep` skill (`.claude/skills/ad-prep/SKILL.md`). Do it before the cards |
 | Capture and the SSRF filter | `packages/capture/src/` |
 | Photos and clips of the user in the fixed template, path 1 only | `packages/capture/src/materials.ts`, `pnpm e2e --materials <folder>`, path 1 step 1.7 |
-| A feed format (`montage`, `dump`): cuts on the beat, path 1 only. The `keynote` format is the Apple-style intro | `packages/reel-template/src/edit-spec.ts` and `Edit.tsx`, `pnpm e2e --materials <folder> --format montage`, path 1 step 1.8 |
+| A feed format (`montage`, `dump`): cuts on the beat, path 1 only. The `keynote` format is the Apple-style intro | `packages/reel-template/src/edit-spec.ts` and `Edit.tsx`, `pnpm e2e --materials <folder> --format montage`, path 1 step 1.8. A carousel of images from the same spec: `pnpm carousel <job folder>` |
 | Database and states | `packages/db/` |
 | Web pages | `apps/web/src/app/` |
 | README graphics and video | `scripts/readme-graphics.py`, `scripts/readme-video.py` |

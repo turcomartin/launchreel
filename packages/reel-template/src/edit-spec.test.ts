@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { wrap } from './Edit';
+import { carouselSlides, wrap } from './Edit';
 import { EditSpec, editLayout, formatOf, parseSpec, safeParseSpec, specCuts, specDuration, specFrames, specHit, specKeyFrames, specMediaFiles } from './edit-spec';
 import { SAMPLE_EDIT } from './Root';
 import { SAMPLE_SPEC } from './spec';
@@ -79,4 +79,13 @@ test('one interface for both kinds of spec', () => {
 test('text is broken into lines at spaces', () => {
   assert.deepEqual(wrap('NEXT STOP: CHRISTMAS.', 12), ['NEXT STOP:', 'CHRISTMAS.']);
   assert.deepEqual(wrap('Supercalifragilistic', 12), ['Supercalifragilistic']);
+});
+
+test('a carousel has 1 slide for each picture, with the first text of that picture', () => {
+  const s = structuredClone(SAMPLE_EDIT);
+  s.segments.push({ media: 'media-2.jpg', beats: 2, text: 'Again' }, { beats: 2, text: 'Only text' });
+  assert.deepEqual(
+    carouselSlides(s).map((x) => [x.media, x.text]),
+    [['media-1.jpg', 'From idea'], ['media-2.jpg', 'Again'], ['media-3.jpg', 'to launch.']],
+  );
 });
