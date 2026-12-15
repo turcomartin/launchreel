@@ -1,6 +1,8 @@
 // End-to-end run of one URL.
 //
 //   pnpm e2e <url> [--card A|B] [--out <folder>]     the stages in this process, no database
+//   AGENT_MODE=session pnpm e2e <url>                the Claude session writes the cards and the spec (no API key).
+//                                                    Without --card, the run waits for <job>/agent/choice.json
 //   pnpm e2e <url> --queue [--card A|B]              through Postgres + pg-boss + the worker handlers
 //
 // Local fixture site:  node scripts/serve-fixture.mjs  then
@@ -8,6 +10,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Cause, Effect, Exit, Layer } from 'effect';
+import { waitForJson } from '@launchreel/agent';
 import { REPO_ROOT } from '@launchreel/render';
 import { Agent, AgentLive, SettingsLive, StudioLive, consoleJobLog, step } from './services';
 import { recordChoice, stageCapture, stageCards, stageCritique, stageRender, stageScript } from './stages';
@@ -22,7 +25,8 @@ if (!url) {
   console.error('usage: pnpm e2e <url> [--card A|B] [--out <folder>] [--queue]');
   process.exit(2);
 }
-const cardId = (flag('--card') ?? 'A') as 'A' | 'B';
+const cardFlag = flag('--card') as 'A' | 'B' | undefined;
+const cardId = cardFlag ?? 'A';
 const t0 = Date.now();
 const stamp = () => `[${((Date.now() - t0) / 1000).toFixed(1).padStart(6)} s]`;
 const say = (m: string) => Effect.sync(() => console.log(`${stamp()} ${m}`));
@@ -36,8 +40,23 @@ const direct = Effect.gen(function* () {
   yield* stageCapture(jobDir, url);
   yield* say('state: drafting_cards');
   yield* stageCards(jobDir);
-  yield* say(`state: awaiting_choice -> this script chooses card ${cardId} (on the web, the customer does)`);
-  yield* recordChoice(jobDir, cardId, `e2e test run chose idea ${cardId}`, new Date().toISOString().slice(0, 10));
+  const today = new Date().toISOString().slice(0, 10);
+  if ((yield* Agent).name === 'session' && !cardFlag) {
+    // The user chooses in the chat. Claude writes the choice with the words of the user.
+    const file = path.join(jobDir, 'agent', 'choice.json');
+    yield* say(`state: awaiting_choice -> [agent] WAITING for ${file}: {"id": "A" or "B", "words": "<the words of the user>"}. Show cards.json to the user first.`);
+    const choice = yield* step('wait for the choice', () =>
+      waitForJson(file, (raw) => {
+        const c = raw as { id?: unknown; words?: unknown };
+        const ok = (c?.id === 'A' || c?.id === 'B') && typeof c.words === 'string' && c.words.trim().length > 0 && !c.words.includes('\n');
+        return ok ? { value: { id: c.id as 'A' | 'B', words: (c.words as string).trim() }, problems: [] } : { problems: ['choice.json needs "id" ("A" or "B") and "words" (1 line, not empty)'] };
+      }, { timeoutSec: process.env.AGENT_WAIT_SEC ? Number(process.env.AGENT_WAIT_SEC) : 3600 }),
+    );
+    yield* recordChoice(jobDir, choice.id, choice.words, today);
+  } else {
+    yield* say(`state: awaiting_choice -> this script chooses card ${cardId} (on the web, the customer does)`);
+    yield* recordChoice(jobDir, cardId, `e2e test run chose idea ${cardId}`, today);
+  }
   yield* say('state: scripting');
   yield* stageScript(jobDir);
   yield* say('state: critiquing');

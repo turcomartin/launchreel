@@ -2,6 +2,15 @@
 
 launchreel turns a URL into a 20 s vertical launch reel (1080 × 1920). Read `README.md` for the parts and `docs/saas-plan.md` for the decisions.
 
+## Start here: welcome the user
+
+A hook tells you at the start of the session if the user has a profile (`.launchreel/profile/`).
+
+- No profile, and the user wants a video: run the `welcome` skill first. It greets the user, agrees on the goal, the platform and the expectations, and can learn the style of the user.
+- A profile exists: read it and confirm it in 1 line.
+- After each change to the profile, run `scripts/profile.sh save`. Never `git add` the profile to a work branch.
+- Skip the welcome step for code changes and for path 2.
+
 ## Pick a path
 
 There are 2 paths. Read the file of the path before you start it.
@@ -29,11 +38,15 @@ There are 2 paths. Read the file of the path before you start it.
 
 | Task | Start here |
 | --- | --- |
+| The test reel of path 1 (make it 1 time, not in each session) | `scripts/setup-proof.sh`, path 1 step 1.4 |
 | A pipeline stage | `apps/worker/src/stages.ts`, tests in `stages.test.ts` |
 | Errors and retries | `apps/worker/src/errors.ts`, `handlers.ts` |
 | The look of the reel | `packages/reel-template/src/` (Remotion) |
 | What the agent writes | `packages/agent/`, `skills-saas/launchreel-director/SKILL.md` |
-| An ad for Reels or TikTok (not a demo), path 1 only | `docs/claude/ad-prep.md`. Do it before the cards |
+| A video with no API key: the Claude session is the agent | `AGENT_MODE=session`, `packages/agent/src/session.ts`, path 1 step 1.6 |
+| The welcome step, the brief and the style profile of the user, path 1 only | Skills in `.claude/skills/`: `welcome`, `style-analyst` (the user has samples), `style-discovery` (no samples) |
+| Keeping the profile between sessions | `scripts/profile.sh`, the hook in `.claude/settings.json`, `welcome` skill sections 6 and 7 |
+| An ad for Reels, TikTok or Shorts (not a demo), path 1 only | The `ad-prep` skill (`.claude/skills/ad-prep/SKILL.md`). Do it before the cards |
 | Capture and the SSRF filter | `packages/capture/src/` |
 | Database and states | `packages/db/` |
 | Web pages | `apps/web/src/app/` |

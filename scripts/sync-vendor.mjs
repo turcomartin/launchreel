@@ -54,6 +54,8 @@ function hashDir(dir) {
   const h = createHash('sha256');
   const walk = (d) => {
     for (const name of fs.readdirSync(d).sort()) {
+      // Python writes these when the pipeline runs the vendored scripts. They are not part of the copy.
+      if (name === '__pycache__' || name.endsWith('.pyc')) continue;
       const p = path.join(d, name);
       const st = fs.statSync(p);
       if (st.isDirectory()) walk(p);

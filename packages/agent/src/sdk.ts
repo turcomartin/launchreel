@@ -6,19 +6,12 @@
 // against the SDK. Run `AGENT_MODE=sdk pnpm e2e <url>` with a key to test it.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { query, type Options } from '@anthropic-ai/claude-agent-sdk';
-import { pickColors } from '@launchreel/capture';
 import type { ReelSpec } from '@launchreel/reel-template/spec';
 import { CardPair, Fix, cardToMarkdown, type AgentRunner, type CritiqueInputs, type DirectorCard, type JobCtx, type Usage } from './types';
 import { validateSpec } from './validate';
+import { CRITIC_ROLES, SKILLS, VENDOR_SKILLS, prepareWorkdir } from './workdir';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(here, '../../..');
-const VENDOR_SKILLS = path.join(REPO_ROOT, 'vendor/video-projects/.claude/skills');
-const SAAS_SKILLS = path.join(REPO_ROOT, 'skills-saas');
-const SKILLS = ['video-producer', 'apple-show-video', 'sound-designer', 'video-critique'];
-const CRITIC_ROLES = ['creative-director', 'continuity-editor', 'sound-designer', 'scroll-viewer'];
 const READ_TOOLS = ['Read', 'Glob', 'Grep'];
 const WRITE_TOOLS = ['Write', 'Edit'];
 
@@ -32,18 +25,8 @@ export class SdkRunner implements AgentRunner {
   constructor(private opts: { model?: string; maxTurns?: number; maxBudgetUsd?: number } = {}) {}
 
   /** The agent's working folder: skills + capture data. It lives inside the job folder. */
-  private async workdir(ctx: JobCtx): Promise<string> {
-    const dir = path.join(ctx.jobDir, 'agent');
-    const skills = path.join(dir, '.claude/skills');
-    await fs.mkdir(skills, { recursive: true });
-    for (const s of SKILLS) await fs.cp(path.join(VENDOR_SKILLS, s), path.join(skills, s), { recursive: true });
-    await fs.cp(path.join(SAAS_SKILLS, 'launchreel-director'), path.join(skills, 'launchreel-director'), { recursive: true });
-    const c = ctx.capture;
-    await fs.writeFile(path.join(dir, 'capture.json'), JSON.stringify(c, null, 2));
-    await fs.writeFile(path.join(dir, 'colors.json'), JSON.stringify(pickColors(c.colors.candidates), null, 2));
-    const files = [c.shots.mobileHero.reelFile, c.shots.mobileFull.reelFile, ...c.shots.desktop.map((d) => d.reelFile), ...(c.logo ? [c.logo.file] : [])];
-    for (const f of files) await fs.copyFile(path.join(ctx.jobDir, f), path.join(dir, f));
-    return dir;
+  private workdir(ctx: JobCtx): Promise<string> {
+    return prepareWorkdir(ctx, { copySkills: true });
   }
 
   private async run(ctx: JobCtx, dir: string, prompt: string, extra: Partial<Options> = {}): Promise<Usage> {
