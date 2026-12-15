@@ -37,17 +37,36 @@ If a check fails, stop. Show the output to the user. Do not continue to 1.4.
 
 ## 1.4 Make a reel of the test site
 
-Do this step every time, also when the user gave a URL. It proves that the setup works.
+This step proves that the setup works: capture, music, render and ffmpeg. Do it 1 time for each setup, not in each session.
+
+First, ask if the proof is there:
+
+```sh
+scripts/setup-proof.sh status
+```
+
+- "setup: proven": do not make the test reel. Go to 1.5.
+- "setup: not proven": make the test reel. The output gives the reason: a new machine, new dependencies, or a change in the pipeline code (`packages/`, `apps/worker/`, `vendor/`).
 
 ```sh
 node scripts/serve-fixture.mjs &                    # test site on http://127.0.0.1:4321/
 CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
+scripts/setup-proof.sh record <file>                # checks the MP4 and writes the proof
 ```
 
 - It takes 2 to 4 minutes (146 s in the last test run).
-- The last log line is `state: done -> <file>`. That file is the MP4.
-- Check it: `ffprobe <file>`. Expected: h264 + aac, 1080 × 1920, 30 fps, about 20 s.
+- The last log line of `pnpm e2e` is `state: done -> <file>`. That file is the MP4.
+- `record` checks the MP4 with `ffprobe`. Expected: h264 + aac, 1080 × 1920, 30 fps, 19 to 21 s. If it prints "FAIL", stop. Show the output to the user.
 - Stop the test site after the run.
+- The proof is `.data/setup-proof`. It is not in git. A new cloud session has a new machine, so it makes the test reel 1 time.
+
+Do not make the user wait for this step:
+
+- Tell the user in 1 line that a test video runs first and takes some minutes.
+- Run it in the background. Do work that needs no render during that time: for a demo, ask for the URL and the API key. For an ad, write the hooks (`ad-prep` skill, section 3).
+- Do not start a second render before the test reel is done.
+
+Do this step for an ad also. The ad work uses the same tools (Remotion, Chromium, ffmpeg, the Python sound tools).
 
 ## 1.5 Decide the intent: demo or feed ad
 
@@ -74,11 +93,11 @@ AGENT_MODE=sdk ANTHROPIC_API_KEY=... pnpm e2e https://the-site.com    # the real
 
 ## Done
 
-Path 1 is done when the 3 checks pass and the MP4 passes `ffprobe`. If the user gave a URL, the MP4 is of that URL.
+Path 1 is done when the 3 checks pass and the setup is proven (`scripts/setup-proof.sh status`). If the user gave a URL, there is an MP4 of that URL, and it passes `ffprobe`.
 
 For a feed ad, the done criteria are different:
 
-- The 3 checks pass, and the test-site reel of 1.4 passes `ffprobe`.
+- The 3 checks pass, and the setup is proven (`scripts/setup-proof.sh status`).
 - Each ad variant is an MP4 that passes `ffprobe`: h264 + aac, 1080 × 1920, 30 fps. The length is the length of the variant (for example 6 s, 10 s or 15 s), not 20 s.
 - The human picked a winner (section 5 of the `ad-prep` skill).
 - Each line of the pre-launch checklist (section 6 of the `ad-prep` skill) is checked or marked "not checked". Tell the user each "not checked" line. Tell the user where the MP4 is, and send it to them if you can.

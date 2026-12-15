@@ -89,7 +89,7 @@ Keep it short: give only the row of the intent of the user, in 4 to 6 lines. Giv
 | `demo` | 1 MP4: 20 s, 1080 × 1920, 30 fps, fixed template, music from code | A different length, a voiceover, a person on camera, a custom look, text in the style of the user | 2 to 4 minutes for each render. The real version needs an Anthropic API key and costs tokens |
 | `feed-ad` | Custom work: some variants (for example 6 s, 10 s, 15 s), made in this Claude session with the vendored skills | A command that makes it in 1 step. This work is slower and needs more review rounds | More time and more Claude use than a demo. No API key: the work uses the Claude plan of the user. See [`ad-prep`](../ad-prep/SKILL.md) |
 
-For each intent, say: before the first video, Claude installs the tools and makes 1 test video. That takes some minutes.
+For each intent, say: before the first video on a new machine, Claude installs the tools and makes 1 test video. That takes some minutes. Claude does other work during that time.
 
 About the cost of a demo video. Say it only for the `demo` intent, in plain words. The 3 points below do not apply to an ad:
 

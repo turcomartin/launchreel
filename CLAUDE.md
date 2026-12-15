@@ -38,6 +38,7 @@ There are 2 paths. Read the file of the path before you start it.
 
 | Task | Start here |
 | --- | --- |
+| The test reel of path 1 (make it 1 time, not in each session) | `scripts/setup-proof.sh`, path 1 step 1.4 |
 | A pipeline stage | `apps/worker/src/stages.ts`, tests in `stages.test.ts` |
 | Errors and retries | `apps/worker/src/errors.ts`, `handlers.ts` |
 | The look of the reel | `packages/reel-template/src/` (Remotion) |
