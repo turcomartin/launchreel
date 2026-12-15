@@ -33,6 +33,7 @@ There are 2 paths. Read the file of the path before you start it.
 | Errors and retries | `apps/worker/src/errors.ts`, `handlers.ts` |
 | The look of the reel | `packages/reel-template/src/` (Remotion) |
 | What the agent writes | `packages/agent/`, `skills-saas/launchreel-director/SKILL.md` |
+| An ad for Reels or TikTok (not a demo), path 1 only | `docs/claude/ad-prep.md`. Do it before the cards |
 | Capture and the SSRF filter | `packages/capture/src/` |
 | Database and states | `packages/db/` |
 | Web pages | `apps/web/src/app/` |

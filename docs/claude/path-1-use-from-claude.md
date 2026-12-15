@@ -47,7 +47,16 @@ CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
 - Check it: `ffprobe <file>`. Expected: h264 + aac, 1080 × 1920, 30 fps, about 20 s.
 - Stop the test site after the run.
 
-## 1.5 Make a reel of the user's URL
+## 1.5 Decide the intent: demo or feed ad
+
+Do this step before you make a reel for the user.
+
+- If the user wants a launch reel or a product demo, go to 1.6.
+- If the user wants an ad for Instagram Reels or TikTok (paid or organic), do the prep step in [`ad-prep.md`](ad-prep.md). Do not do 1.6. The fixed template makes demos, not feed ads.
+- An ad is custom work. This repo has no command that makes an ad. Do not use `pnpm e2e` for an ad. Do not change `packages/reel-template/` for an ad. Make the ad in a separate folder outside the repo, with the skills in `vendor/video-projects/.claude/skills/` (`video-producer`, `sound-designer`, `video-critique`). Tell the user that this is custom work.
+- If you do not know, ask the user.
+
+## 1.6 Make a reel of the user's URL
 
 Do this step when the user gave a URL.
 
@@ -63,6 +72,13 @@ AGENT_MODE=sdk ANTHROPIC_API_KEY=... pnpm e2e https://the-site.com    # the real
 
 ## Done
 
-Path 1 is done when the 3 checks pass and the MP4 passes `ffprobe`. If the user gave a URL, the MP4 is of that URL. Tell the user where the MP4 is, and send it to them if you can.
+Path 1 is done when the 3 checks pass and the MP4 passes `ffprobe`. If the user gave a URL, the MP4 is of that URL.
+
+For a feed ad, the done criteria are different:
+
+- The 3 checks pass, and the test-site reel of 1.4 passes `ffprobe`.
+- Each ad variant is an MP4 that passes `ffprobe`: h264 + aac, 1080 × 1920, 30 fps. The length is the length of the variant (for example 6 s, 10 s or 15 s), not 20 s.
+- The human picked a winner (section 5 of `ad-prep.md`).
+- Each line of the pre-launch checklist (section 6 of `ad-prep.md`) is checked or marked "not checked". Tell the user each "not checked" line. Tell the user where the MP4 is, and send it to them if you can.
 
 If the user then wants the SaaS (accounts, emails, a public site), go to [Path 2](path-2-build-the-platform.md).
