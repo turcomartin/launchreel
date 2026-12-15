@@ -54,7 +54,7 @@ CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
 Do this step before you make a reel for the user.
 
 - If the user wants a launch reel or a product demo, go to 1.6.
-- If the user wants an ad for Instagram Reels or TikTok (paid or organic), do the prep step in the `ad-prep` skill ([`SKILL.md`](../../.claude/skills/ad-prep/SKILL.md)). Do not do 1.6. The fixed template makes demos, not feed ads.
+- If the user wants an ad for Instagram Reels, TikTok or YouTube Shorts (paid or organic), do the prep step in the `ad-prep` skill ([`SKILL.md`](../../.claude/skills/ad-prep/SKILL.md)). Do not do 1.6. The fixed template makes demos, not feed ads.
 - An ad is custom work. This repo has no command that makes an ad. Do not use `pnpm e2e` for an ad. Do not change `packages/reel-template/` for an ad. Make the ad in a separate folder outside the repo, with the skills in `vendor/video-projects/.claude/skills/` (`video-producer`, `sound-designer`, `video-critique`). Tell the user that this is custom work.
 - If you do not know, ask the user.
 

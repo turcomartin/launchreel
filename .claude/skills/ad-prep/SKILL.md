@@ -1,14 +1,25 @@
 ---
 name: ad-prep
 description: >-
-  Prep step for a feed ad for Instagram Reels or TikTok (paid or organic), not a demo reel: hook, sound-off test, safe zones, orthogonal variants, 2 critics, pre-launch checklist. Use it before any ad work. Path 1 only.
+  Prep step for a feed ad for Instagram Reels, TikTok or YouTube Shorts (paid or organic), not a demo reel: hook, sound-off test, safe zones, orthogonal variants, 2 critics, pre-launch checklist. Use it before any ad work. Path 1 only.
 ---
 
-# Prep step: feed ads for Reels and TikTok
+# Prep step: feed ads for Reels, TikTok and YouTube Shorts
 
 This skill is for path 1 only: an interactive session with a human. The SaaS pipeline does not use it. The SaaS pipeline makes `demo` reels only.
 
-Do this step before you write Director's cards. It decides the intent of the reel. If the reel is an ad for Instagram Reels or TikTok (paid or organic), do all of this step.
+Do this step before you write Director's cards. It decides the intent of the reel. If the reel is an ad for Instagram Reels, TikTok or YouTube Shorts (paid or organic), do all of this step.
+
+If `.launchreel/profile/` exists, read `brief.md` and `style.md` first (see the `welcome` skill):
+
+- Use only the product facts in `brief.md`. Do not invent a number or a claim. Ask the user.
+- A confirmed `style.md` decides the words: the voice, the hook type, the on-screen text style, the catchphrases. All variants obey it. The variants differ on the other axes of section 4.
+
+For YouTube Shorts, also do this:
+
+- Make the end connect to the start, so the video loops.
+- Write a title and a description. People find Shorts by search also.
+- The safe zones in section 3 are for Reels and TikTok. They are not checked for Shorts. The user checks 1 frame in the real app.
 
 ## 1. Decide the intent first
 
@@ -60,7 +71,7 @@ These numbers are approximations. The apps change their UI, and the UI differs b
 
 ## 4. Make orthogonal variants, then test the winner
 
-**Round 1: N orthogonal variants.** Make each variant different on every axis. Do not make 1 template with N labels.
+**Round 1: N orthogonal variants (3 or 4).** Make each variant different on every axis. An axis that `style.md` decides is the same in all variants: write that in the table. Do not make 1 template with N labels.
 
 | Axis | Example values |
 | --- | --- |
@@ -101,7 +112,7 @@ Run 2 critics as separate agents. Use the method of `video-critique` (brief, con
 
 ## 6. Pre-launch checklist
 
-Do not deliver an ad until each line is checked. Write "not checked" for a line you could not check, and tell the user.
+Do not deliver an ad until each line is checked. Write "not checked" for a line you could not check, and tell the user. Write "not applicable" with the reason for a line that does not apply, for example a talent release when no person is on screen.
 
 - [ ] **Image rights for paid use.** Press-kit images are often for editorial use only. Get written permission for paid ads.
 - [ ] **Talent releases.** Each person on screen has a signed release for paid use.
