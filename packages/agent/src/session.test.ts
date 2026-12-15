@@ -72,8 +72,8 @@ test('session: a spec with text that is not on the site is rejected', async () =
   assert.ok(lines.some((l) => l.includes('REJECTED')));
 });
 
-test('session: critique takes the fixes, and drops a new spec that is not valid', async () => {
-  const { ctx, runner, later } = await job();
+test('session: critique rejects a new spec that is not valid, then takes the fixes with a valid spec', async () => {
+  const { ctx, runner, lines, later } = await job();
   const card = (await fixture.draftCards(ctx)).cards[0];
   const { spec } = await fixture.writeSpec(ctx, card);
   const inputs = path.join(ctx.jobDir, 'critique');
@@ -81,11 +81,17 @@ test('session: critique takes the fixes, and drops a new spec that is not valid'
   await fs.writeFile(path.join(inputs, 'brief.md'), 'brief');
   const bad = structuredClone(spec);
   bad.scenes.end.title = 'Not on the site at all';
+  const good = structuredClone(spec);
+  good.scenes.phone.scroll = 0;
+  const fixes = [{ role: 'scroll-viewer', issue: 'the phone scrolls too far', change: 'phone.scroll to 0', field: 'scenes.phone.scroll' }];
   later('spec.json', bad, 150);
-  later('critique/fixes.json', [{ role: 'scroll-viewer', issue: 'slow start', change: 'No spec change: the template fixes it' }], 300);
+  later('critique/fixes.json', fixes, 300);
+  later('spec.json', good, 600);
+  later('critique/fixes.json', fixes, 750);
   const r = await runner.critique(ctx, card, spec, { dir: inputs, audioReport: '' });
   assert.equal(r.fixes.length, 1);
-  assert.deepEqual(r.spec, spec);
+  assert.equal(r.spec.scenes.phone.scroll, 0);
+  assert.ok(lines.some((l) => l.includes('REJECTED')));
   assert.equal(await fs.readFile(path.join(ctx.jobDir, 'agent/critique/brief.md'), 'utf8'), 'brief');
 });
 

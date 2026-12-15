@@ -4,6 +4,7 @@
 // Every file passes the same checks as the output of SdkRunner. A file that fails is not used:
 // the problems go to PROBLEMS.txt and the pipeline waits for a new file.
 // Not for the worker: nobody answers there (apps/worker/src/main.ts refuses this mode).
+import { readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { ReelSpec } from '@launchreel/reel-template/spec';
@@ -100,6 +101,7 @@ export class SessionRunner implements AgentRunner {
     await fs.cp(inputs.dir, cdir, { recursive: true }); // the pipeline made the brief and ran check_inputs.py
     await fs.writeFile(path.join(dir, 'spec.json'), JSON.stringify(spec, null, 2));
     await fs.copyFile(path.join(ctx.jobDir, 'DIRECTOR.md'), path.join(dir, 'DIRECTOR.md')).catch(() => fs.writeFile(path.join(dir, 'DIRECTOR.md'), cardToMarkdown(card)));
+    let next = spec;
     const fixes = await this.ask<Fix[]>(
       dir,
       'critique/fixes.json',
@@ -109,15 +111,22 @@ export class SessionRunner implements AgentRunner {
         `Work in ${dir}. The inputs are in ${cdir}. Do phase 3 of the launchreel-director skill.`,
         `Start the 4 critics as separate agents: ${CRITIC_ROLES.join(', ')}. The role files are in ${ROLES} (_common.md and <role>.md).`,
         'If a fix changes the spec, write the new spec.json first. Then write critique/fixes.json.',
-        'The pipeline continues when critique/fixes.json is valid. A spec.json that is not valid is dropped: the film renders with the spec from before.',
+        'The pipeline continues when critique/fixes.json and spec.json are valid. If spec.json is not valid, PROBLEMS.txt says why: correct spec.json, then write critique/fixes.json again.',
       ],
       (raw) => {
         const r = Fix.array().safeParse(raw);
-        return r.success ? { value: r.data, problems: [] } : { problems: issues(r.error) };
+        if (!r.success) return { problems: issues(r.error) };
+        // Somebody is there to correct the spec, so a spec that is not valid is not dropped (SdkRunner drops it).
+        try {
+          const v = validateSpec(JSON.parse(readFileSync(path.join(dir, 'spec.json'), 'utf8')), ctx.capture);
+          if (!v.spec) return { problems: v.problems.map((p) => `spec.json: ${p}`).concat('Correct spec.json, then write critique/fixes.json again.') };
+          next = v.spec;
+        } catch (e) {
+          return { problems: [`spec.json: ${(e as Error).message}`, 'Correct spec.json, then write critique/fixes.json again.'] };
+        }
+        return { value: r.data, problems: [] };
       },
     );
-    const v = validateSpec(JSON.parse(await fs.readFile(path.join(dir, 'spec.json'), 'utf8')), ctx.capture);
-    if (!v.spec) (this.opts.log ?? console.log)(`[agent] critique: the new spec is not valid, keeping the old one (${v.problems.slice(0, 2).join('; ')})`);
-    return { fixes: fixes.value, spec: v.spec ?? spec, usage: fixes.usage };
+    return { fixes: fixes.value, spec: next, usage: fixes.usage };
   }
 }
