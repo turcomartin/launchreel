@@ -159,6 +159,25 @@ Other modes. Do not use them for a video of the user in path 1:
 - No `AGENT_MODE`: `fixture`, fixed rules with no LLM. For tests and for step 1.4.
 - `AGENT_MODE=sdk`: a separate agent with an Anthropic API key (`ANTHROPIC_API_KEY`, limit `AGENT_MAX_USD`). The SaaS worker of path 2 uses it, because no Claude session is there.
 
+## 1.8 Feed formats (`--format`)
+
+The default format is `keynote`: the 20 s Apple-style intro. There are 2 more formats for Reels, TikTok and Shorts. They need `--materials`.
+
+| Format | Look | Length |
+| --- | --- | --- |
+| `keynote` | Text on black, then the picture on the big hit, a gallery, an end card | 20 s |
+| `montage` | The picture fills the screen from frame 0. A cut on each beat. Big text | 6 s to 30 s |
+| `dump` | Photos land as tilted prints, one on the other, on the beat | 6 s to 30 s |
+
+```bash
+AGENT_MODE=session pnpm e2e --materials .launchreel/materials --format montage --out .data/e2e/<name>
+```
+
+- The steps are the same as in 1.6: cards, choice, spec, critique, render.
+- The agent writes an `EditSpec`. The rules are in the section "Feed formats" of `skills-saas/launchreel-director/SKILL.md`.
+- For each clip, `capture.json` lists the seconds with the most motion (`media[].moments`).
+- The SaaS (`AGENT_MODE=sdk`, `--queue`) makes only the `keynote` format.
+
 ## Done
 
 Path 1 is done when the 3 checks pass and the setup is proven (`scripts/setup-proof.sh status`). If the user gave a URL or files, there is an MP4 of that source, and it passes `ffprobe`.

@@ -2,7 +2,7 @@ import { FixtureRunner } from './fixture';
 import type { AgentRunner } from './types';
 
 export * from './types';
-export { validateSpec, textProblems, fileProblems, siteCorpus } from './validate';
+export { validateSpec, textProblems, fileProblems, editTextProblems, editFileProblems, siteCorpus } from './validate';
 export { FixtureRunner } from './fixture';
 export { SessionRunner, waitForJson } from './session';
 

@@ -7,7 +7,7 @@ import { FPS, isClip, sec, type ReelProps } from './spec';
 import { FONT, ThemeCtx, balance, clamp, easeInOut, easeOut, fitSize, makeTheme, useTheme } from './theme';
 import { Glow, Headline, Label, Reveal, useGradientText } from './ui';
 
-const fontFace = `
+export const fontFace = `
 @font-face {
   font-family: 'Work Sans';
   src: url('${staticFile('fonts/WorkSans-Variable.ttf')}') format('truetype');
@@ -100,7 +100,7 @@ const Statement: React.FC<Scene> = ({ dur }) => {
 
 /* A picture or a clip of the user that fills its box (crop, no stretch). A clip has no sound.
    A clip that is shorter than its scene stops on its last frame. */
-const Media: React.FC<{ name: string; start?: number; zoom?: number }> = ({ name, start, zoom = 0 }) => {
+export const Media: React.FC<{ name: string; start?: number; zoom?: number }> = ({ name, start, zoom = 0 }) => {
   const C = useTheme();
   const f = useCurrentFrame();
   const fill: React.CSSProperties = { width: '100%', height: '100%', objectFit: 'cover', display: 'block' };

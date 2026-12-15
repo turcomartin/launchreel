@@ -7,7 +7,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import sharp from 'sharp';
 import type { Capture } from './capture';
-import { MaterialsRefused, ingestMaterials, parseBrief } from './materials';
+import { MaterialsRefused, clipMoments, ingestMaterials, parseBrief } from './materials';
 
 const tmp = (n: string) => fs.mkdtemp(path.join(os.tmpdir(), `lr-mat-${n}-`));
 const photo = (file: string, w: number, h: number, color: string) => sharp({ create: { width: w, height: h, channels: 3, background: color } }).jpeg().toFile(file);
@@ -39,6 +39,7 @@ test('photos and clips become media files with new names, and the brief becomes 
   // The order of brief.json first. The names of the user are not file names in the job folder.
   assert.deepEqual(c.media!.map((m) => [m.file, m.kind, m.source]), [['media-1.mp4', 'clip', 'oven.mov'], ['media-2.jpg', 'photo', 'b.jpg'], ['media-3.jpg', 'photo', 'IMG 0001 (final).jpg']]);
   assert.equal(c.media![0].label, 'El horno');
+  assert.ok(c.media![0].moments!.length >= 1 && c.media![0].moments!.every((t) => t <= 2));
   const big = c.media![2];
   assert.deepEqual([big.w, big.h], [1620, 2160]); // made smaller, same shape
   assert.ok(c.colors.candidates.some((k) => k.hex === '#d2402a' && k.source === 'brief primary'));
@@ -104,4 +105,15 @@ test('the brief is checked field by field', () => {
   assert.throws(() => parseBrief({ logo: 'a/b.png' }), /no path/);
   assert.throws(() => parseBrief({ media: [{ file: 'a.jpg', label: 'x'.repeat(29) }] }), /28/);
   assert.deepEqual(parseBrief({ name: ' Forno ', lines: [' a  b ', '', 3] }), { name: 'Forno', lines: ['a b'] });
+});
+
+test('the moments of a clip are the seconds with the most change, best first', async () => {
+  const dir = await tmp('mom');
+  const file = path.join(dir, 'c.mp4');
+  // 6 s: a still picture, but a different picture from 4 s to 5 s.
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=gray:size=320x568:rate=30:duration=6', '-f', 'lavfi', '-i', 'testsrc2=size=320x568:rate=30:duration=6', '-filter_complex', "[0][1]overlay=enable='between(t,4,5)'", '-pix_fmt', 'yuv420p', file]);
+  const m = await clipMoments(file, 6);
+  assert.equal(m[0], 4);
+  assert.ok(m.every((t) => t <= 5));
+  assert.ok(m.slice(1).every((t) => Math.abs(t - 4) >= 1.5));
 });

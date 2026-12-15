@@ -24,7 +24,7 @@
 | 6 | `rendering` | `@remotion/renderer` → MP4 → delivery checks → storage | `packages/render` |
 | 7 | `done` | Email with the link. Files are deleted after 30 days | `apps/worker/src/handlers.ts` |
 
-The agent writes JSON only (`ReelSpec`, `packages/reel-template/src/spec.ts`). The Remotion template is fixed code. No customer code runs.
+The agent writes JSON only (`ReelSpec` in `packages/reel-template/src/spec.ts`, or `EditSpec` in `edit-spec.ts` for the feed formats). The Remotion template is fixed code. No customer code runs.
 
 ## The parts
 
@@ -75,6 +75,7 @@ node scripts/serve-fixture.mjs &  # test site on http://127.0.0.1:4321/
 CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
 pnpm e2e https://your-site.com    # a real URL
 pnpm e2e --materials ./my-files   # no site: photos, clips and brief.json (docs/claude/path-1-use-from-claude.md, step 1.7)
+pnpm e2e --materials ./my-files --format montage   # a feed edit: full-screen cuts on the beat. Or --format dump (step 1.8)
 
 # The whole SaaS:
 createdb launchreel && pnpm migrate

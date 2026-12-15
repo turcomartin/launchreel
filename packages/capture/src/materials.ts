@@ -21,6 +21,8 @@ export type Media = {
   durationSec?: number;
   /** Clip only: 6 frames of the clip in 1 picture, so the agent can look at it. */
   sheet?: string;
+  /** Clip only: start times in seconds where the picture changes the most (the most motion), best first. A hint for a cut. */
+  moments?: number[];
   /** The name of the file of the user. For the log and for the agent. Never a path. */
   source: string;
   /** From brief.json: words of the user that can go on screen under this file. */
@@ -117,6 +119,27 @@ async function ffprobe(file: string): Promise<{ w: number; h: number; dur: numbe
   }
 }
 
+/**
+ * Where a clip moves the most. ffmpeg gives each frame a score for the change from the frame before it.
+ * The scores are added for each second. The best seconds come first, with 1.5 s or more between them.
+ */
+export async function clipMoments(file: string, dur: number, max = 4): Promise<number[]> {
+  const r = await run('ffmpeg', ['-v', 'error', '-i', file, '-vf', "fps=5,scale=160:-2,select='gte(scene,0)',metadata=print:file=-", '-an', '-f', 'null', '-'], { maxBuffer: 1 << 24 }).catch(() => undefined);
+  if (!r) return [0];
+  const perSec = new Map<number, number>();
+  let t = 0;
+  for (const line of r.stdout.split('\n')) {
+    const pts = /pts_time:([\d.]+)/.exec(line);
+    if (pts) t = Number(pts[1]);
+    const sc = /scene_score=([\d.]+)/.exec(line);
+    if (sc) perSec.set(Math.floor(t), (perSec.get(Math.floor(t)) ?? 0) + Number(sc[1]));
+  }
+  const ranked = [...perSec.entries()].filter(([s]) => s <= dur - 1).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  const out: number[] = [];
+  for (const [s] of ranked) if (out.length < max && out.every((o) => Math.abs(o - s) >= 1.5)) out.push(s);
+  return out.length ? out : [0];
+}
+
 /** Regular files directly in the folder. No links, no folders, no hidden files. */
 async function listFiles(dir: string): Promise<{ name: string; ext: string; size: number }[]> {
   const out: { name: string; ext: string; size: number }[] = [];
@@ -206,7 +229,7 @@ export async function ingestMaterials(srcDir: string, outDir: string, opts: Inge
       if (!after) refuse(`"${f.name}" could not be converted`);
       const sheet = `media-${i + 1}-sheet.jpg`;
       await run('ffmpeg', ['-v', 'error', '-y', '-i', out, '-vf', `fps=${(6 / Math.max(after!.dur, 0.5)).toFixed(4)},scale=-2:480,tile=6x1`, '-frames:v', '1', path.join(outDir, sheet)]);
-      media.push({ file, kind: 'clip', w: after!.w, h: after!.h, durationSec: Math.round(after!.dur * 100) / 100, sheet, ...meta });
+      media.push({ file, kind: 'clip', w: after!.w, h: after!.h, durationSec: Math.round(after!.dur * 100) / 100, sheet, moments: await clipMoments(out, after!.dur), ...meta });
       candidates.push({ hex: rgbHex((await sharp(path.join(outDir, sheet)).stats()).dominant), weight: 2, source: `clip ${f.name}` });
       if (before!.dur > LIMITS.clipSec) log(`materials: "${f.name}" is ${before!.dur.toFixed(0)} s. Only the first ${LIMITS.clipSec} s are used`);
     }

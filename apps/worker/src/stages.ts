@@ -6,7 +6,7 @@ import path from 'node:path';
 import { Effect } from 'effect';
 import { CardPair, DirectorCard, cardToMarkdown, critiqueBrief } from '@launchreel/agent';
 import type { Capture } from '@launchreel/capture';
-import { ReelSpec } from '@launchreel/reel-template/spec';
+import { formatOf, isEdit, parseSpec, specCuts, specDuration, specHit, type Format } from '@launchreel/reel-template/edit-spec';
 import { deliveryProblems } from '@launchreel/render';
 import { DeliveryFailed } from './errors';
 import { Agent, JobLog, Studio, step } from './services';
@@ -16,7 +16,7 @@ const writeJson = (f: string, v: unknown) => step(`write ${path.basename(f)}`, (
 const writeText = (f: string, s: string) => step(`write ${path.basename(f)}`, () => fs.writeFile(f, s));
 
 const loadCapture = (dir: string) => readJson<Capture>(path.join(dir, 'capture.json'));
-const loadSpec = (dir: string) => readJson<unknown>(path.join(dir, 'spec.json')).pipe(Effect.flatMap((raw) => step('parse spec.json', async () => ReelSpec.parse(raw))));
+const loadSpec = (dir: string) => readJson<unknown>(path.join(dir, 'spec.json')).pipe(Effect.flatMap((raw) => step('parse spec.json', async () => parseSpec(raw))));
 const loadCards = (dir: string) => readJson<unknown>(path.join(dir, 'cards.json')).pipe(Effect.flatMap((raw) => step('parse cards.json', async () => CardPair.parse(raw))));
 const loadChosen = (dir: string) => readJson<unknown>(path.join(dir, 'card.json')).pipe(Effect.flatMap((raw) => step('parse card.json', async () => DirectorCard.parse(raw))));
 
@@ -34,10 +34,10 @@ export const stageMaterials = Effect.fn('stageMaterials')(function* (jobDir: str
 });
 
 /** 2. Ideas: the agent writes 2 Director's cards. */
-export const stageCards = Effect.fn('stageCards')(function* (jobDir: string) {
+export const stageCards = Effect.fn('stageCards')(function* (jobDir: string, format: Format = 'keynote') {
   const agent = yield* Agent;
   const cap = yield* loadCapture(jobDir);
-  const r = yield* step('agent: cards', () => agent.draftCards({ jobDir, capture: cap }));
+  const r = yield* step('agent: cards', () => agent.draftCards({ jobDir, capture: cap, format }));
   yield* writeJson(path.join(jobDir, 'cards.json'), r.cards);
   yield* (yield* JobLog).info(`cards: A "${r.cards[0].title}", B "${r.cards[1].title}" (${agent.name})`);
   return r;
@@ -52,18 +52,18 @@ export const recordChoice = Effect.fn('recordChoice')(function* (jobDir: string,
   return card;
 });
 
-/** 4. Script: the gate of the skill, then shot list + ReelSpec, then the music from the spec. */
-export const stageScript = Effect.fn('stageScript')(function* (jobDir: string) {
+/** 4. Script: the gate of the skill, then shot list + spec (ReelSpec, or EditSpec for a feed format), then the music from the spec. */
+export const stageScript = Effect.fn('stageScript')(function* (jobDir: string, format: Format = 'keynote') {
   const studio = yield* Studio;
   const agent = yield* Agent;
   yield* studio.directorCardGate(jobDir);
   const card = yield* loadChosen(jobDir);
   const cap = yield* loadCapture(jobDir);
-  const r = yield* step('agent: spec', () => agent.writeSpec({ jobDir, capture: cap }, card));
+  const r = yield* step('agent: spec', () => agent.writeSpec({ jobDir, capture: cap, format }, card));
   yield* writeJson(path.join(jobDir, 'spec.json'), r.spec);
   yield* writeText(path.join(jobDir, 'shotlist.md'), r.shotList);
   yield* studio.composeMusic(r.spec, jobDir);
-  yield* (yield* JobLog).info(`script: spec written, ${r.spec.scenes.desktop.cards.length} desktop cards, hit at ${r.spec.sound.hit} s`);
+  yield* (yield* JobLog).info(`script: spec written (${formatOf(r.spec)}), ${isEdit(r.spec) ? `${r.spec.segments.length} segments, ${r.spec.bpm} BPM, ${specDuration(r.spec).toFixed(1)} s` : `${r.spec.scenes.desktop.cards.length} desktop cards`}, hit at ${specHit(r.spec)} s`);
   return r;
 });
 
@@ -86,7 +86,7 @@ export const stageCritique = Effect.fn('stageCritique')(function* (jobDir: strin
   const previz = path.join(jobDir, 'previz.mp4');
   const pr = yield* studio.renderReel({ spec, jobDir, out: previz, previz: true });
   yield* studio.renderStills({ spec, jobDir, outDir: path.join(cdir, 'stills') });
-  yield* studio.contactSheet(previz, path.join(cdir, 'contact.jpg'), spec.durationSec);
+  yield* studio.contactSheet(previz, path.join(cdir, 'contact.jpg'), specDuration(spec));
   const strips = yield* studio.cutStrips(previz, spec, path.join(cdir, 'cuts'));
   if (!strips.ok) yield* log.info(`cut_strips.py: ${strips.out.trim().split('\n').pop()}`);
   const audio = yield* studio.analyzeAudio(path.join(jobDir, 'music.wav'), spec, cdir);
@@ -95,10 +95,11 @@ export const stageCritique = Effect.fn('stageCritique')(function* (jobDir: strin
   yield* studio.critiqueInputsGate(['brief.md', 'audio.txt', 'audio.png', 'stills', 'cuts'].map((f) => path.join(cdir, f)));
   yield* log.info(`previz: ${pr.seconds.toFixed(0)} s render; audio ${audio.pass ? 'PASS' : `FAIL (${audio.fails.length})`}, ${audio.warns.length} warnings`);
 
-  const r = yield* step('agent: critique', () => agent.critique({ jobDir, capture: cap }, card, spec, { dir: cdir, audioReport: audio.text }));
+  const r = yield* step('agent: critique', () => agent.critique({ jobDir, capture: cap, format: formatOf(spec) }, card, spec, { dir: cdir, audioReport: audio.text }));
   yield* writeJson(path.join(cdir, 'fixes.json'), r.fixes);
   yield* writeJson(path.join(jobDir, 'spec.json'), r.spec);
-  if (JSON.stringify(r.spec.timeline) !== JSON.stringify(spec.timeline) || r.spec.durationSec !== spec.durationSec) {
+  const times = (x: typeof spec) => JSON.stringify([specCuts(x), specDuration(x), specHit(x), isEdit(x) ? x.bpm : 120]);
+  if (times(r.spec) !== times(spec)) {
     yield* studio.composeMusic(r.spec, jobDir); // the music follows the picture
     yield* log.info('critique: the times changed, the music was composed again');
   }

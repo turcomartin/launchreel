@@ -3,6 +3,8 @@
 // templates filled with site text. The real agent is SdkRunner (sdk.ts).
 import { pickColors, type Capture } from '@launchreel/capture';
 import { DEFAULT_DURATION, DEFAULT_TIMELINE, FIXED_PHRASES, type ReelSpec } from '@launchreel/reel-template/spec';
+import { isEdit, type AnySpec } from '@launchreel/reel-template/edit-spec';
+import { fixtureEdit, fixtureEditCards } from './fixture-edit';
 import type { AgentRunner, CritiqueInputs, DirectorCard, Fix, JobCtx, Usage } from './types';
 import { validateSpec } from './validate';
 
@@ -30,8 +32,9 @@ const isEs = (c: Capture) => c.lang.toLowerCase().startsWith('es');
 export class FixtureRunner implements AgentRunner {
   readonly name = 'fixture';
 
-  async draftCards({ capture: c }: JobCtx) {
+  async draftCards({ capture: c, format }: JobCtx) {
     const t0 = Date.now();
+    if (format && format !== 'keynote') return { cards: fixtureEditCards(c, format), usage: usage(t0) };
     const brand = c.brand.name;
     const promise = cut(c.texts.h1[0] ?? c.description ?? c.title, 90);
     const second = cut(c.texts.h2[0] ?? c.description ?? promise, 90);
@@ -66,7 +69,13 @@ export class FixtureRunner implements AgentRunner {
     return { cards, usage: usage(t0) };
   }
 
-  async writeSpec({ capture: c }: JobCtx, card: DirectorCard) {
+  async writeSpec(ctx: JobCtx, card: DirectorCard): Promise<{ spec: AnySpec; shotList: string; usage: Usage }> {
+    if (ctx.format && ctx.format !== 'keynote') return { ...fixtureEdit(ctx.capture, card, ctx.format), usage: usage(Date.now()) };
+    return this.writeKeynote(ctx, card);
+  }
+
+  /** The keynote format (ReelSpec). */
+  async writeKeynote({ capture: c }: JobCtx, card: DirectorCard): Promise<{ spec: ReelSpec; shotList: string; usage: Usage }> {
     const t0 = Date.now();
     const es = isEs(c);
     const pick = (list: readonly string[]) => list[es ? list.length - 1 : 0];
@@ -116,7 +125,8 @@ export class FixtureRunner implements AgentRunner {
       },
       sound: { hit: timeline.phone },
     };
-    const v = validateSpec(draft, c);
+    const v0 = validateSpec(draft, c);
+    const v = { ...v0, spec: v0.spec && !isEdit(v0.spec) ? v0.spec : undefined };
     if (!v.spec) throw new Error(`fixture spec is not valid:\n- ${v.problems.join('\n- ')}`);
     const t = v.spec.timeline;
     const rows = [
@@ -132,9 +142,14 @@ export class FixtureRunner implements AgentRunner {
   }
 
   /** Rule checks only. No specialist critics here: those need the real agent. */
-  async critique({ capture: c }: JobCtx, _card: DirectorCard, spec: ReelSpec, inputs: CritiqueInputs) {
+  async critique({ capture: c }: JobCtx, _card: DirectorCard, spec: AnySpec, inputs: CritiqueInputs): Promise<{ fixes: Fix[]; spec: AnySpec; usage: Usage }> {
     const t0 = Date.now();
     const fixes: Fix[] = [];
+    if (isEdit(spec)) {
+      // No rule check changes an edit. Only the audio report is read.
+      if (/\S\s{2,}FAIL\s{2,}/.test(inputs.audioReport)) fixes.push({ role: 'rules: sound designer', issue: 'analyze_audio.py reports a FAIL (see critique/audio.txt).', change: 'No spec change. The render step stops if the final audio also fails.' });
+      return { fixes, spec, usage: usage(t0) };
+    }
     const next: ReelSpec = structuredClone(spec);
     const s = next.scenes;
     if (s.name.label && s.name.label.length > 34) {

@@ -105,6 +105,51 @@ Craft rules for photos and clips of the customer:
 - Do not use a file that the log calls small in the hero.
 - `scroll` is only for a picture in the phone frame. Set it to 0 for the other cases.
 
+## Feed formats (`montage` and `dump`)
+
+`TASK.md` tells you the format of the job. The `keynote` format is the 20 s Apple-style intro above. The 2 feed formats are short edits for Reels, TikTok and Shorts. They need files of the user (`capture.json` -> `media`). You write an `EditSpec` (`packages/reel-template/src/edit-spec.ts`), not a `ReelSpec`.
+
+| Format | Look | Use it for |
+| --- | --- | --- |
+| `montage` | Each file fills the screen. Hard cuts on the beat. Big text | Clips, or clips and photos |
+| `dump` | Photos land as tilted prints, one on the other | Photos |
+
+```json
+{
+  "version": 2,
+  "format": "montage",
+  "brand": { "name": "Forno" },
+  "colors": { "primary": "#f2b84b", "accent": "#d2402a" },
+  "bpm": 120,
+  "type": "bold",
+  "segments": [
+    { "media": "media-1.mp4", "start": 3, "beats": 4, "text": "Sourdough bread, made by hand." },
+    { "media": "media-2.jpg", "beats": 2 },
+    { "media": "media-3.jpg", "beats": 2, "text": "Fresh every morning.", "pos": "bottom" }
+  ],
+  "end": { "title": "Forno", "cta": "Open on Sundays.", "beats": 4 },
+  "sound": { "hitSegment": 2 }
+}
+```
+
+Rules that the validator checks:
+
+1. The film is 6 s to 30 s. A segment has 1 to 16 beats. `bpm` is 90, 100, 110, 120, 128 or 140. 1 beat at 120 BPM is 0.5 s.
+2. Segment 0 is the hook. It needs a file and a text. The picture is on screen in frame 0.
+3. A segment with text is on screen for 0.9 s or more.
+4. `sound.hitSegment` is the segment that starts on the big hit. The hit is at 1.5 s or later, and not later than 70 % of the film.
+5. `start` is only for a clip. The clip must be as long as `start` + the segment.
+6. Each `text`, `end.title` and `end.cta` comes from the user or the site, as for the keynote. `end.cta` can also be 1 of the fixed phrases: "Link in bio ↗", "Link en la bio ↗", "Follow for more", "Seguí para más".
+7. `type` is `bold` (big capitals) or `caption` (a dark box). `pos` is `top`, `center` or `bottom`. The template keeps the text in the safe zone of the platforms.
+
+Craft rules:
+
+- Put the best picture first. For a clip, `media[].moments` lists the seconds with the most motion, best first. Start the hook there.
+- Target 7 s to 15 s. Use 2 beats for a picture with no text and 4 beats for a picture with text. Use 1 beat only in a fast run of 3 or more.
+- Put the hit on the cut to the second-best picture, between 2 s and 5 s.
+- Do not put text on each segment. 3 or 4 texts are sufficient. A viewer must understand them with no sound.
+- Do not use a clip 2 times with the same `start`.
+
 ## Phase 3: critique (one round, on the previz)
 
 Inputs in `critique/`: `brief.md`, `stills/` (one still per scene), `contact.jpg` (2 frames per second), `cuts/` (frames around each cut, `shots.md`), `audio.txt` and `audio.png` (`analyze_audio.py`), `qc.txt` (`qc_frames.py`).

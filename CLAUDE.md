@@ -28,7 +28,7 @@ There are 2 paths. Read the file of the path before you start it.
 
 - Write in Simplified Technical English: short sentences, 1 instruction per sentence, active voice.
 - Do not edit `vendor/`. It is a copy of `turcomartin/video-projects`. Put SaaS changes in `skills-saas/`. `pnpm sync-vendor --check` must pass.
-- The agent writes JSON only (`ReelSpec`, `packages/reel-template/src/spec.ts`). Do not add code that runs customer code.
+- The agent writes JSON only (`ReelSpec` in `packages/reel-template/src/spec.ts`, or `EditSpec` in `edit-spec.ts`). Do not add code that runs customer code.
 - A file of a user never goes in a reel as it is. `materials.ts` makes each photo and each clip again and gives it a new name. Keep it that way.
 - Never set `CAPTURE_ALLOW_PRIVATE` in production. It turns off the SSRF filter for 127.0.0.1.
 - Never commit `.env`. Never put keys in chat or in files. Ask the user to set them.
@@ -50,6 +50,7 @@ There are 2 paths. Read the file of the path before you start it.
 | An ad for Reels, TikTok or Shorts (not a demo), or a video from only an idea, path 1 only | The `ad-prep` skill (`.claude/skills/ad-prep/SKILL.md`). Do it before the cards |
 | Capture and the SSRF filter | `packages/capture/src/` |
 | Photos and clips of the user in the fixed template, path 1 only | `packages/capture/src/materials.ts`, `pnpm e2e --materials <folder>`, path 1 step 1.7 |
+| A feed format (`montage`, `dump`): cuts on the beat, path 1 only. The `keynote` format is the Apple-style intro | `packages/reel-template/src/edit-spec.ts` and `Edit.tsx`, `pnpm e2e --materials <folder> --format montage`, path 1 step 1.8 |
 | Database and states | `packages/db/` |
 | Web pages | `apps/web/src/app/` |
 | README graphics and video | `scripts/readme-graphics.py`, `scripts/readme-video.py` |

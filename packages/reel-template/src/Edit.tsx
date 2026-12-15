@@ -1,0 +1,248 @@
+// The feed formats: "montage" (full-screen pictures, a cut on each beat) and "dump" (photos that
+// drop on a stack). Every text, picture, color and time comes from the EditSpec (props).
+// Text stays in the safe zones (SAFE): the apps cover the top, the bottom and the right side.
+import React from 'react';
+import { AbsoluteFill, Audio, Sequence, interpolate, useCurrentFrame } from 'remotion';
+import { SAFE, editLayout, type EditProps, type Segment } from './edit-spec';
+import { Media, fontFace } from './Reel';
+import type { ReelProps } from './spec';
+import { FONT, ThemeCtx, clamp, easeOut, makeTheme, useTheme } from './theme';
+
+const W = 1080, H = 1920;
+const TEXT_W = W - SAFE.left - SAFE.right; // 900 px
+
+/** Break a text into lines of about `max` characters, at spaces. */
+export const wrap = (s: string, max: number): string[] => {
+  const lines: string[] = [];
+  for (const w of s.split(' ')) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && (last + ' ' + w).length <= max) lines[lines.length - 1] = last + ' ' + w;
+    else lines.push(w);
+  }
+  return lines;
+};
+
+/** The text of a segment. It pops in on the cut, so it reads as part of the beat. */
+const Words: React.FC<{ text: string; type: 'bold' | 'caption'; pos: 'top' | 'center' | 'bottom'; accent?: boolean }> = ({ text, type, pos, accent }) => {
+  const C = useTheme();
+  const f = useCurrentFrame();
+  const pop = interpolate(f, [0, 5], [0, 1], { ...clamp, easing: easeOut });
+  const box: React.CSSProperties = {
+    position: 'absolute',
+    left: SAFE.left,
+    width: TEXT_W,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    opacity: pop,
+    transform: `scale(${0.86 + pop * 0.14})`,
+    ...(pos === 'top' ? { top: SAFE.top + 60 } : pos === 'bottom' ? { bottom: SAFE.bottom + 40 } : { top: 0, height: H, justifyContent: 'center' }),
+  };
+  if (type === 'caption') {
+    const lines = wrap(text, 22);
+    return (
+      <div style={box}>
+        <div style={{ background: '#000000c8', borderRadius: 28, padding: '26px 40px', fontFamily: FONT, fontSize: 66, fontWeight: 650, letterSpacing: '-0.02em', lineHeight: 1.12, color: C.ink, textAlign: 'center' }}>
+          {lines.map((l, i) => (
+            <div key={i} style={i === lines.length - 1 && accent ? { color: C.primary } : undefined}>
+              {l}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  const lines = wrap(text.toUpperCase(), 12);
+  const longest = Math.max(...lines.map((l) => l.length));
+  const size = Math.round(Math.min(170, TEXT_W / (longest * 0.66)));
+  return (
+    <div style={box}>
+      {lines.map((l, i) => (
+        <div
+          key={i}
+          style={{
+            fontFamily: FONT,
+            fontSize: size,
+            fontWeight: 850,
+            letterSpacing: '-0.04em',
+            lineHeight: 0.95,
+            whiteSpace: 'nowrap',
+            color: i === lines.length - 1 && accent ? C.primary : C.ink,
+            textShadow: '0 6px 0 #000000aa, 0 0 40px #000000cc, 0 0 12px #00000099',
+          }}
+        >
+          {l}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/** Dark gradients behind the text, so white text reads on a bright picture. */
+const Scrim: React.FC<{ pos: 'top' | 'center' | 'bottom' }> = ({ pos }) => (
+  <AbsoluteFill
+    style={{
+      background:
+        pos === 'top'
+          ? 'linear-gradient(180deg, #000000b0 0%, #00000070 30%, transparent 55%)'
+          : pos === 'bottom'
+            ? 'linear-gradient(0deg, #000000b0 0%, #00000070 40%, transparent 65%)'
+            : 'radial-gradient(ellipse at center, #00000090 0%, transparent 70%)',
+    }}
+  />
+);
+
+type SegProps = { seg: Segment; index: number; frames: number; type: 'bold' | 'caption'; hit: boolean };
+
+/** Montage: the picture fills the frame. A small push on the cut, then a slow move. */
+const FullSegment: React.FC<SegProps> = ({ seg, index, frames, type, hit }) => {
+  const C = useTheme();
+  const f = useCurrentFrame();
+  const move = seg.move ?? (index % 2 ? 'out' : 'in');
+  const drift = move === 'none' ? 1 : move === 'in' ? interpolate(f, [0, frames], [1, 1.09], clamp) : interpolate(f, [0, frames], [1.09, 1], clamp);
+  const punch = interpolate(f, [0, 6], [1.07, 1], { ...clamp, easing: easeOut });
+  const flash = hit ? interpolate(f, [0, 2, 12], [0.7, 0.5, 0], clamp) : 0;
+  const pos = seg.pos ?? 'top';
+  return (
+    <AbsoluteFill style={{ background: seg.media ? C.black : `linear-gradient(160deg, ${C.primary}, ${C.accent})` }}>
+      {seg.media ? (
+        <AbsoluteFill style={{ transform: `scale(${drift * punch})` }}>
+          <Media name={seg.media} start={seg.start} />
+        </AbsoluteFill>
+      ) : null}
+      {seg.text ? (
+        <>
+          {seg.media ? <Scrim pos={pos} /> : null}
+          <Words text={seg.text} type={type} pos={seg.media ? pos : 'center'} accent={hit} />
+        </>
+      ) : null}
+      <AbsoluteFill style={{ background: '#ffffff', opacity: flash }} />
+    </AbsoluteFill>
+  );
+};
+
+const TILT = [-3.5, 2.5, -1.5, 4, -2.5, 1.5];
+const CARD = { w: 800, h: 1040, top: 470, border: 22 };
+
+/** Dump: one photo of the stack. It drops on the cut and stays under the next photos. */
+const StackCard: React.FC<{ seg: Segment; index: number }> = ({ seg, index }) => {
+  const f = useCurrentFrame();
+  const drop = interpolate(f, [0, 7], [0, 1], { ...clamp, easing: easeOut });
+  const tilt = TILT[index % TILT.length];
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: (W - SAFE.right + SAFE.left - CARD.w) / 2,
+        top: CARD.top,
+        width: CARD.w,
+        height: CARD.h,
+        padding: CARD.border,
+        paddingBottom: CARD.border * 3,
+        boxSizing: 'border-box',
+        background: '#fbfaf6',
+        borderRadius: 10,
+        boxShadow: '0 30px 80px #000000aa',
+        opacity: Math.min(1, drop * 2),
+        transform: `translateY(${(1 - drop) * -70}px) rotate(${tilt + (1 - drop) * tilt * 1.5}deg) scale(${1.18 - drop * 0.18})`,
+      }}
+    >
+      <div style={{ width: '100%', height: '100%', overflow: 'hidden', background: '#111' }}>{seg.media ? <Media name={seg.media} start={seg.start} zoom={0.0004} /> : null}</div>
+    </div>
+  );
+};
+
+/** Background of the dump and of the end card: a picture, blurred and dark. */
+const Backdrop: React.FC<{ name: string; dark?: number }> = ({ name, dark = 0.5 }) => (
+  <AbsoluteFill style={{ background: '#000' }}>
+    <AbsoluteFill style={{ filter: 'blur(50px)', transform: 'scale(1.25)' }}>
+      <Media name={name} />
+    </AbsoluteFill>
+    <AbsoluteFill style={{ background: `rgba(0,0,0,${dark})` }} />
+  </AbsoluteFill>
+);
+
+const EndCard: React.FC<{ title: string; cta?: string; media?: string }> = ({ title, cta, media }) => {
+  const C = useTheme();
+  const f = useCurrentFrame();
+  const pop = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: easeOut });
+  const lines = wrap(title, 14);
+  const size = Math.round(Math.min(150, TEXT_W / (Math.max(...lines.map((l) => l.length)) * 0.6)));
+  return (
+    <AbsoluteFill style={{ background: C.black }}>
+      {media ? <Backdrop name={media} dark={0.45} /> : null}
+      <div style={{ position: 'absolute', left: SAFE.left, width: TEXT_W, top: 0, height: H - SAFE.bottom + SAFE.top, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: pop, transform: `scale(${0.92 + pop * 0.08})` }}>
+        {lines.map((l, i) => (
+          <div key={i} style={{ fontFamily: FONT, fontSize: size, fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1, color: C.ink, whiteSpace: 'nowrap', textShadow: '0 0 40px #000000aa' }}>
+            {l}
+          </div>
+        ))}
+        {cta ? <div style={{ marginTop: 70, padding: '24px 52px', borderRadius: 999, background: C.primary, color: '#0b0b0b', fontFamily: FONT, fontSize: 44, fontWeight: 700 }}>{cta}</div> : null}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const Edit: React.FC<EditProps> = (props) => {
+  // The theme reads only the colors and the asset base. They have the same shape in both kinds of spec.
+  const theme = makeTheme(props as unknown as ReelProps);
+  const { spec } = props;
+  const L = editLayout(spec);
+  const f = useCurrentFrame();
+  const fade = interpolate(f, [L.totalFrames - 8, L.totalFrames], [1, 0], clamp);
+  const dump = spec.format === 'dump';
+  return (
+    <ThemeCtx.Provider value={theme}>
+      <AbsoluteFill style={{ background: theme.black }}>
+        <style>{fontFace}</style>
+        {props.audio ? <Audio src={theme.asset('music.wav')} /> : null}
+        <AbsoluteFill style={{ opacity: fade }}>
+          {dump ? (
+            <Sequence from={0} durationInFrames={L.endFrom}>
+              {spec.segments.map((g, i) =>
+                g.media ? (
+                  <Sequence key={`bg${i}`} from={L.segments[i].from} durationInFrames={L.segments[i].frames}>
+                    <Backdrop name={g.media} />
+                  </Sequence>
+                ) : null,
+              )}
+              {/* A card stays under the next 2 cards, then it goes. */}
+              {spec.segments.map((g, i) => {
+                const until = L.segments[Math.min(i + 2, L.segments.length - 1)];
+                return g.media ? (
+                  <Sequence key={`card${i}`} from={L.segments[i].from} durationInFrames={until.from + until.frames - L.segments[i].from} layout="none">
+                    <StackCard seg={g} index={i} />
+                  </Sequence>
+                ) : null;
+              })}
+              {spec.segments.map((g, i) =>
+                g.text ? (
+                  <Sequence key={`t${i}`} from={L.segments[i].from} durationInFrames={L.segments[i].frames}>
+                    <Words text={g.text} type={spec.type} pos={g.pos === 'bottom' ? 'bottom' : 'top'} accent={i === spec.sound.hitSegment} />
+                  </Sequence>
+                ) : null,
+              )}
+              <Sequence from={L.segments[spec.sound.hitSegment].from} durationInFrames={12}>
+                <Flash />
+              </Sequence>
+            </Sequence>
+          ) : (
+            spec.segments.map((g, i) => (
+              <Sequence key={i} from={L.segments[i].from} durationInFrames={L.segments[i].frames}>
+                <FullSegment seg={g} index={i} frames={L.segments[i].frames} type={spec.type} hit={i === spec.sound.hitSegment} />
+              </Sequence>
+            ))
+          )}
+          <Sequence from={L.endFrom} durationInFrames={L.totalFrames - L.endFrom}>
+            <EndCard title={spec.end.title} cta={spec.end.cta} media={spec.end.media ?? spec.segments[0].media} />
+          </Sequence>
+        </AbsoluteFill>
+      </AbsoluteFill>
+    </ThemeCtx.Provider>
+  );
+};
+
+const Flash: React.FC = () => {
+  const f = useCurrentFrame();
+  return <AbsoluteFill style={{ background: '#ffffff', opacity: interpolate(f, [0, 2, 12], [0.6, 0.4, 0], clamp) }} />;
+};
