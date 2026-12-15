@@ -59,7 +59,7 @@ Open the repo in [Claude Code](https://claude.com/claude-code). Claude reads [`C
 
 The first time you ask for a video, Claude [welcomes you](.claude/skills/welcome/SKILL.md): it asks your goal and your platform (LinkedIn, Instagram, TikTok, YouTube Shorts), tells you what you get, and can learn your style from your old posts. Claude keeps your profile between sessions. With your agreement, it saves it in a separate branch (`launchreel-profile`) of your private repo. Say "skip" to go straight to the video.
 
-If you only ask for a video, Claude uses path 1. Claude asks for keys and domains. It does not guess them. Put keys in `.env` or the environment, not in the chat.
+If you only ask for a video, Claude uses path 1. A video from Claude needs no API key. For the platform, Claude asks for keys and domains. It does not guess them. Put keys in `.env` or the environment, not in the chat.
 
 ## Run it locally
 
@@ -86,9 +86,16 @@ Without `SMTP_URL`, emails stay in the `emails` table. In development the "check
 
 ### The real agent
 
-The default is `AGENT_MODE=fixture`: fixed rules, no LLM. It is for tests only. The product is:
+`AGENT_MODE` selects who writes the cards and the script:
+
+| Mode | Who writes | Use it for |
+| --- | --- | --- |
+| `fixture` (default) | Fixed rules, no LLM | Tests only |
+| `session` | The Claude session that runs `pnpm e2e`. The run waits for each file and checks it. No API key | A video from Claude (path 1) |
+| `sdk` | A separate agent (Claude Agent SDK). It needs `ANTHROPIC_API_KEY` | The SaaS worker (path 2) |
 
 ```sh
+AGENT_MODE=session pnpm e2e https://your-site.com   # from a Claude session
 AGENT_MODE=sdk ANTHROPIC_API_KEY=... pnpm e2e https://your-site.com
 ```
 

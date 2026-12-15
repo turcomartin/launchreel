@@ -86,16 +86,12 @@ Keep it short: give only the row of the intent of the user, in 4 to 6 lines. Giv
 
 | Intent | The user gets | The user does not get | Time and cost |
 | --- | --- | --- | --- |
-| `demo` | 1 MP4: 20 s, 1080 × 1920, 30 fps, fixed template, music from code | A different length, a voiceover, a person on camera, a custom look, text in the style of the user | 2 to 4 minutes for each render. The real version needs an Anthropic API key and costs tokens |
-| `feed-ad` | Custom work: some variants (for example 6 s, 10 s, 15 s), made in this Claude session with the vendored skills | A command that makes it in 1 step. This work is slower and needs more review rounds | More time and more Claude use than a demo. No API key: the work uses the Claude plan of the user. See [`ad-prep`](../ad-prep/SKILL.md) |
+| `demo` | 1 MP4: 20 s, 1080 × 1920, 30 fps, fixed template, music from code | A different length, a voiceover, a person on camera, a custom look, words on screen that are not on the site | 2 to 4 minutes for each render, and 1 choice between 2 ideas |
+| `feed-ad` | Custom work: some variants (for example 6 s, 10 s, 15 s), made in this Claude session with the vendored skills | A command that makes it in 1 step. This work is slower and needs more review rounds | More time and more Claude use than a demo. See [`ad-prep`](../ad-prep/SKILL.md) |
 
 For each intent, say: before the first video on a new machine, Claude installs the tools and makes 1 test video. That takes some minutes. Claude does other work during that time.
 
-About the cost of a demo video. Say it only for the `demo` intent, in plain words. The 3 points below do not apply to an ad:
-
-- An API key is a password that lets a program use Claude and pay for the use. The user makes it in the Anthropic Console. It is separate from the Claude plan of the user. The user never puts it in the chat. The setup comes later, in path 1.
-- The limit is `AGENT_MAX_USD`: 3 USD by default, for each run of the agent. 1 video has more than 1 run. This repo has no measured cost for 1 video: do not give a number that you do not have.
-- With no key, Claude can make a test video with fixed rules. It costs nothing. It is a test result, not a video to post.
+About the cost: all the work runs in this Claude session and uses the Claude plan of the user. No API key is necessary, for a demo or for an ad. Do not talk about API keys.
 
 Also say:
 
@@ -120,7 +116,7 @@ Ask: "Do you have 1 to 3 videos or posts that you like?" The user can give links
 
 Ask: "Do you want me to learn your style? Give me some of your old posts, captions or video transcripts. I keep a short profile in this folder for the next sessions."
 
-Say the limit before the user agrees: Claude uses the style for the text that Claude writes here (the post text, the caption, the title, the script of an ad). For the `demo` intent, add: the demo video has a fixed template, and its text does not use the style. If the user gave samples before you asked, say the limit when you show the profile.
+Say the limit before the user agrees: Claude uses the style for the text that Claude writes here (the post text, the caption, the title, the script of an ad). For the `demo` intent, add: the words on screen of the demo video come from the site of the user. The style decides the idea and which lines Claude chooses, not new words. If the user gave samples before you asked, say the limit when you show the profile.
 
 If the user says no, skip to section 6.
 
@@ -164,7 +160,7 @@ When to update:
 
 **After each change to the profile, run `scripts/profile.sh save`.** Read the output. If a line starts with "WARNING", the profile is not safe: do what the line says, or tell the user.
 
-Limit: Claude uses the profile in this session, for the ad scripts and the post text. `pnpm e2e` does not read it. For a `demo` with `AGENT_MODE=sdk`, the agent writes the cards without the profile. The user knows this from section 5.2.
+Limit: Claude uses the profile in this session, for the ad scripts, the post text, and the cards and the line choice of a demo (path 1, step 1.6). The words on screen of a demo come from the site. The user knows this from section 5.2.
 
 ## 7. Make sure the profile is not lost
 
