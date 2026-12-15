@@ -4,10 +4,18 @@ import type { AgentRunner } from './types';
 export * from './types';
 export { validateSpec, textProblems, fileProblems, siteCorpus } from './validate';
 export { FixtureRunner } from './fixture';
+export { SessionRunner, waitForJson } from './session';
 
-/** AGENT_MODE=sdk uses the Claude Agent SDK (needs ANTHROPIC_API_KEY). Default: fixture (no LLM). */
+/**
+ * AGENT_MODE=session: the Claude session that runs `pnpm e2e` writes the files (path 1, no API key).
+ * AGENT_MODE=sdk: the Claude Agent SDK (needs ANTHROPIC_API_KEY). Default: fixture (no LLM).
+ */
 export async function makeRunner(mode = process.env.AGENT_MODE ?? 'fixture'): Promise<AgentRunner> {
   if (mode === 'fixture') return new FixtureRunner();
+  if (mode === 'session') {
+    const { SessionRunner } = await import('./session');
+    return new SessionRunner({ timeoutSec: process.env.AGENT_WAIT_SEC ? Number(process.env.AGENT_WAIT_SEC) : 3600 });
+  }
   if (mode === 'sdk') {
     if (!process.env.ANTHROPIC_API_KEY) throw new Error('AGENT_MODE=sdk needs ANTHROPIC_API_KEY');
     const { SdkRunner } = await import('./sdk');
@@ -16,5 +24,5 @@ export async function makeRunner(mode = process.env.AGENT_MODE ?? 'fixture'): Pr
       maxBudgetUsd: process.env.AGENT_MAX_USD ? Number(process.env.AGENT_MAX_USD) : 3,
     });
   }
-  throw new Error(`unknown AGENT_MODE "${mode}" (use fixture or sdk)`);
+  throw new Error(`unknown AGENT_MODE "${mode}" (use fixture, session or sdk)`);
 }
