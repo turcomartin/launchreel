@@ -42,6 +42,8 @@ export const EditSpec = z
     bpm: z.number().refine((b) => (BPMS as readonly number[]).includes(b), `bpm must be one of ${BPMS.join(', ')}`),
     /** "bold": huge capitals. "caption": sentence case in a dark box, like a caption. */
     type: z.enum(['bold', 'caption']),
+    /** "punch" (default): the camera moves on each beat, whip cuts, speed ramps, text word by word. "calm": a slow move only. */
+    motion: z.enum(['punch', 'calm']).optional(),
     segments: z.array(Segment).min(3).max(24),
     end: z.object({
       title: z.string().min(1).max(40),

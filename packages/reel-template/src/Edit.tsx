@@ -23,10 +23,21 @@ export const wrap = (s: string, max: number): string[] => {
 };
 
 /** The text of a segment. It pops in on the cut, so it reads as part of the beat. */
-const Words: React.FC<{ text: string; type: 'bold' | 'caption'; pos: 'top' | 'center' | 'bottom'; accent?: boolean }> = ({ text, type, pos, accent }) => {
+const Words: React.FC<{ text: string; type: 'bold' | 'caption'; pos: 'top' | 'center' | 'bottom'; accent?: boolean; step?: number }> = ({ text, type, pos, accent, step = 0 }) => {
   const C = useTheme();
   const f = useCurrentFrame();
-  const pop = interpolate(f, [0, 5], [0, 1], { ...clamp, easing: easeOut });
+  // With `step`, each word lands alone, `step` frames after the word before it.
+  let n = 0;
+  const word = (w: string, key: number) => {
+    const p = step ? interpolate(f - n++ * step, [0, 4], [0, 1], { ...clamp, easing: easeOut }) : 1;
+    return (
+      <span key={key} style={{ display: 'inline-block', opacity: p, transform: `translateY(${(1 - p) * 40}px) scale(${1.5 - p * 0.5}) rotate(${(1 - p) * -6}deg)`, marginRight: '0.24em' }}>
+        {w}
+      </span>
+    );
+  };
+  const line = (l: string) => (step ? l.split(' ').map(word) : l);
+  const pop = step ? 1 : interpolate(f, [0, 5], [0, 1], { ...clamp, easing: easeOut });
   const box: React.CSSProperties = {
     position: 'absolute',
     left: SAFE.left,
@@ -45,7 +56,7 @@ const Words: React.FC<{ text: string; type: 'bold' | 'caption'; pos: 'top' | 'ce
         <div style={{ background: '#000000c8', borderRadius: 28, padding: '26px 40px', fontFamily: FONT, fontSize: 66, fontWeight: 650, letterSpacing: '-0.02em', lineHeight: 1.12, color: C.ink, textAlign: 'center' }}>
           {lines.map((l, i) => (
             <div key={i} style={i === lines.length - 1 && accent ? { color: C.primary } : undefined}>
-              {l}
+              {line(l)}
             </div>
           ))}
         </div>
@@ -71,7 +82,7 @@ const Words: React.FC<{ text: string; type: 'bold' | 'caption'; pos: 'top' | 'ce
             textShadow: '0 6px 0 #000000aa, 0 0 40px #000000cc, 0 0 12px #00000099',
           }}
         >
-          {l}
+          {line(l)}
         </div>
       ))}
     </div>
@@ -92,28 +103,64 @@ const Scrim: React.FC<{ pos: 'top' | 'center' | 'bottom' }> = ({ pos }) => (
   />
 );
 
-type SegProps = { seg: Segment; index: number; frames: number; type: 'bold' | 'caption'; hit: boolean };
+type SegProps = { seg: Segment; index: number; frames: number; type: 'bold' | 'caption'; hit: boolean; beat: number; punchy: boolean; last: boolean };
 
-/** Montage: the picture fills the frame. A small push on the cut, then a slow move. */
-const FullSegment: React.FC<SegProps> = ({ seg, index, frames, type, hit }) => {
+/** A clip in a "punch" segment starts fast and ends slow (a speed ramp). It uses 1.3 times the length of the segment. */
+export const RAMP = 1.3;
+const ramp = (frames: number) => (f: number) => {
+  const u = Math.min(1, Math.max(0, f / frames));
+  return frames * RAMP * (0.45 * u + 0.55 * (1 - (1 - u) ** 3));
+};
+
+/** Montage: the picture fills the frame. "calm": a small push on the cut, then a slow move.
+ *  "punch": the camera steps in on each beat, the cut is a whip with blur, the hand is not steady. */
+const FullSegment: React.FC<SegProps> = ({ seg, index, frames, type, hit, beat, punchy, last }) => {
   const C = useTheme();
   const f = useCurrentFrame();
-  const move = seg.move ?? (index % 2 ? 'out' : 'in');
-  const drift = move === 'none' ? 1 : move === 'in' ? interpolate(f, [0, frames], [1, 1.09], clamp) : interpolate(f, [0, frames], [1.09, 1], clamp);
-  const punch = interpolate(f, [0, 6], [1.07, 1], { ...clamp, easing: easeOut });
-  const flash = hit ? interpolate(f, [0, 2, 12], [0.7, 0.5, 0], clamp) : 0;
   const pos = seg.pos ?? 'top';
+  const clip = !!seg.media && seg.media.endsWith('.mp4');
+  let transform: string;
+  let blur = 0;
+  if (!punchy) {
+    const move = seg.move ?? (index % 2 ? 'out' : 'in');
+    const drift = move === 'none' ? 1 : move === 'in' ? interpolate(f, [0, frames], [1, 1.09], clamp) : interpolate(f, [0, frames], [1.09, 1], clamp);
+    transform = `scale(${drift * interpolate(f, [0, 6], [1.07, 1], { ...clamp, easing: easeOut })})`;
+  } else {
+    const k = Math.floor(f / beat); // the beat in this segment
+    const inBeat = f - k * beat;
+    const step = clip ? 0 : 0.07 * k; // a photo: the camera steps in on each beat
+    const kick = (clip ? 0.035 : 0.06) * interpolate(inBeat, [0, 7], [1, 0], { ...clamp, easing: easeOut });
+    const drift = 1.07 + f * 0.0007;
+    // The cut: the new picture comes in big, from one side, with blur. The side changes with each cut.
+    const enter = index === 0 ? 0 : interpolate(f, [0, 6], [1, 0], { ...clamp, easing: easeOut });
+    const exit = last ? 0 : interpolate(f, [frames - 3, frames], [0, 1], clamp);
+    const way = hit ? 0 : index % 3; // 0: zoom through, 1: from the right, 2: from below
+    const dir = seg.move === 'out' ? -1 : 1;
+    const panX = (index % 2 ? 1 : -1) * dir * interpolate(f, [0, frames], [-1.2, 1.2], clamp) + (way === 1 ? enter * 9 : 0) - (way === 1 ? 0 : 0);
+    const panY = (way === 2 ? enter * 8 : 0) + interpolate(f, [0, frames], [0.8, -0.8], clamp);
+    const shakeAmp = hit ? interpolate(f, [0, 14], [14, 2], clamp) : 2.5;
+    const sx = shakeAmp * (Math.sin(f * 0.9 + index) * 0.6 + Math.sin(f * 0.37 + index * 2) * 0.4);
+    const sy = shakeAmp * (Math.cos(f * 0.8 + index) * 0.6 + Math.sin(f * 0.29) * 0.4);
+    const scale = (drift + step + kick) * (1 + enter * (way === 0 ? 0.45 : 0.22)) * (1 + exit * 0.12);
+    transform = `translate(${panX}% , ${panY}%) translate(${sx}px, ${sy}px) rotate(${Math.sin(f * 0.11 + index) * 0.35 + enter * (index % 2 ? 2 : -2)}deg) scale(${scale})`;
+    blur = enter * 26 + exit * 14;
+  }
+  const flash = hit ? interpolate(f, [0, 2, 12], [0.7, 0.5, 0], clamp) : 0;
+  // Each word lands on a half beat. A long text goes faster, so it is complete in the first half of the segment.
+  const count = seg.text ? seg.text.split(' ').length : 1;
+  const wordStep = punchy ? Math.max(3, Math.min(beat / 2, (frames * 0.5) / count)) : 0;
   return (
-    <AbsoluteFill style={{ background: seg.media ? C.black : `linear-gradient(160deg, ${C.primary}, ${C.accent})` }}>
+    <AbsoluteFill style={{ background: seg.media ? C.black : `linear-gradient(160deg, ${C.primary}, ${C.accent})`, overflow: 'hidden' }}>
       {seg.media ? (
-        <AbsoluteFill style={{ transform: `scale(${drift * punch})` }}>
-          <Media name={seg.media} start={seg.start} />
+        <AbsoluteFill style={{ transform, filter: blur > 0.5 ? `blur(${blur.toFixed(1)}px)` : undefined }}>
+          <Media name={seg.media} start={seg.start} time={punchy && clip ? ramp(frames) : undefined} />
         </AbsoluteFill>
       ) : null}
+      {punchy ? <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, transparent 55%, #00000066 100%)' }} /> : null}
       {seg.text ? (
         <>
           {seg.media ? <Scrim pos={pos} /> : null}
-          <Words text={seg.text} type={type} pos={seg.media ? pos : 'center'} accent={hit} />
+          <Words text={seg.text} type={type} pos={seg.media ? pos : 'center'} accent={hit} step={wordStep} />
         </>
       ) : null}
       <AbsoluteFill style={{ background: '#ffffff', opacity: flash }} />
@@ -229,7 +276,7 @@ export const Edit: React.FC<EditProps> = (props) => {
           ) : (
             spec.segments.map((g, i) => (
               <Sequence key={i} from={L.segments[i].from} durationInFrames={L.segments[i].frames}>
-                <FullSegment seg={g} index={i} frames={L.segments[i].frames} type={spec.type} hit={i === spec.sound.hitSegment} />
+                <FullSegment seg={g} index={i} frames={L.segments[i].frames} type={spec.type} hit={i === spec.sound.hitSegment} beat={L.beat * 30} punchy={spec.motion !== 'calm'} last={i === spec.segments.length - 1} />
               </Sequence>
             ))
           )}

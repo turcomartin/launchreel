@@ -100,7 +100,7 @@ const Statement: React.FC<Scene> = ({ dur }) => {
 
 /* A picture or a clip of the user that fills its box (crop, no stretch). A clip has no sound.
    A clip that is shorter than its scene stops on its last frame. */
-export const Media: React.FC<{ name: string; start?: number; zoom?: number }> = ({ name, start, zoom = 0 }) => {
+export const Media: React.FC<{ name: string; start?: number; zoom?: number; time?: (f: number) => number }> = ({ name, start, zoom = 0, time }) => {
   const C = useTheme();
   const f = useCurrentFrame();
   const fill: React.CSSProperties = { width: '100%', height: '100%', objectFit: 'cover', display: 'block' };
@@ -108,7 +108,7 @@ export const Media: React.FC<{ name: string; start?: number; zoom?: number }> = 
   const dur = C.props.assets[name]?.dur;
   const last = dur ? Math.max(0, Math.floor(dur * FPS) - 2) : Number.MAX_SAFE_INTEGER;
   return (
-    <Freeze frame={Math.min(sec(start ?? 0) + Math.max(0, f), last)}>
+    <Freeze frame={Math.min(sec(start ?? 0) + Math.max(0, Math.round(time ? time(f) : f)), last)}>
       <OffthreadVideo src={C.asset(name)} muted style={fill} />
     </Freeze>
   );

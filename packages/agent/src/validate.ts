@@ -93,8 +93,9 @@ export function editFileProblems(spec: EditSpec, c: Capture): string[] {
     known(`segments.${i}.media`, g.media);
     const m = media.get(g.media);
     // A cut in a montage shows the clip in motion. So the clip must be as long as its segment.
-    if (m?.kind === 'clip' && m.durationSec !== undefined && (g.start ?? 0) + L.segments[i].seconds > m.durationSec + 0.05)
-      bad.push(`segments.${i}: the clip "${g.media}" is ${m.durationSec} s long, but the segment needs ${(g.start ?? 0).toFixed(2)} s + ${L.segments[i].seconds.toFixed(2)} s. Use an earlier "start" or fewer beats`);
+    const need = L.segments[i].seconds * (spec.format === 'montage' && spec.motion !== 'calm' ? 1.3 : 1); // a speed ramp uses more of the clip
+    if (m?.kind === 'clip' && m.durationSec !== undefined && (g.start ?? 0) + need > m.durationSec + 0.05)
+      bad.push(`segments.${i}: the clip "${g.media}" is ${m.durationSec} s long, but the segment needs ${(g.start ?? 0).toFixed(2)} s + ${need.toFixed(2)} s. Use an earlier "start" or fewer beats`);
   }
   if (spec.end.media) known('end.media', spec.end.media);
   if (spec.brand.logo && spec.brand.logo !== c.logo?.file) bad.push(`brand.logo: "${spec.brand.logo}" is not the captured logo`);
