@@ -2,7 +2,7 @@
 
 Read `CLAUDE.md` first: its rules apply here too.
 
-Use this path when the user wants a video, for example "make a video of my site", "make a launch reel of <url>" or "try launchreel". Claude makes the reel on this machine. There is no database, no web app and no server.
+Use this path when the user wants a video, for example "make a video of my site", "make a launch reel of <url>", "make an ad from these clips" or "try launchreel". The user does not need a URL: videos, photos or an idea are sufficient for a custom video. Claude makes the reel on this machine. There is no database, no web app and no server.
 
 If the user is new (no `.launchreel/profile/brief.md`), run the `welcome` skill first ([`.claude/skills/welcome/SKILL.md`](../../.claude/skills/welcome/SKILL.md)). It answers step 1.5 too.
 
@@ -63,7 +63,7 @@ scripts/setup-proof.sh record <file>                # checks the MP4 and writes 
 Do not make the user wait for this step:
 
 - Tell the user in 1 line that a test video runs first and takes some minutes.
-- Run it in the background. Do work that needs no render during that time: for a demo, ask for the URL if you do not have it. For an ad, write the hooks (`ad-prep` skill, section 3).
+- Run it in the background. Do work that needs no render during that time: for a demo, ask for the URL if you do not have it. For an ad, make the list of the material (`ad-prep` skill, section 2.5) and write the hooks (section 3).
 - Do not start a second render before the test reel is done.
 
 Do this step for an ad also. The ad work uses the same tools (Remotion, Chromium, ffmpeg, the Python sound tools).
@@ -72,9 +72,10 @@ Do this step for an ad also. The ad work uses the same tools (Remotion, Chromium
 
 Do this step before you make a reel for the user.
 
-- If the user wants a launch reel or a product demo, go to 1.6.
+- If the user has a URL and wants a launch reel or a demo of the site, go to 1.6.
+- If the user has no URL (only videos, photos, an idea or a product), do the prep step in the `ad-prep` skill. Do not do 1.6. Section 2.5 of the skill tells you how to use the material. The files are in `.launchreel/materials/`.
 - If the user wants an ad for Instagram Reels, TikTok or YouTube Shorts (paid or organic), do the prep step in the `ad-prep` skill ([`SKILL.md`](../../.claude/skills/ad-prep/SKILL.md)). Do not do 1.6. The fixed template makes demos, not feed ads.
-- An ad is custom work. This repo has no command that makes an ad. Do not use `pnpm e2e` for an ad. Do not change `packages/reel-template/` for an ad. Make the ad in a separate folder outside the repo, with the skills in `vendor/video-projects/.claude/skills/` (`video-producer`, `sound-designer`, `video-critique`). Tell the user that this is custom work.
+- An ad is custom work. This repo has no command that makes an ad. Do not use `pnpm e2e` for an ad. Do not change `packages/reel-template/` for an ad. Make the ad in a separate folder outside the repo, and copy the material of the user there, with the skills in `vendor/video-projects/.claude/skills/` (`video-producer`, `sound-designer`, `video-critique`). Tell the user that this is custom work.
 - If you do not know, ask the user.
 
 ## 1.6 Make a reel of the user's URL
