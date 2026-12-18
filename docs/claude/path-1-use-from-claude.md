@@ -190,6 +190,23 @@ pnpm carousel .data/e2e/<name>
 - It writes 1 image of 1080 × 1350 for each picture of the spec, then the end card, in `<job>/carousel/`.
 - A picture that is in 2 segments makes 1 image.
 
+The same images in the sizes of a platform, for a post of 1 image or of many:
+
+```bash
+pnpm stills .data/e2e/<name> instagram   # or linkedin, or all
+```
+
+| Size | Pixels |
+| --- | --- |
+| `instagram-portrait`, `linkedin-portrait` | 1080 × 1350 |
+| `instagram-square` | 1080 × 1080 |
+| `linkedin-square` | 1200 × 1200 |
+| `linkedin-landscape` | 1200 × 627 |
+
+- The images go in `<job>/stills/<size>/`.
+- Image 1 is the cover. Each image can be a post alone.
+- The pictures are cropped to each size from the center. Look at each image: a crop can cut the subject.
+
 ## Done
 
 Path 1 is done when the 3 checks pass and the setup is proven (`scripts/setup-proof.sh status`). If the user gave a URL or files, there is an MP4 of that source, and it passes `ffprobe`.

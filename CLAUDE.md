@@ -51,7 +51,7 @@ There are 2 paths. Read the file of the path before you start it.
 | Faceless content: script first, text in groups of words on the beat, no voice, path 1 only | The `faceless` skill (`.claude/skills/faceless/SKILL.md`), `"type": "words"` in `edit-spec.ts` |
 | Capture and the SSRF filter | `packages/capture/src/` |
 | Photos and clips of the user in the fixed template, path 1 only | `packages/capture/src/materials.ts`, `pnpm e2e --materials <folder>`, path 1 step 1.7 |
-| A feed format (`montage`, `dump`): cuts on the beat, path 1 only. The `keynote` format is the Apple-style intro | `packages/reel-template/src/edit-spec.ts` and `Edit.tsx`, `pnpm e2e --materials <folder> --format montage`, path 1 step 1.8. A carousel of images from the same spec: `pnpm carousel <job folder>` |
+| A feed format (`montage`, `dump`): cuts on the beat, path 1 only. The `keynote` format is the Apple-style intro | `packages/reel-template/src/edit-spec.ts` and `Edit.tsx`, `pnpm e2e --materials <folder> --format montage`, path 1 step 1.8. A carousel of images from the same spec: `pnpm carousel <job folder>`. Images for a post in the sizes of Instagram and LinkedIn: `pnpm stills <job folder> [instagram\|linkedin\|all]` |
 | Database and states | `packages/db/` |
 | Web pages | `apps/web/src/app/` |
 | README graphics and video | `scripts/readme-graphics.py`, `scripts/readme-video.py` |

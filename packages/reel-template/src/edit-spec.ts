@@ -116,7 +116,24 @@ export function editLayout(s: EditSpec) {
   return { beat, segments, endFrom, endSeconds: (total - endFrom) / FPS, totalFrames: total, durationSec: total / FPS };
 }
 
-export type EditProps = { spec: EditSpec; assetBase: string; assets: Record<string, { w: number; h: number; dur?: number }>; audio: boolean };
+/** The sizes of an image for a post. The first size of a platform is the one that fills the most of a phone screen. */
+export const POST_SIZES = {
+  'instagram-portrait': { w: 1080, h: 1350 },
+  'instagram-square': { w: 1080, h: 1080 },
+  'linkedin-portrait': { w: 1080, h: 1350 },
+  'linkedin-square': { w: 1200, h: 1200 },
+  'linkedin-landscape': { w: 1200, h: 627 },
+} as const;
+export type PostSize = keyof typeof POST_SIZES;
+export const postSizes = (platform: string): PostSize[] => {
+  const all = Object.keys(POST_SIZES) as PostSize[];
+  const some = platform === 'all' ? all : all.filter((k) => k.startsWith(`${platform}-`));
+  if (!some.length) throw new Error(`Unknown platform "${platform}". Use instagram, linkedin or all`);
+  return some;
+};
+
+/** `size` is only for the still images of a post (the composition "Carousel"). */
+export type EditProps = { spec: EditSpec; assetBase: string; assets: Record<string, { w: number; h: number; dur?: number }>; audio: boolean; size?: { w: number; h: number } };
 
 // ---- one interface for both kinds of spec: the pipeline does not ask which format it is ----
 export type AnySpec = ReelSpec | EditSpec;

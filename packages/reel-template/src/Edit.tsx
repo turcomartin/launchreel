@@ -10,10 +10,14 @@ import { FONT, ThemeCtx, clamp, easeOut, makeTheme, useTheme } from './theme';
 
 const W = 1080;
 /** The frame and its margins for text. A reel keeps the safe zones of the apps. A carousel image has plain margins. */
-type Box = { H: number; top: number; bottom: number; left: number; right: number };
-const REEL_BOX: Box = { H: 1920, ...SAFE };
+type Box = { W: number; H: number; top: number; bottom: number; left: number; right: number };
+const REEL_BOX: Box = { W, H: 1920, ...SAFE };
 export const CAROUSEL = { W: 1080, H: 1350 };
-const CAROUSEL_BOX: Box = { H: CAROUSEL.H, top: 40, bottom: 70, left: 70, right: 70 };
+/** The margins of a still image: about 6 % of the short side. */
+const stillBox = (w: number, h: number): Box => {
+  const m = Math.round(Math.min(w, h) * 0.065);
+  return { W: w, H: h, top: Math.round(m * 0.6), bottom: m, left: m, right: m };
+};
 const BoxCtx = createContext<Box>(REEL_BOX);
 /** In a still image (a carousel), each animation is at its end. */
 const StillCtx = createContext(false);
@@ -23,7 +27,7 @@ const useF = () => {
 };
 const useBox = () => {
   const b = useContext(BoxCtx);
-  return { ...b, TEXT_W: W - b.left - b.right };
+  return { ...b, TEXT_W: b.W - b.left - b.right, wide: b.W > b.H * 1.2 };
 };
 
 /** Break a text into lines of about `max` characters, at spaces. */
@@ -81,7 +85,7 @@ const Chunks: React.FC<{ text: string; pos: 'top' | 'center' | 'bottom'; frames:
 const Words: React.FC<{ text: string; type: TextType; pos: 'top' | 'center' | 'bottom'; accent?: boolean; step?: number }> = ({ text, type, pos, accent, step = 0 }) => {
   const C = useTheme();
   const f = useF();
-  const { H, TEXT_W, ...SAFE } = useBox();
+  const { H, TEXT_W, wide, ...SAFE } = useBox();
   // With `step`, each word lands alone, `step` frames after the word before it.
   let n = 0;
   const word = (w: string, key: number) => {
@@ -103,13 +107,13 @@ const Words: React.FC<{ text: string; type: TextType; pos: 'top' | 'center' | 'b
     alignItems: 'center',
     opacity: pop,
     transform: `scale(${0.86 + pop * 0.14})`,
-    ...(pos === 'top' ? { top: SAFE.top + 60 } : pos === 'bottom' ? { bottom: SAFE.bottom + 40 } : { top: 0, height: H, justifyContent: 'center' }),
+    ...(pos === 'top' ? { top: SAFE.top + (wide ? 10 : 60) } : pos === 'bottom' ? { bottom: SAFE.bottom + 40 } : { top: 0, height: H, justifyContent: 'center' }),
   };
   if (type !== 'bold') {
     const lines = wrap(text, 22);
     return (
       <div style={box}>
-        <div style={{ background: '#000000c8', borderRadius: 28, padding: '26px 40px', fontFamily: FONT, fontSize: 66, fontWeight: 650, letterSpacing: '-0.02em', lineHeight: 1.12, color: C.ink, textAlign: 'center' }}>
+        <div style={{ background: '#000000c8', borderRadius: 28, padding: '26px 40px', fontFamily: FONT, fontSize: wide ? 46 : 66, fontWeight: 650, letterSpacing: '-0.02em', lineHeight: 1.12, color: C.ink, textAlign: 'center' }}>
           {lines.map((l, i) => (
             <div key={i} style={i === lines.length - 1 && accent ? { color: C.primary } : undefined}>
               {line(l)}
@@ -119,9 +123,10 @@ const Words: React.FC<{ text: string; type: TextType; pos: 'top' | 'center' | 'b
       </div>
     );
   }
-  const lines = wrap(text.toUpperCase(), 12);
+  const lines = wrap(text.toUpperCase(), wide ? 22 : 12);
   const longest = Math.max(...lines.map((l) => l.length));
-  const size = Math.round(Math.min(170, TEXT_W / (longest * 0.66)));
+  // The text takes 45 % of the height or less. This limit is only reached in a landscape image.
+  const size = Math.round(Math.min(170, TEXT_W / (longest * 0.66), (H * 0.45) / lines.length));
   return (
     <div style={box}>
       {lines.map((l, i) => (
@@ -265,17 +270,18 @@ const EndCard: React.FC<{ title: string; cta?: string; media?: string; font?: 's
   const C = useTheme();
   const f = useF();
   const F = END_FONT[font];
-  const { H, TEXT_W, ...SAFE } = useBox();
+  const { H, TEXT_W, wide, ...SAFE } = useBox();
   const fancy = font !== 'sans';
   const pop = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: easeOut });
-  const lines = wrap(title, F.wrap);
-  const size = Math.round(Math.min(F.max, TEXT_W / (Math.max(...lines.map((l) => l.length)) * F.k)));
+  const lines = wrap(title, wide ? 30 : F.wrap);
+  const size = Math.round(Math.min(F.max, TEXT_W / (Math.max(...lines.map((l) => l.length)) * F.k), (H * 0.4) / lines.length));
+  const gap = wide ? 26 : 54;
   const rule = interpolate(f, [6, 22], [0, 1], { ...clamp, easing: easeOut });
   return (
     <AbsoluteFill style={{ background: C.black }}>
       {media ? <Backdrop name={media} dark={fancy ? 0.6 : 0.45} /> : null}
       <div style={{ position: 'absolute', left: SAFE.left, width: TEXT_W, top: 0, height: H - SAFE.bottom + SAFE.top, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: fancy ? 1 : pop, transform: fancy ? undefined : `scale(${0.92 + pop * 0.08})` }}>
-        {fancy ? <div style={{ width: 260 * rule, height: 3, background: C.primary, marginBottom: 54 }} /> : null}
+        {fancy ? <div style={{ width: 260 * rule, height: 3, background: C.primary, marginBottom: gap }} /> : null}
         {lines.map((l, i) => {
           // A fancy line rises and comes into focus, one line after the other.
           const p = fancy ? interpolate(f - i * 6, [0, 14], [0, 1], { ...clamp, easing: easeOut }) : 1;
@@ -285,8 +291,8 @@ const EndCard: React.FC<{ title: string; cta?: string; media?: string; font?: 's
             </div>
           );
         })}
-        {fancy ? <div style={{ width: 260 * rule, height: 3, background: C.primary, marginTop: 60 }} /> : null}
-        {cta ? <div style={{ marginTop: 70, padding: '24px 52px', borderRadius: 999, background: C.primary, color: '#0b0b0b', fontFamily: FONT, fontSize: 44, fontWeight: 700 }}>{cta}</div> : null}
+        {fancy ? <div style={{ width: 260 * rule, height: 3, background: C.primary, marginTop: gap + 6 }} /> : null}
+        {cta ? <div style={{ marginTop: wide ? 30 : 70, padding: '24px 52px', borderRadius: 999, background: C.primary, color: '#0b0b0b', fontFamily: FONT, fontSize: 44, fontWeight: 700 }}>{cta}</div> : null}
       </div>
     </AbsoluteFill>
   );
@@ -369,14 +375,15 @@ export const carouselSlides = (spec: EditProps['spec']): { media: string; start?
   return slides;
 };
 
-/** A carousel for a feed post: 1080 x 1350 images. Frame n is image n. The last frame is the end card. */
+/** The still images of a feed post (a carousel, or 1 image). Frame n is image n. The last frame is the end card.
+ *  The size comes from `props.size`. The default is 1080 x 1350. */
 export const Carousel: React.FC<EditProps> = (props) => {
   const theme = makeTheme(props as unknown as ReelProps);
   const { spec } = props;
   const slides = carouselSlides(spec);
   return (
     <ThemeCtx.Provider value={theme}>
-      <BoxCtx.Provider value={CAROUSEL_BOX}>
+      <BoxCtx.Provider value={stillBox(props.size?.w ?? CAROUSEL.W, props.size?.h ?? CAROUSEL.H)}>
         <AbsoluteFill style={{ background: theme.black }}>
           <style>{fontFace}</style>
           {slides.map((g, i) => (

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { carouselSlides, wrap } from './Edit';
-import { CHUNK_SEC, EditSpec, editLayout, wordChunks, formatOf, parseSpec, safeParseSpec, specCuts, specDuration, specFrames, specHit, specKeyFrames, specMediaFiles } from './edit-spec';
+import { CHUNK_SEC, EditSpec, POST_SIZES, postSizes, editLayout, wordChunks, formatOf, parseSpec, safeParseSpec, specCuts, specDuration, specFrames, specHit, specKeyFrames, specMediaFiles } from './edit-spec';
 import { SAMPLE_EDIT } from './Root';
 import { SAMPLE_SPEC } from './spec';
 
@@ -112,4 +112,11 @@ test('the type "words": a long line is OK, but it needs time to read', () => {
   s.segments[1].beats = 6;
   assert.equal(ok({ ...s, type: 'bold' }), false); // 40 characters in big capitals
   assert.equal(ok({ ...s, format: 'dump' }), false);
+});
+
+test('the sizes of a post: by platform, and an unknown platform is an error', () => {
+  assert.deepEqual(postSizes('instagram'), ['instagram-portrait', 'instagram-square']);
+  assert.deepEqual(postSizes('linkedin'), ['linkedin-portrait', 'linkedin-square', 'linkedin-landscape']);
+  assert.equal(postSizes('all').length, Object.keys(POST_SIZES).length);
+  assert.throws(() => postSizes('tiktok'), /Unknown platform/);
 });
