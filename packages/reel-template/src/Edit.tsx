@@ -3,7 +3,7 @@
 // Text stays in the safe zones (SAFE): the apps cover the top, the bottom and the right side.
 import React, { createContext, useContext } from 'react';
 import { AbsoluteFill, Audio, Freeze, Sequence, interpolate, useCurrentFrame } from 'remotion';
-import { SAFE, editLayout, type EditProps, type Segment } from './edit-spec';
+import { SAFE, editLayout, wordChunks, type EditProps, type Segment } from './edit-spec';
 import { Media, fontFace } from './Reel';
 import type { ReelProps } from './spec';
 import { FONT, ThemeCtx, clamp, easeOut, makeTheme, useTheme } from './theme';
@@ -37,8 +37,48 @@ export const wrap = (s: string, max: number): string[] => {
   return lines;
 };
 
+type TextType = 'bold' | 'caption' | 'words';
+
+/** The type "words": 1 group of words at a time, big, in the rhythm of the music. The last group has the brand color. */
+const Chunks: React.FC<{ text: string; pos: 'top' | 'center' | 'bottom'; frames: number; beat: number }> = ({ text, pos, frames, beat }) => {
+  const C = useTheme();
+  const f = useCurrentFrame();
+  const { H, TEXT_W, ...SAFE } = useBox();
+  const chunks = wordChunks(text);
+  // A group starts on a half beat, if the segment has a half beat for each group. If not, the groups have equal times.
+  const half = beat / 2;
+  const slots = Math.floor((frames * 0.96) / half);
+  const at = (i: number) => (slots >= chunks.length ? Math.floor((i * slots) / chunks.length) * half : (i * frames * 0.96) / chunks.length);
+  let i = 0;
+  while (i + 1 < chunks.length && f >= at(i + 1)) i++;
+  const p = interpolate(f - at(i), [0, 3], [0, 1], { ...clamp, easing: easeOut });
+  const chunk = chunks[i].toUpperCase();
+  const size = Math.round(Math.min(190, TEXT_W / (Math.max(chunk.length, 5) * 0.62)));
+  return (
+    <div style={{ position: 'absolute', left: SAFE.left, width: TEXT_W, display: 'flex', justifyContent: 'center', ...(pos === 'top' ? { top: SAFE.top + 80 } : pos === 'bottom' ? { bottom: SAFE.bottom + 60 } : { top: H * 0.56 }) }}>
+      <div
+        style={{
+          fontFamily: FONT,
+          fontSize: size,
+          fontWeight: 850,
+          letterSpacing: '-0.04em',
+          lineHeight: 1,
+          whiteSpace: 'nowrap',
+          color: i === chunks.length - 1 && chunks.length > 1 ? C.primary : C.ink,
+          WebkitTextStroke: '10px #000000',
+          paintOrder: 'stroke fill',
+          textShadow: '0 8px 0 #000000cc, 0 0 30px #000000aa',
+          transform: `scale(${1.18 - p * 0.18}) rotate(${(1 - p) * (i % 2 ? 2 : -2)}deg)`,
+        }}
+      >
+        {chunk}
+      </div>
+    </div>
+  );
+};
+
 /** The text of a segment. It pops in on the cut, so it reads as part of the beat. */
-const Words: React.FC<{ text: string; type: 'bold' | 'caption'; pos: 'top' | 'center' | 'bottom'; accent?: boolean; step?: number }> = ({ text, type, pos, accent, step = 0 }) => {
+const Words: React.FC<{ text: string; type: TextType; pos: 'top' | 'center' | 'bottom'; accent?: boolean; step?: number }> = ({ text, type, pos, accent, step = 0 }) => {
   const C = useTheme();
   const f = useF();
   const { H, TEXT_W, ...SAFE } = useBox();
@@ -65,7 +105,7 @@ const Words: React.FC<{ text: string; type: 'bold' | 'caption'; pos: 'top' | 'ce
     transform: `scale(${0.86 + pop * 0.14})`,
     ...(pos === 'top' ? { top: SAFE.top + 60 } : pos === 'bottom' ? { bottom: SAFE.bottom + 40 } : { top: 0, height: H, justifyContent: 'center' }),
   };
-  if (type === 'caption') {
+  if (type !== 'bold') {
     const lines = wrap(text, 22);
     return (
       <div style={box}>
@@ -119,7 +159,7 @@ const Scrim: React.FC<{ pos: 'top' | 'center' | 'bottom' }> = ({ pos }) => (
   />
 );
 
-type SegProps = { seg: Segment; index: number; frames: number; type: 'bold' | 'caption'; hit: boolean; beat: number; punchy: boolean };
+type SegProps = { seg: Segment; index: number; frames: number; type: TextType; hit: boolean; beat: number; punchy: boolean };
 
 /** A clip in a "punch" segment starts fast and ends slow (a speed ramp). It uses 1.3 times the length of the segment. */
 export const RAMP = 1.3;
@@ -165,8 +205,8 @@ const FullSegment: React.FC<SegProps> = ({ seg, index, frames, type, hit, beat, 
       {punchy ? <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, transparent 55%, #00000066 100%)' }} /> : null}
       {seg.text ? (
         <>
-          {seg.media ? <Scrim pos={pos} /> : null}
-          <Words text={seg.text} type={type} pos={seg.media ? pos : 'center'} accent={hit} step={wordStep} />
+          {seg.media && type !== 'words' ? <Scrim pos={pos} /> : null}
+          {type === 'words' ? <Chunks text={seg.text} pos={seg.pos ?? 'center'} frames={frames} beat={beat} /> : <Words text={seg.text} type={type} pos={seg.media ? pos : 'center'} accent={hit} step={wordStep} />}
         </>
       ) : null}
       <AbsoluteFill style={{ background: '#ffffff', opacity: flash }} />

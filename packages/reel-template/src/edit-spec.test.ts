@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { carouselSlides, wrap } from './Edit';
-import { EditSpec, editLayout, formatOf, parseSpec, safeParseSpec, specCuts, specDuration, specFrames, specHit, specKeyFrames, specMediaFiles } from './edit-spec';
+import { CHUNK_SEC, EditSpec, editLayout, wordChunks, formatOf, parseSpec, safeParseSpec, specCuts, specDuration, specFrames, specHit, specKeyFrames, specMediaFiles } from './edit-spec';
 import { SAMPLE_EDIT } from './Root';
 import { SAMPLE_SPEC } from './spec';
 
@@ -88,4 +88,28 @@ test('a carousel has 1 slide for each picture, with the first text of that pictu
     carouselSlides(s).map((x) => [x.media, x.text]),
     [['media-1.jpg', 'From idea'], ['media-2.jpg', 'Again'], ['media-3.jpg', 'to launch.']],
   );
+});
+
+test('the type "words": a line is cut in groups of 1 to 3 words, and a group ends at a punctuation mark', () => {
+  assert.deepEqual(wordChunks('Most bread is made in 2 hours.'), ['Most bread is', 'made in 2', 'hours.']);
+  assert.deepEqual(wordChunks('Flour, water, salt. Nothing more.'), ['Flour,', 'water,', 'salt.', 'Nothing more.']);
+  assert.deepEqual(wordChunks('Supercalifragilistic word'), ['Supercalifragilistic', 'word']);
+});
+
+test('the type "words": a long line is OK, but it needs time to read', () => {
+  const s = edit();
+  s.type = 'words';
+  s.bpm = 100;
+  s.segments = [
+    { media: 'media-1.jpg', beats: 4, text: 'Most bread is made in 2 hours.' },
+    { media: 'media-2.jpg', beats: 6, text: 'Ours takes 3 days, and you can taste it.' },
+    { media: 'media-3.jpg', beats: 4, text: 'Fresh every morning.' },
+  ];
+  assert.equal(ok(s), true);
+  assert.ok(wordChunks(s.segments[1].text!).length * CHUNK_SEC <= 3.6);
+  s.segments[1].beats = 2; // 1.2 s for 4 groups
+  assert.match(JSON.stringify(EditSpec.safeParse(s).error?.issues), /needs 1.7 s to read \(4 groups of words\)/);
+  s.segments[1].beats = 6;
+  assert.equal(ok({ ...s, type: 'bold' }), false); // 40 characters in big capitals
+  assert.equal(ok({ ...s, format: 'dump' }), false);
 });

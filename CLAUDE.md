@@ -48,6 +48,7 @@ There are 2 paths. Read the file of the path before you start it.
 | The welcome step, the brief and the style profile of the user, path 1 only | Skills in `.claude/skills/`: `welcome`, `style-analyst` (the user has samples), `style-discovery` (no samples) |
 | Keeping the profile between sessions | `scripts/profile.sh`, the hook in `.claude/settings.json`, `welcome` skill sections 6 and 7 |
 | An ad for Reels, TikTok or Shorts (not a demo), or a video from only an idea, path 1 only | The `ad-prep` skill (`.claude/skills/ad-prep/SKILL.md`). Do it before the cards |
+| Faceless content: script first, text in groups of words on the beat, no voice, path 1 only | The `faceless` skill (`.claude/skills/faceless/SKILL.md`), `"type": "words"` in `edit-spec.ts` |
 | Capture and the SSRF filter | `packages/capture/src/` |
 | Photos and clips of the user in the fixed template, path 1 only | `packages/capture/src/materials.ts`, `pnpm e2e --materials <folder>`, path 1 step 1.7 |
 | A feed format (`montage`, `dump`): cuts on the beat, path 1 only. The `keynote` format is the Apple-style intro | `packages/reel-template/src/edit-spec.ts` and `Edit.tsx`, `pnpm e2e --materials <folder> --format montage`, path 1 step 1.8. A carousel of images from the same spec: `pnpm carousel <job folder>` |

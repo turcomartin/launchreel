@@ -178,6 +178,8 @@ AGENT_MODE=session pnpm e2e --materials .launchreel/materials --format montage -
 - For each clip, `capture.json` lists the seconds with the most motion (`media[].moments`).
 - The SaaS (`AGENT_MODE=sdk`, `--queue`) makes only the `keynote` format.
 
+Faceless content (a script, no person on camera, no voice): use the `faceless` skill. The script comes first, and the spec uses `"type": "words"`.
+
 A carousel for a feed post comes from the same spec:
 
 ```bash

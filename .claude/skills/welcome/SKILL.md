@@ -67,6 +67,8 @@ Rules for the material:
 
 Then ask: "What do you want this video to do?" Give examples: announce a launch, show a product, get followers, get clicks, sell.
 
+If the user wants faceless content (no person on camera, a script that the text tells), use the [`faceless`](../faceless/SKILL.md) skill after this welcome step. There, the script comes before the pictures.
+
 Then decide the intent. Use the table in [`ad-prep`](../ad-prep/SKILL.md), section 1:
 
 | The user wants | Intent |

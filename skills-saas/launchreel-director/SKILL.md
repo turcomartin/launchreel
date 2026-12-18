@@ -142,7 +142,8 @@ Rules that the validator checks:
 6. Each `text`, `end.title` and `end.cta` comes from the user or the site, as for the keynote. `end.cta` can also be 1 of the fixed phrases: "Link in bio ↗", "Link en la bio ↗", "Follow for more", "Seguí para más".
 8. `motion` is `punch` (the default) or `calm`. With `punch`, each picture has 1 move: it comes in big and with blur on the cut, then it only drifts. A clip starts fast and ends slow, and each word of a text lands alone. A clip in a `punch` segment must be 1.3 times as long as its segment. With `calm`, a picture has only a slow move and the text comes in complete.
 9. `end.font` is `sans` (the default), `serif` (an italic serif) or `script` (handwriting). `end.media` is the picture behind the end card. The default is the picture of segment 0.
-7. `type` is `bold` (big capitals) or `caption` (a dark box). `pos` is `top`, `center` or `bottom`. The template keeps the text in the safe zone of the platforms.
+10. `type` `words` is for a script (faceless content, format `montage` only). The `text` of a segment is 1 line of the script, 120 characters or fewer. The template shows it in groups of 1 to 3 words, on the half beats. The segment needs 0.42 s for each group: the validator tells you the time. The film can be 45 s. Use 90 or 100 BPM. Do not cut a line of the user in the middle of a sentence part. With `bold` and `caption`, a text has 32 characters or fewer.
+7. `type` is `bold` (big capitals), `caption` (a dark box) or `words` (rule 10). `pos` is `top`, `center` or `bottom`. The template keeps the text in the safe zone of the platforms.
 
 Craft rules:
 

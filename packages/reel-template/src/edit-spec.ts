@@ -15,6 +15,19 @@ export const EDIT_FIXED_CTA = ['Link in bio ↗', 'Link en la bio ↗', 'Follow 
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'color must be #rrggbb');
 const file = z.string().regex(/^[\w.-]+\.(png|jpg|jpeg|webp|svg)$/i, 'file name only, no path');
+/** The type "words": a line shows in groups of 1 to 3 words (14 characters or fewer). A reader needs CHUNK_SEC for each group. */
+export const CHUNK_SEC = 0.42;
+export const wordChunks = (text: string): string[] => {
+  const out: string[] = [];
+  for (const w of text.split(/\s+/).filter(Boolean)) {
+    const last = out[out.length - 1];
+    // A group ends at a comma, a period, a colon, a question mark or an exclamation mark.
+    if (last !== undefined && !/[.,:;!?]$/.test(last) && last.split(' ').length < 3 && (last + ' ' + w).length <= 14) out[out.length - 1] = last + ' ' + w;
+    else out.push(w);
+  }
+  return out;
+};
+
 const media = z.string().regex(/^[\w.-]+\.(png|jpg|jpeg|webp|mp4)$/i, 'file name only, no path');
 
 const Segment = z.object({
@@ -24,8 +37,8 @@ const Segment = z.object({
   start: z.number().min(0).max(600).optional(),
   /** Length in beats. The cut to the next segment is on a beat. */
   beats: z.number().int().min(1).max(16),
-  /** Big text on the picture. Short: it is read in 1 s. */
-  text: z.string().min(1).max(32).optional(),
+  /** Text on the picture. "bold" and "caption": 32 characters or fewer, it is read in 1 s. "words": a line of the script, 120 characters or fewer. */
+  text: z.string().min(1).max(120).optional(),
   pos: z.enum(['top', 'center', 'bottom']).optional(),
   /** The slow move of a photo. Default: "in" and "out" in turn. */
   move: z.enum(['in', 'out', 'none']).optional(),
@@ -40,8 +53,9 @@ export const EditSpec = z
     brand: z.object({ name: z.string().min(1).max(40), logo: file.optional(), logoBg: hex.optional() }),
     colors: z.object({ primary: hex, accent: hex }),
     bpm: z.number().refine((b) => (BPMS as readonly number[]).includes(b), `bpm must be one of ${BPMS.join(', ')}`),
-    /** "bold": huge capitals. "caption": sentence case in a dark box, like a caption. */
-    type: z.enum(['bold', 'caption']),
+    /** "bold": huge capitals. "caption": sentence case in a dark box, like a caption.
+     *  "words": a script. The text shows 1 to 3 words at a time, in the rhythm of the music, for a film with no voice and no face. */
+    type: z.enum(['bold', 'caption', 'words']),
     /** "punch" (default): the camera moves on each beat, whip cuts, speed ramps, text word by word. "calm": a slow move only. */
     motion: z.enum(['punch', 'calm']).optional(),
     segments: z.array(Segment).min(3).max(24),
@@ -60,12 +74,20 @@ export const EditSpec = z
   .superRefine((s, ctx) => {
     const L = editLayout(s as EditSpec);
     const add = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
-    if (L.durationSec < 6 || L.durationSec > 30) add(['segments'], `the film is ${L.durationSec.toFixed(1)} s. Use 6 to 30 s`);
+    const words = s.type === 'words';
+    const maxSec = words ? 45 : 30;
+    if (words && s.format !== 'montage') add(['type'], 'the type "words" is only for the format "montage"');
+    if (L.durationSec < 6 || L.durationSec > maxSec) add(['segments'], `the film is ${L.durationSec.toFixed(1)} s. Use 6 to ${maxSec} s`);
     if (!s.segments[0].media) add(['segments', 0, 'media'], 'segment 0 needs a picture: frame 0 is never empty');
     if (!s.segments[0].text) add(['segments', 0, 'text'], 'segment 0 needs the hook text');
     for (const [i, g] of s.segments.entries()) {
       if (!g.media && !g.text) add(['segments', i], 'a segment needs "media" or "text"');
       if (g.start !== undefined && !(g.media && isClip(g.media))) add(['segments', i, 'start'], '"start" is only for a clip (.mp4)');
+      if (g.text && !words && g.text.length > 32) add(['segments', i, 'text'], `the text has ${g.text.length} characters. Use 32 or fewer, or the type "words"`);
+      if (g.text && words) {
+        const need = wordChunks(g.text).length * CHUNK_SEC;
+        if (L.segments[i].seconds < need - 0.01) add(['segments', i, 'beats'], `this line needs ${need.toFixed(1)} s to read (${wordChunks(g.text).length} groups of words). The segment is ${L.segments[i].seconds.toFixed(2)} s. Use more beats or a shorter line`);
+      }
       if (g.text && L.segments[i].seconds < 0.9) add(['segments', i, 'beats'], `a segment with text needs 0.9 s or more. This one is ${L.segments[i].seconds.toFixed(2)} s`);
     }
     if (s.sound.hitSegment >= s.segments.length) add(['sound', 'hitSegment'], 'hitSegment must be the index of a segment');
