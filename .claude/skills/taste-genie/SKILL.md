@@ -171,6 +171,8 @@ Build the melange on 2 levels:
 - Put the strongest move on the strongest moment: the hook or the hit.
 - If "In launchreel" says "No", do not use the move in a demo. In an ad, use it only if the user has the footage.
 
+**From the recipe to the spec.** The "In launchreel" column of each move gives its spec value. Write the recipe as the `style` block of the ReelSpec (1 value for each slot), plus `scenes.phone.point` for a draw-on line. A slot with no built move keeps its default. The template is fixed code: the recipe only picks moves, it never adds code.
+
 **The signature.** The difference between the user vector and the mix is where the user is original. Name the largest difference as "only yours": "Your warmth is your own. No creator here has it." Push it in the recipe. It is not an error.
 
 Rules:

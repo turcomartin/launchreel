@@ -30,6 +30,7 @@ export function textProblems(spec: ReelSpec, c: Capture): string[] {
     ['scenes.statement.lineB', s.statement.lineB],
     ['scenes.phone.headline', s.phone.headline],
     ['scenes.phone.accent', s.phone.accent],
+    ['scenes.phone.point.label', s.phone.point?.label],
     ['scenes.desktop.headline', s.desktop.headline],
     ...s.desktop.cards.map((k, i) => [`scenes.desktop.cards.${i}.label`, k.label] as [string, string]),
     ['scenes.end.title', s.end.title],

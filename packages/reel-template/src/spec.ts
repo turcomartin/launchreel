@@ -24,6 +24,44 @@ export const FIXED_PHRASES = {
   cta: ['Link in bio ↗', 'Try it today ↗', 'See it live ↗', 'Link en la bio ↗', 'Probalo hoy ↗'],
 } as const;
 
+/**
+ * The editing moves of the template, 1 choice for each slot. The first value is the default:
+ * a spec with no `style` renders as before. Source of the moves:
+ * .claude/skills/taste-genie/creators.md, "Signature edits".
+ */
+export const STYLE_OPTIONS = {
+  /** How the headlines look and enter. */
+  text: ['keynote', 'stroke', 'typewriter', 'stop-motion', 'inner-voice', 'side-block'],
+  /** How the 2 lines of the statement enter. */
+  statement: ['two-lines', 'word-burst'],
+  /** The color treatment of the whole film. */
+  grade: ['clean', 'matte', 'film', 'mono-accent'],
+  /** The cut between 2 scenes. */
+  cut: ['fade', 'whip', 'film-roll'],
+  /** How the phone enters on the hit. */
+  phone: ['rise', 'pull-back'],
+  /** The emphasis 1 s after the hit, on the phone headline. */
+  emphasis: ['none', 'punch-in', 'punchline-zoom'],
+  /** How the desktop cards change. */
+  desktop: ['carousel', 'through-object', 'layer-build'],
+  /** How the film ends. */
+  ending: ['fade', 'abrupt', 'silent-lockup'],
+  /** The sound effects over the score. */
+  sound: ['score', 'per-action', 'playful'],
+} as const;
+export type StyleKey = keyof typeof STYLE_OPTIONS;
+export type Style = { [K in StyleKey]: (typeof STYLE_OPTIONS)[K][number] };
+export const DEFAULT_STYLE = Object.fromEntries(Object.entries(STYLE_OPTIONS).map(([k, v]) => [k, v[0]])) as Style;
+const styleSchema = z
+  .object(Object.fromEntries(Object.entries(STYLE_OPTIONS).map(([k, v]) => [k, z.enum(v as unknown as [string, ...string[]]).optional()])) as {
+    [K in StyleKey]: z.ZodOptional<z.ZodEnum<{ [V in (typeof STYLE_OPTIONS)[K][number]]: V }>>;
+  })
+  .strict();
+/** The style of a spec, with the defaults filled in. */
+export const styleOf = (s: { style?: Partial<Style> }): Style => ({ ...DEFAULT_STYLE, ...s.style });
+/** Frame (in the phone scene) of the emphasis move: 1 s after the hit, on the beat. */
+export const EMPHASIS_AT = 30;
+
 export const ReelSpec = z
   .object({
     version: z.literal(1),
@@ -46,6 +84,11 @@ export const ReelSpec = z
         shot: file,
         /** 0 = no scroll, 1 = scroll to the end of the capture (the template caps the speed). */
         scroll: z.number().min(0).max(1),
+        /**
+         * Draw-on line: a line draws itself to 1 place on the first screen of the shot, then the page scrolls.
+         * x and y are fractions of the visible screen (0,0 = top left). The label must be on the site.
+         */
+        point: z.object({ x: z.number().min(0.05).max(0.95), y: z.number().min(0.05).max(0.95), label: z.string().min(1).max(24).optional() }).optional(),
       }),
       desktop: z.object({
         headline: z.string().min(1).max(40),
@@ -55,6 +98,8 @@ export const ReelSpec = z
     }),
     /** The one strong sync point of the film. It must be the start of the phone scene. */
     sound: z.object({ hit: onBeat }),
+    /** Optional editing moves. Leave it out for the default keynote look. */
+    style: styleSchema.optional(),
   })
   .superRefine((s, ctx) => {
     const t = s.timeline;
@@ -66,6 +111,12 @@ export const ReelSpec = z
     }
     if (t.name > 3) ctx.addIssue({ code: 'custom', path: ['timeline', 'name'], message: 'show the name in the first 3 s' });
     if (s.sound.hit !== t.phone) ctx.addIssue({ code: 'custom', path: ['sound', 'hit'], message: 'the hit must be on the start of the phone scene' });
+    if (s.style?.statement === 'word-burst') {
+      const words = `${s.scenes.statement.lineA} ${s.scenes.statement.lineB}`.split(/\s+/).filter(Boolean).length;
+      const needS = words * 0.25 + 1;
+      if (starts[3] - starts[2] < needS)
+        ctx.addIssue({ code: 'custom', path: ['style', 'statement'], message: `word-burst needs ${needS} s for ${words} words (0.25 s each + 1 s)` });
+    }
     const need = 1.5 * s.scenes.desktop.cards.length + 0.5;
     if (starts[5] - starts[4] < need)
       ctx.addIssue({ code: 'custom', path: ['timeline', 'end'], message: `desktop scene needs ${need} s for ${s.scenes.desktop.cards.length} cards` });

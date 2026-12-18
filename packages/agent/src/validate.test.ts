@@ -47,6 +47,11 @@ test('a text that is not on the site is rejected', async () => {
   assert.equal(textProblems(bad, cap).length, 2);
   bad.scenes.statement = { lineA: 'Full calendars,', lineB: 'calm front desks.' };
   assert.deepEqual(textProblems(bad, cap), []);
+  // The label of a draw-on line is text on screen too.
+  bad.scenes.phone.point = { x: 0.5, y: 0.3, label: 'Best app ever' };
+  assert.equal(textProblems(bad, cap).length, 1);
+  bad.scenes.phone.point = { x: 0.5, y: 0.3, label: 'Start free' };
+  assert.deepEqual(textProblems(bad, cap), []);
 });
 
 test('a file that is not a capture file is rejected', async () => {

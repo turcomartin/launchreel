@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ReelSpec, SAMPLE_SPEC, luminance, visibleOnBlack } from './spec';
+import { DEFAULT_STYLE, ReelSpec, SAMPLE_SPEC, STYLE_OPTIONS, luminance, styleOf, visibleOnBlack } from './spec';
 
 test('the sample spec is valid', () => {
   assert.equal(ReelSpec.safeParse(SAMPLE_SPEC).success, true);
@@ -36,4 +36,38 @@ test('a long text fails', () => {
 test('a dark brand color is lifted for the black background', () => {
   assert.ok(luminance(visibleOnBlack('#0a1a2f')) >= 0.16);
   assert.equal(visibleOnBlack('#4e70ff'), '#4e70ff');
+});
+
+test('a spec with no style uses the default moves', () => {
+  assert.deepEqual(styleOf(SAMPLE_SPEC), DEFAULT_STYLE);
+  assert.equal(DEFAULT_STYLE.text, 'keynote');
+  assert.equal(DEFAULT_STYLE.cut, 'fade');
+});
+
+test('every style option is valid', () => {
+  for (const [key, values] of Object.entries(STYLE_OPTIONS))
+    for (const v of values) {
+      const s = { ...SAMPLE_SPEC, timeline: { ...SAMPLE_SPEC.timeline }, style: { [key]: v } };
+      assert.equal(ReelSpec.safeParse(s).success, true, `${key}: ${v}`);
+    }
+});
+
+test('an unknown style value or key fails', () => {
+  assert.equal(ReelSpec.safeParse({ ...SAMPLE_SPEC, style: { text: 'comic-sans' } }).success, false);
+  assert.equal(ReelSpec.safeParse({ ...SAMPLE_SPEC, style: { font: 'x' } }).success, false);
+});
+
+test('a word burst with too many words for the statement scene fails', () => {
+  const bad = structuredClone(SAMPLE_SPEC);
+  bad.style = { statement: 'word-burst' };
+  bad.scenes.statement = { lineA: 'a b c d e f g h', lineB: 'i j k l m n o p' }; // 16 words: 5 s > 3 s
+  assert.equal(ReelSpec.safeParse(bad).success, false);
+});
+
+test('a draw-on point outside the screen fails', () => {
+  const bad = structuredClone(SAMPLE_SPEC);
+  bad.scenes.phone.point = { x: 1.2, y: 0.3 };
+  assert.equal(ReelSpec.safeParse(bad).success, false);
+  bad.scenes.phone.point = { x: 0.5, y: 0.3, label: 'Start free' };
+  assert.equal(ReelSpec.safeParse(bad).success, true);
 });

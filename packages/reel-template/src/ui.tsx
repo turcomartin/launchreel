@@ -81,7 +81,9 @@ export const useGradientText = (): React.CSSProperties => {
 };
 
 /** Soft colored light behind an object. */
-export const Glow: React.FC<{ color: string; size: number; x?: string; y?: string; opacity: number }> = ({ color, size, x = '50%', y = '50%', opacity }) => (
+export const Glow: React.FC<{ color: string; size: number; x?: string; y?: string; opacity: number }> = ({ color: raw, size, x = '50%', y = '50%', opacity }) => {
+  const color = useTheme().glow(raw);
+  return (
   <div
     style={{
       position: 'absolute',
@@ -97,4 +99,5 @@ export const Glow: React.FC<{ color: string; size: number; x?: string; y?: strin
       filter: 'blur(40px)',
     }}
   />
-);
+  );
+};
