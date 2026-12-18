@@ -1,14 +1,14 @@
 ---
 name: taste-genie
 description: >-
-  Characterizes the taste of a user who is not a design pro, with a short guessing game: simple life questions (Yes, Kind of, No, Don't know), a live "I can see you" line, then a reveal of the taste as 7 sliders (light-dark, calm-energetic, raw-polished, minimal-rich, classic-modern, cool-warm, object-person). Max 8 questions. Use it when the user has no samples and cannot judge design words, or says "guess my style", "I don't know what I like", or wants a fun way to find their look. Path 1 only.
+  Characterizes the taste of a user who is not a design pro, with a short guessing game: simple life questions (Yes, Kind of, No, Don't know), a live "I can see you" line, then a reveal of the taste as 9 sliders and as a melange of creator editing patterns. Max 9 questions. Use it when the user has no samples and cannot judge design words, or says "guess my style", "I don't know what I like", or wants a fun way to find their look. Path 1 only.
 ---
 
 # Taste genie: characterize the taste with a short game
 
 This skill is for path 1 only. [`welcome`](../welcome/SKILL.md), section 5.2, sends you here. The user has no samples, or fewer than 3.
 
-Taste is a spectrum, not a box. The game does not put the user in a category. It finds the position of the user on 7 sliders, and how sure you are of each position.
+Taste is a spectrum, not a box. The game does not put the user in a category. It finds the position of the user on 9 sliders: the style vector. Then it builds a melange: the editing patterns of real creators that are nearest to that vector (section 7).
 
 The user is not a pro. Do not ask "Which font?" or "Which tone?". Ask about life and habits. The answers move the sliders.
 
@@ -19,9 +19,9 @@ To fine-tune the voice after the game, run [`style-discovery`](../style-discover
 - You are a calm, playful mind reader. Short lines. A bit of mystery.
 - Use lines like: "Hmm. Interesting.", "That one surprised me.", "I can see more of you now.", "One more. Then I tell you who you are."
 - Do not use the name, the character or the art of an existing game or app.
-- Ask 8 questions or less. The user wants fun, not a form.
+- Ask 9 questions or less. The user wants fun, not a form.
 
-## 2. The 7 sliders
+## 2. The 9 sliders
 
 Each slider goes from -1 (left pole) to +1 (right pole). 0 is the middle.
 
@@ -34,6 +34,8 @@ Each slider goes from -1 (left pole) to +1 (right pole). 0 is the middle.
 | M | Classic ↔ Modern | Serif type, print layout, film | Bold sans, gradients, UI, motion graphics |
 | W | Cool ↔ Warm | Blue, grey, neutral tones | Golden, orange, natural light, grain |
 | S | Object ↔ Person | The work is the hero: product, details, screens | The person is the hero: face, voice, story |
+| V | Muted ↔ Vivid | Low saturation, matte | High saturation, bright colors |
+| F | Serious ↔ Playful | Earnest, no jokes | Humor, self-aware, silly |
 
 A slider can have 3 states. Keep them apart:
 
@@ -73,6 +75,11 @@ Each question moves 1 to 3 sliders. A weight is from -2 to +2. A plus weight mov
 | 20 | A big stadium concert, more than a small jazz bar? | E +2, M +1 |
 | 21 | White walls and white sneakers: is that you? | D -2, R -1 |
 | 22 | Would you show what you made before you show your face? | S -2 |
+| 23 | Do you like bright, strong colors in your home or on your clothes? | V +2, R +1 |
+| 24 | Do your friends send you memes all day, and you send them back? | F +2, E +1 |
+| 25 | A funny photo of you, more than a beautiful one? | F +2, P -1 |
+| 26 | Do faded, washed-out photos look good to you? | V -2, W +1 |
+| 27 | A serious documentary, more than a comedy? | F -2, E -1 |
 
 ## 4. The answers and the math
 
@@ -94,7 +101,7 @@ For each slider, keep 2 numbers. Both start at 0.
 
 A free answer ("I hate emojis!") is OK. Map it to the nearest value. If the answer says more ("I hate emojis, I love clean things"), you can also move a second slider with weight 1.
 
-Show 1 line after each answer: "I can see 4 of 7 sides of you." The number is the count of sliders with evidence 3 or more. Do not show the numbers or the table.
+Show 1 line after each answer: "I can see 4 of 9 sides of you." The number is the count of sliders with evidence 3 or more. Do not show the numbers or the table.
 
 ## 5. Which question next
 
@@ -107,8 +114,8 @@ Show 1 line after each answer: "I can see 4 of 7 sides of you." The number is th
 
 Reveal when 1 of these is true:
 
-- All 7 sliders have evidence 3 or more.
-- 8 questions are done.
+- All 9 sliders have evidence 3 or more.
+- 9 questions are done.
 - The user says "tell me now".
 
 Show each slider with 5 positions. Round the position to the nearest of -1, -0.5, 0, +0.5, +1. The game is not more exact than that. Write "?" for an open slider.
@@ -123,28 +130,47 @@ Minimal   ●───○───○───○───○  Rich
 Classic   ○───○───●───○───○  Modern      ← both
 Cool      ○───○───○───●───○  Warm
 Object    ○───●───○───○───○  Person
+Muted     ○───●───○───○───○  Vivid
+Serious   ○───○───●───○───○  Playful
 ```
 
 Then 2 or 3 sentences in plain words. Describe the person, not a category. Example: "You like dark, calm frames with one thing in them. Your work talks before you do. And a bit of warm light, never cold blue."
 
-Then 1 line with the nearest references (section 7): "Close to: a tech-review studio, with some old-film warmth."
+Then the melange (section 7), in 2 lines: the creator mix, and the 1 thing that is only yours. Do not name a creator before the reveal.
 
 Then ask: "Is that you? Move any slider: tell me 'more calm', 'less dark'."
 
-## 7. References, not boxes
+## 7. The melange
 
-These points help you describe the taste and pick a template. The user is never "a Studio". The user is near 1 or 2 points.
+The creator cards are in [`creators.md`](creators.md). Each card has a vector on the same 9 sliders, and editing patterns in 8 slots. A pattern gets the scores of its creator, but only on the sliders of its slot:
 
-| Reference | D | E | P | R | M | W | S |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Tech-review studio | +1 | -0.5 | +1 | -0.5 | +0.5 | -0.5 | -0.5 |
-| Product keynote | +1 | +0.5 | +1 | -1 | +1 | -0.5 | -1 |
-| Print magazine | -1 | -1 | +0.5 | -0.5 | -1 | +0.5 | 0 |
-| Night city music video | +1 | +1 | +0.5 | +0.5 | +1 | -1 | 0 |
-| Old film album | -0.5 | -0.5 | -0.5 | +0.5 | -1 | +1 | +1 |
-| Phone, posted now | 0 | +0.5 | -1 | 0 | 0 | 0 | +1 |
+| Slot | Sliders |
+| --- | --- |
+| Cut rhythm | E |
+| Camera move | E, P |
+| Transition | E, P, F |
+| Text on screen | M, R, F |
+| Color grade | D, W, V |
+| Sound design | E, F |
+| Hook | S, E |
+| Ending | E, F |
 
-To find the nearest: use only the sliders that are not open. Distance = sum of |user - reference|. Name the nearest 1 or 2. Name the second only if its distance is less than 1.5 times the distance of the first.
+The slider S (Object ↔ Person) also decides the subject of the shots: the work or the face.
+
+Never ask about a creator. The questions stay about life and habits. Creators appear only in the reveal.
+
+Build the melange on 2 levels:
+
+1. **The mix (to explain).** Find creator weights: each weight 0 or more, all weights add up to 1, and the weighted sum of the creator vectors is nearest to the user vector. Use only the sliders that are not open. Show the creators with 10% or more: "You are 55% Creator A, 30% Creator B, 15% Creator C."
+2. **The recipe (to make).** For each slot, pick the pattern whose vector is nearest to the user vector, on the sliders that the pattern has. The pattern can come from any creator, also one that is not in the mix. If 2 patterns are equally near, take the pattern of the creator with the larger weight in the mix. A whole-creator mix brings the parts the user does not want. The recipe takes only the parts the user wants.
+
+**The signature.** The difference between the user vector and the mix is where the user is original. Name the largest difference as "only yours": "Your warmth is your own. No creator here has it." Push it in the recipe. It is not an error.
+
+Rules:
+
+- Copy patterns, never the person. Do not use the name, the logo, the set, the catchphrase or the signature look of a creator in a video. Each card has a "Do not copy" list.
+- A pattern on an open slider is a test. Make 2 variants of it in an ad (`ad-prep`).
+- Each card says how sure the research is. A pattern with low confidence is a suggestion, not a rule.
 
 ## 8. The user moves a slider
 
@@ -158,11 +184,11 @@ Write `.launchreel/profile/style.md` in the format of [`style-discovery`](../sty
 
 - "Source: taste genie, not samples", and the date.
 - A "Taste" table: each slider, the position (-1 to +1, 2 decimals), the state (clear, both, open, set by the user), and the evidence.
-- The nearest references.
+- The melange: the creator mix with weights, the recipe (1 pattern for each slot, with its creator), and the signature.
 - The plain-words description of section 6.
 - The look genes of `style-discovery` (Format, Pace, Type, Color, Sound), from the sliders and the table of section 2. Write "not sure" for a gene that depends on an open slider.
 
-Write the log in `.launchreel/profile/discovery.md`: each question, the answer, and the 7 positions after it.
+Write the log in `.launchreel/profile/discovery.md`: each question, the answer, and the 9 positions after it.
 
 Then run `scripts/profile.sh save`.
 
