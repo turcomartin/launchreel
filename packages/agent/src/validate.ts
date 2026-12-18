@@ -2,6 +2,7 @@
 // (prompt injection). So every output passes these checks before it is used.
 import type { Capture } from '@launchreel/capture';
 import { FIXED_PHRASES, ReelSpec } from '@launchreel/reel-template/spec';
+import { MAX_HERO_MOVES, heroMoves } from './taste';
 
 const norm = (s: string) =>
   s
@@ -58,9 +59,17 @@ export function fileProblems(spec: ReelSpec, c: Capture): string[] {
   return bad;
 }
 
+/** Craft rule of the taste-genie skill: 2 hero moves or less. More moves make a copy, not a melange. */
+export function styleProblems(spec: ReelSpec): string[] {
+  const hero = heroMoves(spec.style);
+  return hero.length > MAX_HERO_MOVES
+    ? [`style: ${hero.length} hero moves (${hero.join(', ')}). Use ${MAX_HERO_MOVES} or less: keep the moves that fit the card best (the grade is not counted)`]
+    : [];
+}
+
 export function validateSpec(raw: unknown, c: Capture): { spec?: ReelSpec; problems: string[] } {
   const p = ReelSpec.safeParse(raw);
   if (!p.success) return { problems: p.error.issues.map((i) => `${i.path.join('.') || 'spec'}: ${i.message}`) };
-  const problems = [...fileProblems(p.data, c), ...textProblems(p.data, c)];
+  const problems = [...fileProblems(p.data, c), ...textProblems(p.data, c), ...styleProblems(p.data)];
   return problems.length ? { problems } : { spec: p.data, problems: [] };
 }

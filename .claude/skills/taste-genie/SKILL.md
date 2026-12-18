@@ -148,7 +148,8 @@ The creator cards are in [`creators.md`](creators.md). Each card has a vector on
 | --- | --- |
 | Cut rhythm | E |
 | Camera move | E, P |
-| Transition | E, P, F |
+| Transition (`cut`) | E, P, F, W |
+| How the cards change (`desktop`) | E, P, R |
 | Text on screen | M, R, F |
 | Color grade | D, W, V |
 | Sound design | E, F |
@@ -156,6 +157,8 @@ The creator cards are in [`creators.md`](creators.md). Each card has a vector on
 | Ending | E, F |
 
 The slider S (Object ↔ Person) also decides the subject of the shots: the work or the face.
+
+A few moves are far from the average of their creator. They have their own scores (`OWN` in `packages/agent/src/taste.ts`): the word burst and the whip are energetic (E +1), the silent lockup is calm (E -0.5). The template with no style has its own vector too (`TEMPLATE`): a move must be nearer to the user than the template by 0.25 or more per slider.
 
 Never ask about a creator. The questions stay about life and habits. Creators appear only in the reveal.
 
@@ -198,6 +201,14 @@ Write `.launchreel/profile/style.md` in the format of [`style-discovery`](../sty
 - The look genes of `style-discovery` (Format, Pace, Type, Color, Sound), from the sliders and the table of section 2. Write "not sure" for a gene that depends on an open slider.
 
 Write the log in `.launchreel/profile/discovery.md`: each question, the answer, and the 9 positions after it.
+
+Also write `.launchreel/profile/taste.json`. The code reads this file, not `style.md`:
+
+```json
+{ "version": 1, "sliders": { "D": { "pos": 0.5, "evidence": 4, "state": "clear" }, "E": { "pos": 0, "evidence": 3, "state": "both" } } }
+```
+
+Give all 9 sliders (D, E, P, R, M, W, S, V, F). `state` is `clear`, `both`, `open` or `user` (set by the user). Update it each time the user moves a slider.
 
 Then run `scripts/profile.sh save`.
 

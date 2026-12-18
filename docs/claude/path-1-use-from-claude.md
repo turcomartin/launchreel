@@ -85,6 +85,8 @@ Do this step when the user gave a URL. You are the agent: you write the cards an
 AGENT_MODE=session pnpm e2e https://the-site.com --out .data/e2e/<name>    # run it in the background
 ```
 
+If `.launchreel/profile/taste.json` exists, add `--taste .launchreel/profile/taste.json`. The run then writes `RECIPE.md` in the `agent` folder: the editing moves that fit the taste of the user.
+
 - A real URL needs open internet. Ask the user before you open a site they did not name.
 - Run the command in the background and read its log. The job folder is the first log line.
 - When the log says `[agent] WAITING for <file>`, read `TASK.md` in the `agent` folder of the job. Do the task. Write the file. The run continues by itself.
@@ -97,7 +99,7 @@ The run asks for 4 files, in this order:
 | --- | --- |
 | `cards.json` | Read `skills-saas/launchreel-director/SKILL.md`, phase 1. Write 2 different ideas |
 | `choice.json` | Show the 2 cards to the user in plain words. The user chooses. Write `{"id": "A" or "B", "words": "<the words of the user>"}`. Do not choose for the user |
-| `spec.json` | Phase 2. Write `shotlist.md` first. Every text on screen must be on the site, word for word |
+| `spec.json` | Phase 2. Write `shotlist.md` first. Every text on screen must be on the site, word for word. If `RECIPE.md` is there, use its `style` |
 | `critique/fixes.json` | Phase 3. The previz is ready. Start the 4 critics as separate agents. Write the new `spec.json` first, then `fixes.json`. If the new `spec.json` is not valid, the run rejects it: correct it, then write `fixes.json` again |
 
 - If `.launchreel/profile/` exists, read it before you write the cards. The style of the user decides the idea, the tone of the cards and which lines of the site you choose. It cannot add words that are not on the site.

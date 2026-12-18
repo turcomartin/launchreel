@@ -5,6 +5,9 @@ import { pickColors, type Capture } from '@launchreel/capture';
 import { DEFAULT_DURATION, DEFAULT_TIMELINE, FIXED_PHRASES, type ReelSpec } from '@launchreel/reel-template/spec';
 import type { AgentRunner, CritiqueInputs, DirectorCard, Fix, JobCtx, Usage } from './types';
 import { validateSpec } from './validate';
+import { Taste, recipe } from './taste';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 
 const cut = (s: string, max: number) => {
   s = s.replace(/\s+/g, ' ').trim();
@@ -62,7 +65,7 @@ export class FixtureRunner implements AgentRunner {
     return { cards, usage: usage(t0) };
   }
 
-  async writeSpec({ capture: c }: JobCtx, card: DirectorCard) {
+  async writeSpec({ capture: c, jobDir }: JobCtx, card: DirectorCard) {
     const t0 = Date.now();
     const es = isEs(c);
     const pick = (list: readonly string[]) => list[es ? list.length - 1 : 0];
@@ -96,7 +99,14 @@ export class FixtureRunner implements AgentRunner {
       },
       sound: { hit: timeline.phone },
     };
-    const v = validateSpec(draft, c);
+    // The taste of the user (taste.json in the job): apply the recipe. Drop a move the timeline cannot hold.
+    const taste = await fs.readFile(path.join(jobDir, 'taste.json'), 'utf8').catch(() => null);
+    if (taste) draft.style = recipe(Taste.parse(JSON.parse(taste))).style;
+    let v = validateSpec(draft, c);
+    if (!v.spec && draft.style?.statement) {
+      delete draft.style.statement;
+      v = validateSpec(draft, c);
+    }
     if (!v.spec) throw new Error(`fixture spec is not valid:\n- ${v.problems.join('\n- ')}`);
     const t = v.spec.timeline;
     const rows = [

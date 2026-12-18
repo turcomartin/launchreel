@@ -91,7 +91,8 @@ Editing moves (optional). Leave `style` out for the default keynote look. Each f
 | `sound` | `score`, `per-action`, `playful` | Sound effects over the score |
 
 - `scenes.phone.point` draws a line to 1 place on the first screen of the phone shot, then the page scrolls. `x` and `y` are fractions of the screen (0.05 to 0.95). Look at the shot to choose the place. The `label` must be on the site.
-- If the customer has a taste profile, take the moves from its recipe (`.claude/skills/taste-genie/creators.md`, column "In launchreel"). Use 2 strong moves or less: more moves make a copy, not a melange.
+- If `RECIPE.md` is in the working folder, the user has a taste profile. Put its `style` in spec.json. Drop a move only if it goes against the chosen card (its MOOD or NEVER line), and write why in shotlist.md. Do not add moves.
+- The pipeline rejects more than 2 hero moves (all fields that are not the default, except `grade`). More moves make a copy, not a melange.
 - Choose moves that fit the chosen card. A calm card does not get `whip` and `playful`.
 
 Craft rules (from the skills; the critics check them):

@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pickColors } from '@launchreel/capture';
+import { writeRecipe } from './taste';
 import type { JobCtx } from './types';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -27,5 +28,7 @@ export async function prepareWorkdir(ctx: JobCtx, opts: { copySkills: boolean })
   await fs.writeFile(path.join(dir, 'colors.json'), JSON.stringify(pickColors(c.colors.candidates), null, 2));
   const files = [c.shots.mobileHero.reelFile, c.shots.mobileFull.reelFile, ...c.shots.desktop.map((d) => d.reelFile), ...(c.logo ? [c.logo.file] : [])];
   for (const f of files) await fs.copyFile(path.join(ctx.jobDir, f), path.join(dir, f));
+  // The taste of the user (path 1, --taste): RECIPE.md tells the agent which moves to use.
+  await writeRecipe(ctx.jobDir, dir);
   return dir;
 }

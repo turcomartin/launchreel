@@ -5,6 +5,7 @@ export * from './types';
 export { validateSpec, textProblems, fileProblems, siteCorpus } from './validate';
 export { FixtureRunner } from './fixture';
 export { SessionRunner, waitForJson } from './session';
+export { Taste, recipe, recipeMarkdown, writeRecipe, heroMoves, MAX_HERO_MOVES, type Recipe } from './taste';
 
 /**
  * AGENT_MODE=session: the Claude session that runs `pnpm e2e` writes the files (path 1, no API key).
