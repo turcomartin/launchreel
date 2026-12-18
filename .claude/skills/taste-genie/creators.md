@@ -8,6 +8,8 @@ How to read them:
 - Each row has a confidence (high, med, low) and a source. "my estimate" means no source was found.
 - Each card has patterns in 8 slots. A pattern is a technique to reuse. It is not the look of the person.
 - Copy patterns, never the person. Obey the "Do not copy" list of each card.
+- Each card has a "Signature edits" table: the 4 or 5 moves that make the style recognizable. A signature edit is a technique, and you can reuse it. A signature identity (a name, a face, a voice, a logo, a set, a catchphrase, a branded intro) is on the "Do not copy" list. Never reuse it.
+- The column "In launchreel" says if the current template can make the move from screenshots and text. "No" means the move needs filmed footage.
 
 Limits of this research (December 2026):
 
@@ -60,6 +62,15 @@ Limits of this research (December 2026):
 | hook (first 3 s) | Start with a beautiful product shot plus 1 strong opinion line; vertical (estimate): a hand holds the product, a punch-in, and the verdict in the first sentence | — | my estimate |
 | ending | A clear verdict line, then a short out; no long outro | — | my estimate |
 
+**Signature edits.** The moves that make the style recognizable. They are techniques: reuse them. "est." = estimate.
+
+| Move | How to make it | Timing (30 fps) | Source | In launchreel |
+| --- | --- | --- | --- | --- |
+| Constant-speed orbit | Move the camera around the object at 1 constant speed. Ease only the first and last frames. No handheld shake | 3-5 s per shot (est.) | 4kshooters (robot arm) | Partly: a slow 3D rotate of the device frame |
+| 1 spec at a time | After the move settles, fade in 1 short label in bold sans next to the object. Remove it before the next label | label holds 1.5-2 s (est.) | my estimate | Yes |
+| Matte object, 1 color | Dark matte background and surface. The only saturated color is the color of the product | - | alici.ai (secondhand) | Yes |
+| Verdict close | End on 1 sentence of opinion. Hard cut. No outro | - | my estimate | Yes: end card text |
+
 - Do not copy: the red/black logo and its red accent, the studio set and its backdrop, the robot-arm "signature" orbit as a branded intro, the "MKBHD" naming, his intro sting and music cues, his voice and catchphrases.
 - Open questions: How the Shorts are edited (native vs cropped from long-form). Real average shot length. The exact grade/LUT. The text styles (font, sizes). Who edits (team not named in sources).
 
@@ -92,6 +103,16 @@ Limits of this research (December 2026):
 | hook (first 3 s) | Mystery reveal: the product is half in shadow, light slowly finds an edge; no words yet | — | https://www.manfrotto.com/global-en/stories/how-to-shoot-cinematic-tech-videos-like-apple/ |
 | ending | Sudden silence and white (or black) space: product + name + 1 short line, centered, held 2-3 s (hold length is my estimate) | — | https://motionographer.com/2016/09/14/4-ways-dont-blink-is-a-masterclass-of-type-and-rhythm/ |
 
+**Signature edits.** The moves that make the style recognizable. They are techniques: reuse them. "est." = estimate.
+
+| Move | How to make it | Timing (30 fps) | Source | In launchreel |
+| --- | --- | --- | --- | --- |
+| Word burst | Show 1 word per cut, 1-2 syllables, on each drum hit. Then drop hard into silence and stillness | 5-7 frames per word | Motionographer (measured) | Yes |
+| Light-sweep reveal | Keep the object half in shadow. Move a thin line of light along its edge. No words yet | 1.5-2 s (est.) | Manfrotto | Yes: the name sweep of the current template |
+| Through-object cut | Push into a macro detail until it fills the frame. Cut inside the move. Pull out in a new place | cut hides in 4-8 frames of motion (est.) | 9to5mac | Yes: scale into a screenshot detail |
+| Exploded view | Separate the parts, let them float, then put them back together as the hero shot | 2-3 s (est.) | Houston Video Agency | Partly: split the UI layers of a screenshot |
+| Silent lockup | Stop the music. Show the name and 1 short line, centered, in empty space. 1 clean sound | hold 2-3 s (est.) | Motionographer | Yes |
+
 - Do not copy: the Apple logo, the SF fonts as an Apple signature, Apple Park and the Steve Jobs Theater, product names and taglines ("Shot on iPhone", "One more thing"), the exact chime/startup sounds, presenters and Apple's own copy.
 - Open questions: Real shot lengths in recent (2024-2026) launch films. Apple's vertical social editing. The exact grade. The music sourcing. How much is CG vs practical in each film (one 2026 report says props were handmade: https://petapixel.com/2026/04/24/how-apple-filmed-its-flashy-macbook-neo-video-using-handmade-props/).
 
@@ -121,6 +142,16 @@ Limits of this research (December 2026):
 | sound design | One sound per visual action: whooshes, hits and foley, often built from odd sources (low-passed jet = whoosh, slowed swim = bubbles); check it with the music muted | — | https://sozai.app/transcript/edit-b-roll-sound-design/ |
 | hook (first 3 s) | Open on an emotional B-roll moment (light on a coffee cup, a sweeping aerial) before any talking | — | https://async.com/blog/who-is-peter-mckinnon/ |
 | ending | End where the music ends: cut the track at a matching waveform point, no long fade; then the end title | — | https://sozai.app/transcript/edit-b-roll-sound-design/ |
+
+**Signature edits.** The moves that make the style recognizable. They are techniques: reuse them. "est." = estimate.
+
+| Move | How to make it | Timing (30 fps) | Source | In launchreel |
+| --- | --- | --- | --- | --- |
+| Speed ramp | Normal speed, then slow motion on the key moment, then normal speed again | shot at 120 fps, slow part at 20-25% (source: 500% = real time) | his tutorial (rosetta.to) | Partly: an easing curve on a move |
+| Masked cut | Hide the cut inside a moving element (water, a person who passes) or under a light leak | about 4 frames | his tutorial (sozai.app) | Partly: a light-leak overlay over the cut |
+| Whip pan | A fast pan with motion blur ends 1 scene and starts the next, with a whoosh | 6-8 frames (est.) | his tutorial (rosetta.to) | Yes |
+| Film texture stack | Grain (size about 1.5), a film mat on Multiply, sepia-tinted blacks. Light leaks only now and then | - | his tutorial (rosetta.to) | Yes |
+| 1 sound per action | Give each visible motion its own whoosh, hit or foley. Check it with the music muted | - | his tutorial (sozai.app) | Yes, with a sound-effect set |
 
 - Do not copy: his face and voice, the coffee-cup ritual as a signature, his catchphrases and greetings, his own logo/intro sting, his preset/LUT and overlay pack names, his music picks.
 - Open questions: His Shorts/Reels editing. Average shot length. His exact LUT/colors. How much humor is on screen vs in talk (F is an estimate). How his style has changed since 2020.
@@ -152,6 +183,15 @@ Limits of this research (December 2026):
 | hook (first 3 s) | Show the payoff or the stakes at once ("show, don't tell"). Make frame 1 match the thumbnail promise | First minute = "most important minute" | alexanderjarvis memo |
 | ending | Deliver the payoff, then end abruptly. Never signal the end | "endings must always be abrupt to protect retention" | alexanderjarvis memo |
 
+**Signature edits.** The moves that make the style recognizable. They are techniques: reuse them. "est." = estimate.
+
+| Move | How to make it | Timing (30 fps) | Source | In launchreel |
+| --- | --- | --- | --- | --- |
+| Payoff first | Frame 1 shows the stakes or the result. It matches the promise of the thumbnail | first 1-3 s | production memo | Yes |
+| Re-engagement twist | Add a new twist or reveal in the middle, before attention drops | about 8-10 s in a 20 s reel (est.) | production memo | Yes |
+| Big stroke text | 1-3 uppercase words, heavy display font, thick black stroke, yellow or white fill | text 10-15% of the frame height | videocaptions.ai (fan analysis) | Yes |
+| Abrupt end | Deliver the payoff and cut. Never signal the end | - | production memo | Yes |
+
 - Do not copy: the "MrBeast" name and the beast logo, Komika/Obelix-style lettering as a branded look, his exact yellow, giant cash or prize stacks, "Beast Games" sets, his face or voice.
 - Open questions: There is no primary breakdown of his Shorts. Font names are fan analyses, and the channel has published no style guide. I have no measured data on grade or sound. The document's date is unconfirmed, and his pace has slowed since 2024.
 
@@ -181,6 +221,15 @@ Limits of this research (December 2026):
 | sound design | Use a clean, dry voice up front and a quiet music bed. Sources disagree on SFX: some vendor guides add whooshes and pops, the frame-based analysis finds none on transitions | - | choppity.com vs riverside.com |
 | hook (first 3 s) | Open on a bold or contrarian claim with no intro and no logo. Captions start on frame 1 | - | choppity.com; riverside.com |
 | ending | End on the punchline or the lesson line with a hard cut, and no outro card (my estimate) | - | my estimate |
+
+**Signature edits.** The moves that make the style recognizable. They are techniques: reuse them. "est." = estimate.
+
+| Move | How to make it | Timing (30 fps) | Source | In launchreel |
+| --- | --- | --- | --- | --- |
+| Active-word captions | Show 2-4 words, all caps, white with a black stroke. The spoken word turns yellow and pops with a small bounce | word changes with the voice | Choppity (frame analysis) | Partly: needs a voice track; else words on the beat |
+| Punch-in on emphasis | A hard digital zoom on the key word, then back | 10-20% zoom | Choppity, Opus Clip guide | Yes |
+| Dead-air jump cut | Cut every pause and filler word | 1 cut every 1-3 s | Choppity | No: needs talking footage |
+| Claim cold open | Frame 1 is a bold or contrarian claim. Captions from frame 1. No intro, no logo | frame 1 | Choppity, Riverside | Yes |
 
 - Do not copy: his face, the cap-and-tank-top look, the "Mozi" caption preset name, Acquisition.com branding, his catchphrases and book titles.
 - Open questions: Whether he uses SFX is unresolved (the sources conflict). I found no source on endings. Most sources are caption-tool vendors and not his team. The exact font is unconfirmed.
@@ -212,6 +261,16 @@ Limits of this research (December 2026):
 | hook (first 3 s) | Cold open with a teaser of the best moment, before the setup | - | indepthcine.com |
 | ending | Close the 3 acts with a short reflection or a resolution beat | - | indepthcine.com; vloggingpro.com |
 
+**Signature edits.** The moves that make the style recognizable. They are techniques: reuse them. "est." = estimate.
+
+| Move | How to make it | Timing (30 fps) | Source | In launchreel |
+| --- | --- | --- | --- | --- |
+| Mid-sentence cut | Cut away as soon as the viewer can guess the rest of the sentence | - | No Film School | No: needs a voice |
+| In-camera transition | Put the camera down and pick it up somewhere else, slap the lens, or whip-pan | - | indepthcine, Artlist | No: needs footage. A whip pan is the nearest |
+| Timelapse chapter break | Use a short timelapse to close 1 part and open the next | 1-2 s (est.) | indepthcine | Partly: a fast scroll of a page |
+| Handmade title | A handwritten or stop-motion title card, not a motion-graphics title | stop motion at 12 fps (est.) | indepthcine | Yes |
+| Fast pull-back | Start close on a detail and pull back fast to show the whole place | 1-2 s (est.) | Medium (drones) | Yes: zoom out from a screenshot detail |
+
 - Do not copy: his face and voice, the "Neistat" name, his black sunglasses and look, the 368 studio and Boosted board props, his title-card lettering, his music tracks.
 - Open questions: The grade and saturation come from 1 weak source. I found no measured cut rate. His text style is unverified (no font source). I found no source on his vertical or Shorts style.
 
@@ -242,6 +301,15 @@ Limits of this research (December 2026):
 | sound design | Clean close voice; lo-fi/ambient bed barely audible; soft paper/page-turn SFX on graphics | music very low | choppity.com ; sendshort.ai |
 | hook (first 3 s) | Open with a relatable question or reframe ("If you're like most people…", "Imagine this…") | curiosity, not shock | sendshort.ai ; choppity.com |
 | ending | Close on 1 actionable takeaway the viewer can do today | hook → explain → examples → takeaway | sendshort.ai (script structure) |
+
+**Signature edits.** The moves that make the style recognizable. They are techniques: reuse them. "est." = estimate.
+
+| Move | How to make it | Timing (30 fps) | Source | In launchreel |
+| --- | --- | --- | --- | --- |
+| Thought-end cut | Cut only when a thought ends, not on every breath | 2-5 s per shot | Choppity (vendor analysis) | Yes |
+| Mono + 1 color | Make the frame black and white. Keep 1 accent color for the key word | - | Choppity | Yes |
+| Side caption block | A text block of 2-3 lines beside the subject, phrase by phrase. 1 key word in the accent color | - | Choppity, Submagic (sources disagree) | Yes |
+| Takeaway close | End on 1 action the viewer can do today | last 2-3 s (est.) | SendShort | Yes |
 
 - Do not copy: his face, voice and name; the yellow accent as "his" color with headphones; his bookshelf/plant home-studio set; his catchphrases and greetings ("Hey friends"); his thumbnail layout.
 - Open questions: Caption sources disagree (yellow highlight vs word-by-word fade to black vs yellow box); I could not check his recent Shorts directly. Editing software is disputed (Final Cut vs Premiere). No published average shot length for long-form.
@@ -275,6 +343,16 @@ Limits of this research (December 2026):
 | hook (first 3 s) | Open on a surprising map or scale comparison that poses a question | e.g. largest-countries comparison | studybreaks.com/college/johnny-harris-mapping-history |
 | ending | Zoom back out to the big map / big picture and land the "why it matters" line | — | my estimate |
 
+**Signature edits.** The moves that make the style recognizable. They are techniques: reuse them. "est." = estimate.
+
+| Move | How to make it | Timing (30 fps) | Source | In launchreel |
+| --- | --- | --- | --- | --- |
+| Map fly-in | A virtual camera flies in, holds, tilts down a little and orbits slowly | fly 1-2 s, hold 2 s (est.) | his "How I Make My Maps" (rosetta.to) | Partly: fly into a region of a screenshot |
+| Layer build | Each new fact adds 1 layer (photo, memo, label) on the frame before the cut | 1 layer per beat (est.) | briefread, aescripts | Yes |
+| Typewriter label | Labels type in letter by letter and slide up to leave | - | briefread (fan remake) | Yes |
+| Draw-on line | A line draws itself to the exact place, with a cross mark at the end | - | rosetta.to, briefread | Yes: point at a UI element |
+| Film-roll cut | A film-roll or light-leak overlay in Screen blend covers the cut | - | briefread (fan remake) | Yes |
+
 - Do not copy: his face, voice and name; his "jenkins" map file and exact map styling; his show titles (Borders, etc.); his specific highlighter-on-desk and studio set; his composer's score.
 - Open questions: No source on his Shorts/vertical style. No published shot length. Sound design and endings are my estimates. Paper/typewriter details come from fan recreations (CapCut tutorials), not his team.
 
@@ -305,6 +383,16 @@ Limits of this research (December 2026):
 | sound design | Cheesy SFX on jokes: slurps, elevator music, voice-modifier pitch shifts | — | gridfiti.com ; highsnobiety.com ; mtv.com.au |
 | hook (first 3 s) | Start mid-thought or with a blooper/mistake, no intro card | — | marieclaire.com (outtake intercuts) ; my estimate |
 | ending | End on a blooper or awkward unfinished moment instead of a clean sign-off | — | highsnobiety.com ("one big blooper") ; my estimate |
+
+**Signature edits.** The moves that make the style recognizable. They are techniques: reuse them. "est." = estimate.
+
+| Move | How to make it | Timing (30 fps) | Source | In launchreel |
+| --- | --- | --- | --- | --- |
+| Punchline zoom | A hard punch-in with no easing on the joke | 1 frame jump | Highsnobiety (her words) | Yes |
+| Awkward hold | Keep an uncomfortable pause on purpose before the next cut | about 1 s (est.) | Wikipedia | Yes |
+| Inner-voice text | A deadpan text comment over the shot, like a thought | - | Wikipedia | Yes |
+| Cheesy sound effect | A slurp, elevator music or a pitched voice on the joke | - | Gridfiti, Highsnobiety | Yes, with a sound-effect set |
+| Blooper end | End on a mistake or an unfinished moment, not a clean sign-off | - | Highsnobiety | Partly |
 
 - Do not copy: her face, voice and name; her coffee brand (Chamberlain Coffee); her specific catchphrases and intros; her bedroom editing shots; the exact meme filters linked to her.
 - Open questions: No primary breakdown of her text style or font. No shot-length data. Hook and ending patterns are my estimates. No vertical/Shorts work to describe; the vertical style is a transfer of the early long-form edit.

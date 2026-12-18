@@ -164,6 +164,13 @@ Build the melange on 2 levels:
 1. **The mix (to explain).** Find creator weights: each weight 0 or more, all weights add up to 1, and the weighted sum of the creator vectors is nearest to the user vector. Use only the sliders that are not open. Show the creators with 10% or more: "You are 55% Creator A, 30% Creator B, 15% Creator C."
 2. **The recipe (to make).** For each slot, pick the pattern whose vector is nearest to the user vector, on the sliders that the pattern has. The pattern can come from any creator, also one that is not in the mix. If 2 patterns are equally near, take the pattern of the creator with the larger weight in the mix. A whole-creator mix brings the parts the user does not want. The recipe takes only the parts the user wants.
 
+**The hero moves.** The recipe is quiet without them. Pick 1 or 2 signature edits from the creators in the mix (the "Signature edits" table of each card):
+
+- Pick a move only if its slot sliders are near the user (the same test as the recipe).
+- Use 2 moves or less in a 20 s video, from 2 different creators. More moves make a copy, not a melange.
+- Put the strongest move on the strongest moment: the hook or the hit.
+- If "In launchreel" says "No", do not use the move in a demo. In an ad, use it only if the user has the footage.
+
 **The signature.** The difference between the user vector and the mix is where the user is original. Name the largest difference as "only yours": "Your warmth is your own. No creator here has it." Push it in the recipe. It is not an error.
 
 Rules:
