@@ -8,6 +8,8 @@ description: >-
 
 This skill is for path 1 only. [`welcome`](../welcome/SKILL.md), section 5.2, sends you here when the user has no samples, or fewer than 3.
 
+If [`taste-genie`](../taste-genie/SKILL.md) ran first, the look genes are known. Lock them and do the rounds for the voice only.
+
 The method is a genetic algorithm. The user is the judge. Each round is short: the user looks at 4 options and picks.
 
 | Term | Here |

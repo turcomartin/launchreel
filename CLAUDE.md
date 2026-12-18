@@ -44,7 +44,7 @@ There are 2 paths. Read the file of the path before you start it.
 | The look of the reel | `packages/reel-template/src/` (Remotion) |
 | What the agent writes | `packages/agent/`, `skills-saas/launchreel-director/SKILL.md` |
 | A video with no API key: the Claude session is the agent | `AGENT_MODE=session`, `packages/agent/src/session.ts`, path 1 step 1.6 |
-| The welcome step, the brief and the style profile of the user, path 1 only | Skills in `.claude/skills/`: `welcome`, `style-analyst` (the user has samples), `style-discovery` (no samples) |
+| The welcome step, the brief and the style profile of the user, path 1 only | Skills in `.claude/skills/`: `welcome`, `style-analyst` (the user has samples), `taste-genie` (no samples: a guessing game finds the look), `style-discovery` (no samples: rounds of 4 options find the voice) |
 | Keeping the profile between sessions | `scripts/profile.sh`, the hook in `.claude/settings.json`, `welcome` skill sections 6 and 7 |
 | An ad for Reels, TikTok or Shorts (not a demo), path 1 only | The `ad-prep` skill (`.claude/skills/ad-prep/SKILL.md`). Do it before the cards |
 | Capture and the SSRF filter | `packages/capture/src/` |

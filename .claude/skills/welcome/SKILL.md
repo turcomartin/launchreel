@@ -120,7 +120,7 @@ Say the limit before the user agrees: Claude uses the style for the text that Cl
 
 If the user says no, skip to section 6.
 
-If the user says yes but has no samples, or fewer than 3: the user has no style yet. Find it by trial and error with [`style-discovery`](../style-discovery/SKILL.md). If the user has 1 or 2 posts, ask for them: 1 option of round 1 follows them. At the end, show the "Quick rules" list and ask: "Is this you?" Then save the profile (section 6).
+If the user says yes but has no samples, or fewer than 3: the user has no style yet. Start with the short guessing game of [`taste-genie`](../taste-genie/SKILL.md): it finds the look with simple life questions. Then find the voice by trial and error with [`style-discovery`](../style-discovery/SKILL.md), with the look locked. The user can skip the voice rounds. If the user has 1 or 2 posts, ask for them: 1 option of round 1 follows them. At the end, show the "Quick rules" list and ask: "Is this you?" Then save the profile (section 6).
 
 If the user says yes and has 3 samples or more:
 
@@ -144,8 +144,8 @@ The profile lives in `.launchreel/profile/`. Git ignores this folder in work bra
 | File | Contents |
 | --- | --- |
 | `brief.md` | The date, the product (name, URL, 1 line, 1 person or a team), the goal, the intent, the platforms, the agreed expectations, the references with 1 line each, the answer of the user about the git copy |
-| `style.md` | The style profile, from `style-analyst` (samples) or from `style-discovery` (no samples). Only if the user agreed |
-| `discovery.md` | The log of the discovery rounds. Only if you did the discovery |
+| `style.md` | The style profile, from `style-analyst` (samples), or from `taste-genie` and `style-discovery` (no samples). Only if the user agreed |
+| `discovery.md` | The log of the game and of the discovery rounds. Only if you did them |
 
 A hook runs `scripts/profile.sh hook` at the start of each session. It gets the profile back if it can, and it tells you the state. When it says that the profile is present and the user wants a video:
 
