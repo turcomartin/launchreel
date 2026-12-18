@@ -120,7 +120,7 @@ Say the limit before the user agrees: Claude uses the style for the text that Cl
 
 If the user says no, skip to section 6.
 
-If the user says yes but has no samples, or fewer than 3: the user has no style yet. Start with the short guessing game of [`taste-genie`](../taste-genie/SKILL.md): it finds the look with simple life questions. Then find the voice by trial and error with [`style-discovery`](../style-discovery/SKILL.md), with the look locked. The user can skip the voice rounds. If the user has 1 or 2 posts, ask for them: 1 option of round 1 follows them. At the end, show the "Quick rules" list and ask: "Is this you?" Then save the profile (section 6).
+If the user says yes but has no samples, or fewer than 3: the user has no style yet. Start with the short guessing game of [`taste-genie`](../taste-genie/SKILL.md): it places the taste of the user on 7 sliders (light-dark, calm-energetic and more), with simple life questions. Then find the voice by trial and error with [`style-discovery`](../style-discovery/SKILL.md), with the look fixed. The user can skip the voice rounds. If the user has 1 or 2 posts, ask for them: 1 option of round 1 follows them. At the end, show the "Quick rules" list and ask: "Is this you?" Then save the profile (section 6).
 
 If the user says yes and has 3 samples or more:
 
