@@ -7,7 +7,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { query, type Options } from '@anthropic-ai/claude-agent-sdk';
-import type { ReelSpec } from '@launchreel/reel-template/spec';
+import type { AnySpec } from '@launchreel/reel-template/edit-spec';
 import { CardPair, Fix, cardToMarkdown, type AgentRunner, type CritiqueInputs, type DirectorCard, type JobCtx, type Usage } from './types';
 import { validateSpec } from './validate';
 import { CRITIC_ROLES, SKILLS, VENDOR_SKILLS, prepareWorkdir } from './workdir';
@@ -30,6 +30,8 @@ export class SdkRunner implements AgentRunner {
   }
 
   private async run(ctx: JobCtx, dir: string, prompt: string, extra: Partial<Options> = {}): Promise<Usage> {
+    // The SaaS makes the keynote format only. The feed formats are for path 1 (SessionRunner).
+    if (ctx.format && ctx.format !== 'keynote') throw new Error(`AGENT_MODE=sdk makes the keynote format only, not "${ctx.format}"`);
     const t0 = Date.now();
     const options: Options = {
       cwd: dir,
@@ -91,7 +93,7 @@ export class SdkRunner implements AgentRunner {
 
   async draftCards(ctx: JobCtx) {
     const dir = await this.workdir(ctx);
-    const { value, usage } = await this.runChecked(ctx, dir, 'Use the launchreel-director skill. Do phase 1: look at capture.json and the screenshots, then write cards.json.', 'cards.json', (raw) => {
+    const { value, usage } = await this.runChecked(ctx, dir, 'Use the launchreel-director skill. Do phase 1: look at capture.json, the screenshots and the files of the customer (capture.json -> media), then write cards.json.', 'cards.json', (raw) => {
       const r = CardPair.safeParse(raw);
       return r.success ? { value: r.data, problems: [] } : { problems: r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
     });
@@ -102,7 +104,7 @@ export class SdkRunner implements AgentRunner {
     const dir = await this.workdir(ctx);
     // The approved card, as the gate saw it (the pipeline ran check_director_card.py on it).
     await fs.copyFile(path.join(ctx.jobDir, 'DIRECTOR.md'), path.join(dir, 'DIRECTOR.md')).catch(() => fs.writeFile(path.join(dir, 'DIRECTOR.md'), cardToMarkdown(card)));
-    const { value, usage } = await this.runChecked<ReelSpec>(ctx, dir, 'Use the launchreel-director skill. Do phase 2: DIRECTOR.md holds the card the customer chose. Write shotlist.md, then spec.json.', 'spec.json', (raw) => {
+    const { value, usage } = await this.runChecked<AnySpec>(ctx, dir, 'Use the launchreel-director skill. Do phase 2: DIRECTOR.md holds the card the customer chose. Write shotlist.md, then spec.json.', 'spec.json', (raw) => {
       const v = validateSpec(raw, ctx.capture);
       return { value: v.spec, problems: v.problems };
     });
@@ -110,7 +112,7 @@ export class SdkRunner implements AgentRunner {
     return { spec: value, shotList, usage };
   }
 
-  async critique(ctx: JobCtx, card: DirectorCard, spec: ReelSpec, inputs: CritiqueInputs) {
+  async critique(ctx: JobCtx, card: DirectorCard, spec: AnySpec, inputs: CritiqueInputs) {
     const dir = await this.workdir(ctx);
     const cdir = path.join(dir, 'critique');
     await fs.rm(cdir, { recursive: true, force: true });

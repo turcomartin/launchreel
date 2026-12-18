@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type BrowserContext, type Page } from 'playwright';
 import sharp from 'sharp';
+import type { Media } from './materials';
 import { checkUrl, makeRequestGuard, type CheckOptions } from './ssrf';
 
 export type Shot = { file: string; reelFile: string; w: number; h: number; label?: string };
@@ -21,7 +22,12 @@ export type Capture = {
   texts: { h1: string[]; h2: string[]; buttons: string[]; nav: string[]; paragraphs: string[] };
   colors: { background: string; candidates: ColorCandidate[] };
   logo?: { file: string; bg: string; w: number; h: number };
-  shots: { desktop: Shot[]; mobileHero: Shot; mobileFull: Shot };
+  /** Screenshots of the site. With no site (materials only), `desktop` is empty and the mobile shots are not there. */
+  shots: { desktop: Shot[]; mobileHero?: Shot; mobileFull?: Shot };
+  /** Photos and clips that the user gave (materials.ts). */
+  media?: Media[];
+  /** Words that the user gave for the screen (brief.json of the materials). */
+  userLines?: string[];
   blockedRequests: number;
 };
 

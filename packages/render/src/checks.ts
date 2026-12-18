@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { cutTimes, type ReelSpec } from '@launchreel/reel-template/spec';
+import { specCuts, specDuration, specHit, type AnySpec } from '@launchreel/reel-template/edit-spec';
 import { PYTHON_DIR, SCRIPTS } from './paths';
 
 const run = promisify(execFile);
@@ -18,7 +18,7 @@ const sh = async (cmd: string, args: string[], cwd?: string) => {
 };
 const PY = process.env.PYTHON || 'python3';
 
-export async function composeMusic(spec: ReelSpec, jobDir: string): Promise<{ file: string; hits: number[]; cues: number[] }> {
+export async function composeMusic(spec: AnySpec, jobDir: string): Promise<{ file: string; hits: number[]; cues: number[] }> {
   const specFile = path.join(jobDir, 'spec.json');
   await fs.writeFile(specFile, JSON.stringify(spec, null, 2));
   const file = path.join(jobDir, 'music.wav');
@@ -31,11 +31,12 @@ export async function composeMusic(spec: ReelSpec, jobDir: string): Promise<{ fi
 export type AudioReport = { pass: boolean; fails: string[]; warns: string[]; text: string; png: string };
 
 /** analyze_audio.py of the sound-designer skill: loudness, true peak, hit sync, phone playback. */
-export async function analyzeAudio(input: string, spec: ReelSpec, outDir: string): Promise<AudioReport> {
+export async function analyzeAudio(input: string, spec: AnySpec, outDir: string): Promise<AudioReport> {
   await fs.mkdir(outDir, { recursive: true });
   const png = path.join(outDir, 'audio.png');
-  const cues = cutTimes(spec).filter((t) => t !== spec.sound.hit).join(',');
-  const r = await sh(PY, [SCRIPTS.analyzeAudio, input, '--hits', String(spec.sound.hit), '--cues', cues, '--png', png, '--json', path.join(outDir, 'audio.json')]);
+  const hit = specHit(spec);
+  const cues = specCuts(spec).filter((t) => t !== hit).map((t) => t.toFixed(3)).join(',');
+  const r = await sh(PY, [SCRIPTS.analyzeAudio, input, '--hits', hit.toFixed(3), '--cues', cues, '--png', png, '--json', path.join(outDir, 'audio.json')]);
   await fs.writeFile(path.join(outDir, 'audio.txt'), r.out);
   const lines = r.out.split('\n');
   // A result line looks like: "True peak                 FAIL  -0.77 dBTP ...". The last line is "N FAIL".
@@ -53,8 +54,8 @@ export async function qcFrames(input: string, outDir: string): Promise<string> {
 }
 
 /** cut_strips.py of the video-critique skill: frames around each cut + a shot-length table. */
-export async function cutStrips(video: string, spec: ReelSpec, outDir: string): Promise<{ ok: boolean; out: string }> {
-  return sh(PY, [SCRIPTS.cutStrips, video, '--cuts', cutTimes(spec).join(','), '--out', outDir]);
+export async function cutStrips(video: string, spec: AnySpec, outDir: string): Promise<{ ok: boolean; out: string }> {
+  return sh(PY, [SCRIPTS.cutStrips, video, '--cuts', specCuts(spec).map((t) => t.toFixed(3)).join(','), '--out', outDir]);
 }
 
 /** Contact sheet at 2 frames per second (video-critique section 4). */
@@ -74,11 +75,12 @@ export async function probe(file: string): Promise<Probe> {
   return { width: v.width, height: v.height, fps: n / (d || 1), duration: Number(j.format.duration), vcodec: v.codec_name, hasAudio: !!a, acodec: a?.codec_name };
 }
 
-export function deliveryProblems(p: Probe, spec: ReelSpec): string[] {
+export function deliveryProblems(p: Probe, spec: AnySpec): string[] {
   const bad: string[] = [];
   if (p.width !== 1080 || p.height !== 1920) bad.push(`size is ${p.width} x ${p.height}, not 1080 x 1920`);
   if (Math.abs(p.fps - 30) > 0.01) bad.push(`frame rate is ${p.fps}, not 30`);
-  if (Math.abs(p.duration - spec.durationSec) > 0.15) bad.push(`duration is ${p.duration} s, not ${spec.durationSec} s`);
+  const want = specDuration(spec);
+  if (Math.abs(p.duration - want) > 0.15) bad.push(`duration is ${p.duration} s, not ${want} s`);
   if (p.vcodec !== 'h264') bad.push(`video codec is ${p.vcodec}, not h264`);
   if (!p.hasAudio) bad.push('no audio stream');
   return bad;

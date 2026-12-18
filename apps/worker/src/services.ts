@@ -6,12 +6,12 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { Context, Effect, Layer, Schedule } from 'effect';
 import { makeRunner, type AgentRunner } from '@launchreel/agent';
-import { UrlNotAllowed, capture, type Capture } from '@launchreel/capture';
+import { MaterialsRefused, UrlNotAllowed, capture, ingestMaterials, type Capture } from '@launchreel/capture';
 import * as db from '@launchreel/db';
 import { publicUrl, sendEmail } from '@launchreel/db/mail';
 import * as render from '@launchreel/render';
 import { dataDir, getStorage, syncDown, syncUp } from '@launchreel/storage';
-import { GateFailed, StepFailed, UrlRefused } from './errors';
+import { GateFailed, MaterialsRejected, StepFailed, UrlRefused } from './errors';
 
 /** Wrap a promise step. A throw becomes StepFailed with the step name. */
 export const step = <A>(name: string, run: () => Promise<A>): Effect.Effect<A, StepFailed> =>
@@ -49,6 +49,8 @@ export class Studio extends Context.Service<
   Studio,
   {
     readonly capture: (url: string, jobDir: string) => Effect.Effect<Capture, UrlRefused | StepFailed, Settings | JobLog>;
+    /** Photos and clips of the user. `base` is the capture of the site, when there is one. */
+    readonly ingest: (srcDir: string, jobDir: string, base?: Capture) => Effect.Effect<Capture, MaterialsRejected | StepFailed, JobLog>;
     readonly directorCardGate: (jobDir: string) => Effect.Effect<void, GateFailed | StepFailed, JobLog>;
     readonly critiqueInputsGate: (files: ReadonlyArray<string>) => Effect.Effect<void, GateFailed | StepFailed, JobLog>;
     readonly composeMusic: (...a: Parameters<typeof render.composeMusic>) => Effect.Effect<Awaited<ReturnType<typeof render.composeMusic>>, StepFailed>;
@@ -72,6 +74,17 @@ export const StudioLive = Layer.succeed(Studio, {
       const c = yield* Effect.tryPromise({
         try: () => capture(url, jobDir, { allowPrivate: settings.allowPrivateUrls, log: (m) => lines.push(m) }),
         catch: (cause) => (cause instanceof UrlNotAllowed ? new UrlRefused({ reason: cause.reason }) : new StepFailed({ step: 'capture', cause })),
+      });
+      for (const l of lines) yield* log.info(l);
+      return c;
+    }),
+  ingest: (srcDir, jobDir, base) =>
+    Effect.gen(function* () {
+      const log = yield* JobLog;
+      const lines: string[] = [];
+      const c = yield* Effect.tryPromise({
+        try: () => ingestMaterials(srcDir, jobDir, { base, log: (m) => lines.push(m) }),
+        catch: (cause) => (cause instanceof MaterialsRefused ? new MaterialsRejected({ reason: cause.reason }) : new StepFailed({ step: 'materials', cause })),
       });
       for (const l of lines) yield* log.info(l);
       return c;

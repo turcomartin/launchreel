@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Capture } from '@launchreel/capture';
-import type { ReelSpec } from '@launchreel/reel-template/spec';
+import { editLayout, isEdit, type AnySpec, type Format } from '@launchreel/reel-template/edit-spec';
 
 /** The Director's card of the video-producer skill (templates/DIRECTOR.md). One line per field. */
 const line = (min: number, max = 400) => z.string().trim().min(min).max(max).refine((s) => !s.includes('\n'), 'one line only');
@@ -44,7 +44,8 @@ export const Fix = z.object({
 export type Fix = z.infer<typeof Fix>;
 
 export type Usage = { engine: string; costUsd?: number; inputTokens?: number; outputTokens?: number; turns?: number; seconds: number };
-export type JobCtx = { jobDir: string; capture: Capture; log?: (m: string) => void };
+/** `format`: "keynote" (default, ReelSpec) or a feed format ("montage", "dump": EditSpec). */
+export type JobCtx = { jobDir: string; capture: Capture; format?: Format; log?: (m: string) => void };
 /** `dir` is the critique folder: brief.md, stills/, cuts/, contact.jpg, audio.txt, audio.png, qc.txt. */
 export type CritiqueInputs = { dir: string; audioReport: string };
 
@@ -52,14 +53,33 @@ export interface AgentRunner {
   readonly name: string;
   /** Two complete Director's cards. The customer picks one. */
   draftCards(ctx: JobCtx): Promise<{ cards: [DirectorCard, DirectorCard]; usage: Usage }>;
-  /** Shot list + ReelSpec for the chosen card. */
-  writeSpec(ctx: JobCtx, card: DirectorCard): Promise<{ spec: ReelSpec; shotList: string; usage: Usage }>;
+  /** Shot list + spec for the chosen card: a ReelSpec, or an EditSpec when `ctx.format` is a feed format. */
+  writeSpec(ctx: JobCtx, card: DirectorCard): Promise<{ spec: AnySpec; shotList: string; usage: Usage }>;
   /** One critique round on the previz. Returns the fix list and the spec with the fixes applied. */
-  critique(ctx: JobCtx, card: DirectorCard, spec: ReelSpec, inputs: CritiqueInputs): Promise<{ fixes: Fix[]; spec: ReelSpec; usage: Usage }>;
+  critique(ctx: JobCtx, card: DirectorCard, spec: AnySpec, inputs: CritiqueInputs): Promise<{ fixes: Fix[]; spec: AnySpec; usage: Usage }>;
 }
 
 /** The brief every critic gets, word for word (video-critique section 3). */
-export function critiqueBrief(card: DirectorCard, spec: ReelSpec, approval?: { words: string; date: string }): string {
+export function critiqueBrief(card: DirectorCard, spec: AnySpec, approval?: { words: string; date: string }): string {
+  if (isEdit(spec)) {
+    const L = editLayout(spec);
+    const shots = spec.segments.map((g, i) => `${L.segments[i].startSec.toFixed(2)} s ${g.media ?? 'text on color'}${g.text ? ` "${g.text}"` : ''}${i === spec.sound.hitSegment ? ' (the hit)' : ''}`);
+    return [
+      '# Critique brief (previz round)',
+      '',
+      cardToMarkdown(card, approval),
+      '## The film',
+      `A ${spec.format === 'dump' ? 'photo dump (photos that drop on a stack)' : 'beat montage (full-screen pictures, a cut on the beat)'} for ${spec.brand.name}, for a feed (Reels, TikTok, Shorts). 1080 x 1920, 30 fps, ${L.durationSec.toFixed(1)} s, ${spec.bpm} BPM. Made from fixed code and a JSON spec.`,
+      `Segments: ${shots.join('; ')}; end card ${(L.endFrom / 30).toFixed(2)} s.`,
+      '',
+      '## Limits',
+      'Only spec fields can change: texts (they must be words the customer gave or words of the customer site), which photo or clip is in which segment, where a clip starts, the length of a segment in beats, the order, the text position, the tempo (bpm), the type style, 2 brand colors, the hit segment. The code and the music engine cannot change in this round.',
+      '',
+      '## The question',
+      'Does this stop a stranger who scrolls, in the first second? Would the owner post it today? If not, which spec change gets it there?',
+      '',
+    ].join('\n');
+  }
   const t = spec.timeline;
   return [
     '# Critique brief (previz round)',
@@ -70,7 +90,7 @@ export function critiqueBrief(card: DirectorCard, spec: ReelSpec, approval?: { w
     `Shots: intro 0 s, name ${t.name} s, statement ${t.statement} s, phone (the hit) ${t.phone} s, desktop ${t.desktop} s, end card ${t.end} s.`,
     '',
     '## Limits',
-    'Only spec fields can change: texts (they must be on the customer site), labels, card choice and order, 2 brand colors, times on the beat, scroll. The template code, the device frames and the music engine cannot change in this round.',
+    'Only spec fields can change: texts (they must be on the customer site or in the words the customer gave), labels, card choice and order, which photo or clip of the customer is in which scene and where a clip starts, 2 brand colors, times on the beat, scroll. The template code, the frames and the music engine cannot change in this round.',
     '',
     '## The question',
     'Would the owner of this site post this reel today? If not, which spec change gets it there?',

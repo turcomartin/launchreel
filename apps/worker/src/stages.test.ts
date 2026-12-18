@@ -7,14 +7,14 @@ import { test } from 'node:test';
 import { Cause, Effect, Exit, Layer, Option } from 'effect';
 import { FixtureRunner, cardToMarkdown } from '@launchreel/agent';
 import { SAMPLE_SPEC } from '@launchreel/reel-template/spec';
-import { GateFailed, UrlRefused } from './errors';
-import { Agent, JobLog, Settings, Studio } from './services';
-import { stageCapture, stageRender, stageScript } from './stages';
+import { GateFailed, MaterialsRejected, UrlRefused } from './errors';
+import { Agent, JobLog, Settings, Studio, StudioLive } from './services';
+import { stageCapture, stageMaterials, stageRender, stageScript } from './stages';
 
 const notUsed = () => Effect.die('this fake does not implement the call');
 const fakeStudio = (over: Partial<Studio['Service']>) =>
   Layer.succeed(Studio, {
-    capture: notUsed, directorCardGate: () => Effect.void, critiqueInputsGate: () => Effect.void, composeMusic: notUsed, renderReel: notUsed,
+    capture: notUsed, ingest: notUsed, directorCardGate: () => Effect.void, critiqueInputsGate: () => Effect.void, composeMusic: notUsed, renderReel: notUsed,
     renderStills: notUsed, contactSheet: notUsed, cutStrips: notUsed, analyzeAudio: notUsed, qcFrames: notUsed, probe: notUsed, ...over,
   } as Studio['Service']);
 const lines: string[] = [];
@@ -56,4 +56,15 @@ test('render: a wrong size fails the delivery check and names the problem', asyn
   assert.equal(err?._tag, 'DeliveryFailed');
   assert.match(err!.message, /720 x 1280/);
   assert.match(err!.message, /no audio stream/);
+});
+
+test('materials: a folder that cannot be used is a MaterialsRejected error that is not retryable', async () => {
+  const src = await tmp();
+  await fs.writeFile(path.join(src, 'notes.txt'), 'no photo here');
+  await fs.writeFile(path.join(src, 'brief.json'), JSON.stringify({ name: 'Forno', lines: ['Bread.'] }));
+  const exit = await Effect.runPromiseExit(stageMaterials(await tmp(), src, false).pipe(Effect.provide(Layer.mergeAll(base, StudioLive))));
+  const err = failure(exit);
+  assert.ok(err instanceof MaterialsRejected);
+  assert.equal(err.retryable, false);
+  assert.match(err.forCustomer, /no photo and no clip/);
 });

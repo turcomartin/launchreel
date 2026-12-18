@@ -16,7 +16,7 @@
 
 | # | State | What happens | Code |
 | --- | --- | --- | --- |
-| 1 | `capturing` | Playwright opens the URL (SSRF filter), takes desktop and mobile screenshots, logo, colors, texts | `packages/capture` |
+| 1 | `capturing` | Playwright opens the URL (SSRF filter), takes desktop and mobile screenshots, logo, colors, texts. From Claude, photos and clips of the user can be the source too (`--materials`) | `packages/capture` |
 | 2 | `drafting_cards` | The agent writes 2 Director's cards | `packages/agent` |
 | 3 | `awaiting_choice` | The customer chooses 1 card on the web. That click is the approval of the card | `apps/web` |
 | 4 | `scripting` | Gate `check_director_card.py`, then shot list + `ReelSpec` JSON, then the music | `apps/worker/src/stages.ts` |
@@ -24,7 +24,7 @@
 | 6 | `rendering` | `@remotion/renderer` → MP4 → delivery checks → storage | `packages/render` |
 | 7 | `done` | Email with the link. Files are deleted after 30 days | `apps/worker/src/handlers.ts` |
 
-The agent writes JSON only (`ReelSpec`, `packages/reel-template/src/spec.ts`). The Remotion template is fixed code. No customer code runs.
+The agent writes JSON only (`ReelSpec` in `packages/reel-template/src/spec.ts`, or `EditSpec` in `edit-spec.ts` for the feed formats). The Remotion template is fixed code. No customer code runs.
 
 ## The parts
 
@@ -57,7 +57,7 @@ Open the repo in [Claude Code](https://claude.com/claude-code). Claude reads [`C
 | [1. Use it from Claude](docs/claude/path-1-use-from-claude.md) | *"Make a video of https://your-site.com."* | Claude sets up the project and makes the MP4 on this machine. No database, no server |
 | [2. Build the platform](docs/claude/path-2-build-the-platform.md) | *"Build the launchreel platform."* | The SaaS runs on this machine (web, worker, queue, emails), then on 1 DigitalOcean Droplet |
 
-The first time you ask for a video, Claude [welcomes you](.claude/skills/welcome/SKILL.md): it asks your goal and your platform (LinkedIn, Instagram, TikTok, YouTube Shorts), tells you what you get, and can learn your style from your old posts. Claude keeps your profile between sessions. With your agreement, it saves it in a separate branch (`launchreel-profile`) of your private repo. Say "skip" to go straight to the video.
+The first time you ask for a video, Claude [welcomes you](.claude/skills/welcome/SKILL.md): it asks what you have (a site, videos, photos or only an idea), your goal and your platform (LinkedIn, Instagram, TikTok, YouTube Shorts), tells you what you get, and can learn your style from your old posts. Claude keeps your profile between sessions. With your agreement, it saves it in a separate branch (`launchreel-profile`) of your private repo. Say "skip" to go straight to the video.
 
 If you only ask for a video, Claude uses path 1. A video from Claude needs no API key. For the platform, Claude asks for keys and domains. It does not guess them. Put keys in `.env` or the environment, not in the chat.
 
@@ -74,6 +74,8 @@ pnpm test                         # unit tests
 node scripts/serve-fixture.mjs &  # test site on http://127.0.0.1:4321/
 CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
 pnpm e2e https://your-site.com    # a real URL
+pnpm e2e --materials ./my-files   # no site: photos, clips and brief.json (docs/claude/path-1-use-from-claude.md, step 1.7)
+pnpm e2e --materials ./my-files --format montage   # a feed edit: full-screen cuts on the beat. Or --format dump (step 1.8)
 
 # The whole SaaS:
 createdb launchreel && pnpm migrate

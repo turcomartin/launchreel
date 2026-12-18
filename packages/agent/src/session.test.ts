@@ -60,7 +60,7 @@ test('session: a file that fails the checks is not used; the next file is', asyn
 test('session: a spec with text that is not on the site is rejected', async () => {
   const { ctx, runner, lines, later } = await job();
   const card = (await fixture.draftCards(ctx)).cards[0];
-  const { spec } = await fixture.writeSpec(ctx, card);
+  const { spec } = await fixture.writeKeynote(ctx, card);
   const bad = structuredClone(spec);
   bad.scenes.end.title = 'Best clinic app in the world';
   later('shotlist.md', '| start | shot |', 10);
@@ -75,7 +75,7 @@ test('session: a spec with text that is not on the site is rejected', async () =
 test('session: critique rejects a new spec that is not valid, then takes the fixes with a valid spec', async () => {
   const { ctx, runner, lines, later } = await job();
   const card = (await fixture.draftCards(ctx)).cards[0];
-  const { spec } = await fixture.writeSpec(ctx, card);
+  const { spec } = await fixture.writeKeynote(ctx, card);
   const inputs = path.join(ctx.jobDir, 'critique');
   await fs.mkdir(inputs, { recursive: true });
   await fs.writeFile(path.join(inputs, 'brief.md'), 'brief');
@@ -90,7 +90,7 @@ test('session: critique rejects a new spec that is not valid, then takes the fix
   later('critique/fixes.json', fixes, 750);
   const r = await runner.critique(ctx, card, spec, { dir: inputs, audioReport: '' });
   assert.equal(r.fixes.length, 1);
-  assert.equal(r.spec.scenes.phone.scroll, 0);
+  assert.deepEqual(r.spec, good);
   assert.ok(lines.some((l) => l.includes('REJECTED')));
   assert.equal(await fs.readFile(path.join(ctx.jobDir, 'agent/critique/brief.md'), 'utf8'), 'brief');
 });

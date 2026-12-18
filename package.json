@@ -12,6 +12,7 @@
     "test": "pnpm -r test",
     "migrate": "pnpm --filter @launchreel/db migrate",
     "e2e": "pnpm --filter @launchreel/worker e2e",
+    "carousel": "pnpm --filter @launchreel/worker carousel",
     "worker": "pnpm --filter @launchreel/worker start",
     "web": "pnpm --filter @launchreel/web dev",
     "smoke:web": "node scripts/web-smoke.mjs"

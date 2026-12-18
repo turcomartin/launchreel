@@ -1,7 +1,8 @@
 // Checks on the agent's output. The agent can be wrong, and the site text can try to steer it
 // (prompt injection). So every output passes these checks before it is used.
 import type { Capture } from '@launchreel/capture';
-import { FIXED_PHRASES, ReelSpec } from '@launchreel/reel-template/spec';
+import { EDIT_FIXED_CTA, EditSpec, editLayout, isEdit, safeParseSpec, type AnySpec, type Format } from '@launchreel/reel-template/edit-spec';
+import { FIXED_PHRASES, ReelSpec, isClip } from '@launchreel/reel-template/spec';
 
 const norm = (s: string) =>
   s
@@ -13,7 +14,7 @@ const norm = (s: string) =>
 
 export function siteCorpus(c: Capture): string {
   const t = c.texts;
-  return norm([c.title, c.description, c.brand.name, ...c.brand.candidates, ...t.h1, ...t.h2, ...t.buttons, ...t.nav, ...t.paragraphs, ...c.shots.desktop.map((s) => s.label ?? '')].join(' \n '));
+  return norm([c.title, c.description, c.brand.name, ...c.brand.candidates, ...t.h1, ...t.h2, ...t.buttons, ...t.nav, ...t.paragraphs, ...c.shots.desktop.map((s) => s.label ?? ''), ...(c.media ?? []).map((m) => m.label ?? '')].join(' \n '));
 }
 
 /** Rule of the apple-show-video skill: "Use only content that is on the site. Do not invent claims." */
@@ -49,17 +50,65 @@ export function textProblems(spec: ReelSpec, c: Capture): string[] {
 }
 
 export function fileProblems(spec: ReelSpec, c: Capture): string[] {
-  const shots = new Set([c.shots.mobileFull.reelFile, c.shots.mobileHero.reelFile, ...c.shots.desktop.map((d) => d.reelFile)]);
+  const shots = new Set([c.shots.mobileFull?.reelFile, c.shots.mobileHero?.reelFile, ...c.shots.desktop.map((d) => d.reelFile)].filter((f): f is string => !!f));
+  const media = new Map((c.media ?? []).map((m) => [m.file, m]));
   const bad: string[] = [];
-  if (!shots.has(spec.scenes.phone.shot)) bad.push(`scenes.phone.shot: "${spec.scenes.phone.shot}" is not a capture file`);
-  for (const [i, k] of spec.scenes.desktop.cards.entries()) if (!shots.has(k.src)) bad.push(`scenes.desktop.cards.${i}.src: "${k.src}" is not a capture file`);
+  const check = (at: string, name: string, start: number | undefined) => {
+    const m = media.get(name);
+    if (!shots.has(name) && !m) return void bad.push(`${at}: "${name}" is not a capture file and not a file of the user`);
+    if (isClip(name) && start !== undefined && m?.durationSec !== undefined && start > m.durationSec - 1) bad.push(`${at}: "start" is ${start} s, but "${name}" is ${m.durationSec} s long. Leave 1 s or more of the clip`);
+  };
+  check('scenes.phone.shot', spec.scenes.phone.shot, spec.scenes.phone.start);
+  for (const [i, k] of spec.scenes.desktop.cards.entries()) check(`scenes.desktop.cards.${i}.src`, k.src, k.start);
   if (spec.brand.logo && spec.brand.logo !== c.logo?.file) bad.push(`brand.logo: "${spec.brand.logo}" is not the captured logo`);
   return bad;
 }
 
-export function validateSpec(raw: unknown, c: Capture): { spec?: ReelSpec; problems: string[] } {
-  const p = ReelSpec.safeParse(raw);
-  if (!p.success) return { problems: p.error.issues.map((i) => `${i.path.join('.') || 'spec'}: ${i.message}`) };
-  const problems = [...fileProblems(p.data, c), ...textProblems(p.data, c)];
-  return problems.length ? { problems } : { spec: p.data, problems: [] };
+/** The feed formats: every text is words of the user or of the site. Only the call to action has fixed phrases. */
+export function editTextProblems(spec: EditSpec, c: Capture): string[] {
+  const corpus = ` ${siteCorpus(c)} `;
+  const cta = new Set(EDIT_FIXED_CTA.map(norm));
+  const known = (s: string) => corpus.includes(` ${norm(s)} `) || norm(s) === '';
+  const bad: string[] = [];
+  const check = (path: string, text: string | undefined, fixed = false) => {
+    if (text !== undefined && !known(text) && !(fixed && cta.has(norm(text)))) bad.push(`${path}: "${text}" is not words of the user, is not on the site${fixed ? ' and is not a fixed phrase' : ''}`);
+  };
+  for (const [i, g] of spec.segments.entries()) check(`segments.${i}.text`, g.text);
+  check('end.title', spec.end.title);
+  check('end.cta', spec.end.cta, true);
+  check('brand.name', spec.brand.name);
+  return bad;
+}
+
+export function editFileProblems(spec: EditSpec, c: Capture): string[] {
+  const shots = new Set([c.shots.mobileFull?.reelFile, c.shots.mobileHero?.reelFile, ...c.shots.desktop.map((d) => d.reelFile)].filter((f): f is string => !!f));
+  const media = new Map((c.media ?? []).map((m) => [m.file, m]));
+  const L = editLayout(spec);
+  const bad: string[] = [];
+  const known = (at: string, name: string) => {
+    if (!shots.has(name) && !media.has(name)) bad.push(`${at}: "${name}" is not a capture file and not a file of the user`);
+  };
+  for (const [i, g] of spec.segments.entries()) {
+    if (!g.media) continue;
+    known(`segments.${i}.media`, g.media);
+    const m = media.get(g.media);
+    // A cut in a montage shows the clip in motion. So the clip must be as long as its segment.
+    const need = L.segments[i].seconds * (spec.format === 'montage' && spec.motion !== 'calm' ? 1.3 : 1); // a speed ramp uses more of the clip
+    if (m?.kind === 'clip' && m.durationSec !== undefined && (g.start ?? 0) + need > m.durationSec + 0.05)
+      bad.push(`segments.${i}: the clip "${g.media}" is ${m.durationSec} s long, but the segment needs ${(g.start ?? 0).toFixed(2)} s + ${need.toFixed(2)} s. Use an earlier "start" or fewer beats`);
+  }
+  if (spec.end.media) known('end.media', spec.end.media);
+  if (spec.brand.logo && spec.brand.logo !== c.logo?.file) bad.push(`brand.logo: "${spec.brand.logo}" is not the captured logo`);
+  return bad;
+}
+
+/** `format` is the format of the job. A spec of another format is rejected, also when it is valid. */
+export function validateSpec(raw: unknown, c: Capture, format: Format = 'keynote'): { spec?: AnySpec; problems: string[] } {
+  const p = safeParseSpec(raw);
+  if (!p.spec) return { problems: p.problems };
+  const s = p.spec;
+  if ((isEdit(s) ? s.format : 'keynote') !== format)
+    return { problems: [`spec: this job has the format "${format}". Write ${format === 'keynote' ? 'a ReelSpec ("version": 1)' : `an EditSpec ("version": 2, "format": "${format}")`}`] };
+  const problems = isEdit(s) ? [...editFileProblems(s, c), ...editTextProblems(s, c)] : [...fileProblems(s, c), ...textProblems(s, c)];
+  return problems.length ? { problems } : { spec: s, problems: [] };
 }

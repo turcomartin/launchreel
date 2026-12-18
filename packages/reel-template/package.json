@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./spec": "./src/spec.ts",
+    "./edit-spec": "./src/edit-spec.ts",
     "./entry": "./src/index.ts"
   },
   "scripts": {
