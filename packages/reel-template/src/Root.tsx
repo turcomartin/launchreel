@@ -55,7 +55,7 @@ export const Root: React.FC = () => (
       height={CAROUSEL.H}
       durationInFrames={carouselSlides(SAMPLE_EDIT).length + 1}
       defaultProps={editDefaults}
-      calculateMetadata={({ props }) => ({ durationInFrames: carouselSlides(props.spec).length + 1 })}
+      calculateMetadata={({ props }) => ({ durationInFrames: carouselSlides(props.spec).length + 1, width: props.size?.w ?? CAROUSEL.W, height: props.size?.h ?? CAROUSEL.H })}
     />
   </>
 );

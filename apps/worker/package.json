@@ -6,6 +6,7 @@
     "start": "tsx src/main.ts",
     "e2e": "tsx src/e2e.ts",
     "carousel": "tsx src/carousel.ts",
+    "stills": "tsx src/stills.ts",
     "typecheck": "tsc -p .",
     "test": "tsx --test src/*.test.ts"
   },

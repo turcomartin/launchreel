@@ -158,17 +158,19 @@ export async function renderStills(o: { spec: AnySpec; jobDir: string; outDir: s
   });
 }
 
-/** A carousel from an EditSpec: 1 image of 1080 x 1350 for each picture of the spec, then the end card. */
-export async function renderCarousel(o: { spec: AnySpec; jobDir: string; outDir: string }): Promise<string[]> {
-  if (!isEdit(o.spec)) throw new Error('A carousel needs an EditSpec (a feed format), not a keynote spec');
+/** The images of a post from an EditSpec: 1 image for each picture of the spec, then the end card.
+ *  The default size is 1080 x 1350 (a carousel for Instagram). */
+export async function renderCarousel(o: { spec: AnySpec; jobDir: string; outDir: string; size?: { w: number; h: number }; prefix?: string }): Promise<string[]> {
+  if (!isEdit(o.spec)) throw new Error('The images of a post need an EditSpec (a feed format), not a keynote spec');
   await fsp.rm(o.outDir, { recursive: true, force: true });
   await fsp.mkdir(o.outDir, { recursive: true });
-  return withProps({ ...o, audio: false }, async (inputProps, serveUrl) => {
+  return withProps({ ...o, audio: false }, async (props, serveUrl) => {
+    const inputProps = { ...props, size: o.size };
     const browserExecutable = findBrowser();
     const composition = await selectComposition({ serveUrl, id: 'Carousel', inputProps, browserExecutable });
     const files: string[] = [];
     for (let i = 0; i < composition.durationInFrames; i++) {
-      const output = path.join(o.outDir, `carousel-${String(i + 1).padStart(2, '0')}.jpg`);
+      const output = path.join(o.outDir, `${o.prefix ?? 'carousel'}-${String(i + 1).padStart(2, '0')}.jpg`);
       await renderStill({ composition, serveUrl, output, inputProps, frame: i, imageFormat: 'jpeg', jpegQuality: 92, scale: 1, browserExecutable, logLevel: 'error' });
       files.push(output);
     }
