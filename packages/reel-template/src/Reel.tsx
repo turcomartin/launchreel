@@ -150,7 +150,7 @@ const PhoneHero: React.FC<Scene> = ({ dur }) => {
   const C = useTheme();
   const grad = useGradientText();
   const f = useCurrentFrame();
-  const { headline, accent, shot, scroll: scrollFrac, point } = C.props.spec.scenes.phone;
+  const { headline, accent, shot, scroll: scrollFrac, point } = C.props.spec.scenes.phone!; // never rendered with no phone (0 s scene)
   const fade = useFade();
   const pullBack = C.style.phone === 'pull-back';
   // With a draw-on line, the page waits for the line before it scrolls.
@@ -419,15 +419,17 @@ export const Reel: React.FC<ReelProps> = (props) => {
   const fade = theme.style.ending === 'abrupt' ? 1 : interpolate(f, [total - 9, total], [1, 0], clamp);
   const cut = theme.style.cut;
   // The whip pan does not touch the breath before the hit (statement -> phone) and the last frame.
-  const whipIn = (i: number) => cut === 'whip' && i > 0 && i !== 3;
-  const whipOut = (i: number) => cut === 'whip' && i < 5 && i !== 2;
+  // With no phone, the desktop starts on the hit.
+  const hit = sec(t.phone);
+  const whipIn = (i: number) => cut === 'whip' && i > 0 && starts[i] !== hit;
+  const whipOut = (i: number) => cut === 'whip' && i < 5 && starts[i + 1] !== hit;
   return (
     <ThemeCtx.Provider value={theme}>
       <AbsoluteFill style={{ background: theme.black }}>
         <style>{fontFace}</style>
         {props.audio ? <Audio src={theme.asset('music.wav')} /> : null}
         <AbsoluteFill style={{ opacity: fade }}>
-          {scenes.map((S, i) => (
+          {scenes.map((S, i) => starts[i + 1] - starts[i] <= 0 ? null : (
             <Sequence key={i} from={starts[i]} durationInFrames={starts[i + 1] - starts[i]}>
               {cut === 'whip' ? (
                 <WhipWrap dur={starts[i + 1] - starts[i]} enter={whipIn(i)} exit={whipOut(i)}>
@@ -439,7 +441,7 @@ export const Reel: React.FC<ReelProps> = (props) => {
             </Sequence>
           ))}
           {cut === 'film-roll'
-            ? [1, 2, 4, 5].map((i) => (
+            ? [1, 2, 4, 5].filter((i) => starts[i] !== hit).map((i) => (
                 <Sequence key={`roll${i}`} from={starts[i] - 8} durationInFrames={16}>
                   <FilmRoll />
                 </Sequence>

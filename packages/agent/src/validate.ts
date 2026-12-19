@@ -29,9 +29,9 @@ export function textProblems(spec: ReelSpec, c: Capture): string[] {
     ['scenes.name.label', s.name.label],
     ['scenes.statement.lineA', s.statement.lineA],
     ['scenes.statement.lineB', s.statement.lineB],
-    ['scenes.phone.headline', s.phone.headline],
-    ['scenes.phone.accent', s.phone.accent],
-    ['scenes.phone.point.label', s.phone.point?.label],
+    ['scenes.phone.headline', s.phone?.headline],
+    ['scenes.phone.accent', s.phone?.accent],
+    ['scenes.phone.point.label', s.phone?.point?.label],
     ['scenes.desktop.headline', s.desktop.headline],
     ...s.desktop.cards.map((k, i) => [`scenes.desktop.cards.${i}.label`, k.label] as [string, string]),
     ['scenes.end.title', s.end.title],
@@ -53,7 +53,7 @@ export function textProblems(spec: ReelSpec, c: Capture): string[] {
 export function fileProblems(spec: ReelSpec, c: Capture): string[] {
   const shots = new Set([c.shots.mobileFull.reelFile, c.shots.mobileHero.reelFile, ...c.shots.desktop.map((d) => d.reelFile)]);
   const bad: string[] = [];
-  if (!shots.has(spec.scenes.phone.shot)) bad.push(`scenes.phone.shot: "${spec.scenes.phone.shot}" is not a capture file`);
+  if (spec.scenes.phone && !shots.has(spec.scenes.phone.shot)) bad.push(`scenes.phone.shot: "${spec.scenes.phone.shot}" is not a capture file`);
   for (const [i, k] of spec.scenes.desktop.cards.entries()) if (!shots.has(k.src)) bad.push(`scenes.desktop.cards.${i}.src: "${k.src}" is not a capture file`);
   if (spec.brand.logo && spec.brand.logo !== c.logo?.file) bad.push(`brand.logo: "${spec.brand.logo}" is not the captured logo`);
   return bad;

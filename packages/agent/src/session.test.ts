@@ -82,7 +82,7 @@ test('session: critique rejects a new spec that is not valid, then takes the fix
   const bad = structuredClone(spec);
   bad.scenes.end.title = 'Not on the site at all';
   const good = structuredClone(spec);
-  good.scenes.phone.scroll = 0;
+  good.scenes.phone!.scroll = 0;
   const fixes = [{ role: 'scroll-viewer', issue: 'the phone scrolls too far', change: 'phone.scroll to 0', field: 'scenes.phone.scroll' }];
   later('spec.json', bad, 150);
   later('critique/fixes.json', fixes, 300);
@@ -90,7 +90,7 @@ test('session: critique rejects a new spec that is not valid, then takes the fix
   later('critique/fixes.json', fixes, 750);
   const r = await runner.critique(ctx, card, spec, { dir: inputs, audioReport: '' });
   assert.equal(r.fixes.length, 1);
-  assert.equal(r.spec.scenes.phone.scroll, 0);
+  assert.equal(r.spec.scenes.phone?.scroll, 0);
   assert.ok(lines.some((l) => l.includes('REJECTED')));
   assert.equal(await fs.readFile(path.join(ctx.jobDir, 'agent/critique/brief.md'), 'utf8'), 'brief');
 });

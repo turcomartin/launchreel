@@ -57,7 +57,7 @@ async function serveDir(dir: string): Promise<{ base: string; close: () => Promi
 }
 
 export function specFiles(spec: ReelSpec): string[] {
-  return [spec.scenes.phone.shot, ...spec.scenes.desktop.cards.map((c) => c.src), ...(spec.brand.logo ? [spec.brand.logo] : [])];
+  return [...(spec.scenes.phone ? [spec.scenes.phone.shot] : []), ...spec.scenes.desktop.cards.map((c) => c.src), ...(spec.brand.logo ? [spec.brand.logo] : [])];
 }
 
 async function assetMeta(spec: ReelSpec, jobDir: string): Promise<AssetMeta> {
@@ -125,7 +125,10 @@ export function keyFrames(spec: ReelSpec): { name: string; frame: number }[] {
   const t = spec.timeline;
   const starts = [0, t.name, t.statement, t.phone, t.desktop, t.end, spec.durationSec];
   const names = ['intro', 'name', 'statement', 'phone', 'desktop', 'end'];
-  return [{ name: 'first', frame: 15 }, ...names.map((name, i) => ({ name, frame: sec(starts[i] + (starts[i + 1] - starts[i]) * 0.6) }))];
+  return [
+    { name: 'first', frame: 15 },
+    ...names.flatMap((name, i) => (starts[i + 1] > starts[i] ? [{ name, frame: sec(starts[i] + (starts[i + 1] - starts[i]) * 0.6) }] : [])),
+  ];
 }
 
 export async function renderStills(o: { spec: ReelSpec; jobDir: string; outDir: string; scale?: number }): Promise<string[]> {

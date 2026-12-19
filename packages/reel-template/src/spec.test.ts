@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_STYLE, ReelSpec, SAMPLE_SPEC, STYLE_OPTIONS, luminance, styleOf, visibleOnBlack } from './spec';
+import { DEFAULT_STYLE, ReelSpec, SAMPLE_SPEC, STYLE_OPTIONS, cutTimes, luminance, styleOf, visibleOnBlack } from './spec';
 
 test('the sample spec is valid', () => {
   assert.equal(ReelSpec.safeParse(SAMPLE_SPEC).success, true);
@@ -23,7 +23,7 @@ test('the hit must be on the phone scene', () => {
 
 test('a path in a file name fails', () => {
   const bad = structuredClone(SAMPLE_SPEC);
-  bad.scenes.phone.shot = '../../etc/passwd.png';
+  bad.scenes.phone!.shot = '../../etc/passwd.png';
   assert.equal(ReelSpec.safeParse(bad).success, false);
 });
 
@@ -76,8 +76,29 @@ test('word-burst-hold is valid and has the same length rule as word-burst', () =
 
 test('a draw-on point outside the screen fails', () => {
   const bad = structuredClone(SAMPLE_SPEC);
-  bad.scenes.phone.point = { x: 1.2, y: 0.3 };
+  bad.scenes.phone!.point = { x: 1.2, y: 0.3 };
   assert.equal(ReelSpec.safeParse(bad).success, false);
-  bad.scenes.phone.point = { x: 0.5, y: 0.3, label: 'Start free' };
+  bad.scenes.phone!.point = { x: 0.5, y: 0.3, label: 'Start free' };
   assert.equal(ReelSpec.safeParse(bad).success, true);
+});
+
+test('a spec with no phone is valid when timeline.phone equals timeline.desktop and the hit is there', () => {
+  const ok = structuredClone(SAMPLE_SPEC);
+  delete ok.scenes.phone;
+  ok.timeline = { ...ok.timeline, phone: ok.timeline.desktop };
+  ok.sound = { hit: ok.timeline.desktop };
+  assert.equal(ReelSpec.safeParse(ok).success, true);
+  assert.deepEqual(cutTimes(ok), [...new Set(cutTimes(ok))]);
+});
+
+test('a spec with no phone fails if the phone scene still has time, or with a phone move', () => {
+  const bad = structuredClone(SAMPLE_SPEC);
+  delete bad.scenes.phone;
+  assert.equal(ReelSpec.safeParse(bad).success, false);
+  const bad2 = structuredClone(SAMPLE_SPEC);
+  delete bad2.scenes.phone;
+  bad2.timeline = { ...bad2.timeline, phone: bad2.timeline.desktop };
+  bad2.sound = { hit: bad2.timeline.desktop };
+  bad2.style = { emphasis: 'punch-in' };
+  assert.equal(ReelSpec.safeParse(bad2).success, false);
 });

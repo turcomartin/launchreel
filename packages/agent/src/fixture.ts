@@ -113,7 +113,7 @@ export class FixtureRunner implements AgentRunner {
       ['0', 'Intro', v.spec.scenes.intro.text, 'Low drone, first sound in 0.2 s', ''],
       [t.name, 'Name', v.spec.scenes.name.lines.join(' '), 'Chords start', 'Soft hit, shimmer'],
       [t.statement, 'Statement', `${v.spec.scenes.statement.lineA} / ${v.spec.scenes.statement.lineB}`, 'Pulse, build', 'Whoosh on the cut, riser, breath'],
-      [t.phone, 'Phone', v.spec.scenes.phone.headline, 'Full groove', 'THE hit: impact + crash + sub drop'],
+      [t.phone, 'Phone', v.spec.scenes.phone?.headline ?? '(no phone)', 'Full groove', 'THE hit: impact + crash + sub drop'],
       [t.desktop, 'Desktop', v.spec.scenes.desktop.cards.map((k) => k.label).join(', '), 'Groove continues', 'Reverse swell, whoosh'],
       [t.end, 'End card', `${v.spec.scenes.end.title} / ${v.spec.scenes.end.cta}`, 'Final chord, fade', 'Soft hit, shimmer'],
     ];

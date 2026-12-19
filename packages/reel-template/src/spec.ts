@@ -89,14 +89,16 @@ export const ReelSpec = z
          * x and y are fractions of the visible screen (0,0 = top left). The label must be on the site.
          */
         point: z.object({ x: z.number().min(0.05).max(0.95), y: z.number().min(0.05).max(0.95), label: z.string().min(1).max(24).optional() }).optional(),
-      }),
+      })
+        // Optional. With no phone, timeline.phone equals timeline.desktop (a 0 s scene) and the hit is on the desktop.
+        .optional(),
       desktop: z.object({
         headline: z.string().min(1).max(40),
         cards: z.array(z.object({ src: file, label: z.string().min(1).max(28) })).min(1).max(3),
       }),
       end: z.object({ title: z.string().min(1).max(40), label: z.string().max(60).optional(), cta: z.string().min(1).max(28) }),
     }),
-    /** The one strong sync point of the film. It must be the start of the phone scene. */
+    /** The one strong sync point of the film. It must be timeline.phone: the start of the phone scene, or of the desktop scene if there is no phone. */
     sound: z.object({ hit: onBeat }),
     /** Optional editing moves. Leave it out for the default keynote look. */
     style: styleSchema.optional(),
@@ -105,12 +107,20 @@ export const ReelSpec = z
     const t = s.timeline;
     const starts = [0, t.name, t.statement, t.phone, t.desktop, t.end, s.durationSec];
     const names = ['intro', 'name', 'statement', 'phone', 'desktop', 'end'];
+    const noPhone = !s.scenes.phone;
+    if (noPhone && t.phone !== t.desktop)
+      ctx.addIssue({ code: 'custom', path: ['timeline', 'phone'], message: 'with no scenes.phone, timeline.phone must equal timeline.desktop' });
+    if (noPhone && s.style?.emphasis && s.style.emphasis !== 'none')
+      ctx.addIssue({ code: 'custom', path: ['style', 'emphasis'], message: 'the emphasis is on the phone headline: it needs scenes.phone' });
+    if (noPhone && s.style?.phone && s.style.phone !== 'rise')
+      ctx.addIssue({ code: 'custom', path: ['style', 'phone'], message: 'a phone move needs scenes.phone' });
     for (let i = 0; i < names.length; i++) {
       const len = starts[i + 1] - starts[i];
+      if (noPhone && names[i] === 'phone') continue;
       if (len < 2) ctx.addIssue({ code: 'custom', path: ['timeline'], message: `scene "${names[i]}" is ${len} s. Minimum is 2 s.` });
     }
     if (t.name > 3) ctx.addIssue({ code: 'custom', path: ['timeline', 'name'], message: 'show the name in the first 3 s' });
-    if (s.sound.hit !== t.phone) ctx.addIssue({ code: 'custom', path: ['sound', 'hit'], message: 'the hit must be on the start of the phone scene' });
+    if (s.sound.hit !== t.phone) ctx.addIssue({ code: 'custom', path: ['sound', 'hit'], message: 'the hit must be on timeline.phone (the start of the phone scene, or of the desktop with no phone)' });
     if (s.style?.statement === 'word-burst' || s.style?.statement === 'word-burst-hold') {
       const words = `${s.scenes.statement.lineA} ${s.scenes.statement.lineB}`.split(/\s+/).filter(Boolean).length;
       const needS = words * 0.25 + 1;
@@ -128,7 +138,7 @@ export type AssetMeta = Record<string, { w: number; h: number }>;
 export type ReelProps = { spec: ReelSpec; assetBase: string; assets: AssetMeta; audio: boolean };
 
 export const sec = (s: number) => Math.round(s * FPS);
-export const cutTimes = (s: ReelSpec) => [s.timeline.name, s.timeline.statement, s.timeline.phone, s.timeline.desktop, s.timeline.end];
+export const cutTimes = (s: ReelSpec) => [...new Set([s.timeline.name, s.timeline.statement, s.timeline.phone, s.timeline.desktop, s.timeline.end])];
 
 /** Default 20 s timeline: the 22 s table of the apple-show-video skill, on the same 120 BPM grid. */
 export const DEFAULT_TIMELINE = { name: 2.5, statement: 5.5, phone: 8.5, desktop: 14, end: 17.5 };

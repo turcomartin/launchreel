@@ -186,8 +186,9 @@ sl.end_at(sfx, sl.riser(min(2.6, HIT - T["statement"] - 0.3)), HIT - 0.25, -20) 
 sl.place(sfx, sl.impact(3.0, weight=0.6, bright=1.4), HIT, -2)                         # THE hit
 sl.place(sfx, crash(), HIT, -9)
 sl.place(sfx, sl.sub_drop(2.0), HIT, -17)
-sl.end_at(sfx, sl.reverse_swell(1.0), T["desktop"], -20)
-sl.place(sfx, sl.whoosh(0.6, 500, 6000, (0.6, -0.6)), T["desktop"] - 0.6 * 0.55, -18)
+if T["desktop"] > HIT:  # with no phone, the desktop starts on the hit: no cut sound in the breath
+    sl.end_at(sfx, sl.reverse_swell(1.0), T["desktop"], -20)
+    sl.place(sfx, sl.whoosh(0.6, 500, 6000, (0.6, -0.6)), T["desktop"] - 0.6 * 0.55, -18)
 if STYLE["ending"] == "silent-lockup":
     # Silent lockup: 1 clean chime, nothing else (the music stops below).
     sl.place(sfx, sl.click(1568, 0.05), T["end"], -16)
@@ -221,7 +222,8 @@ texts = [(6 / FPS, spec["scenes"]["intro"]["text"], 0.0)]
 la, lb = spec["scenes"]["statement"]["lineA"], spec["scenes"]["statement"]["lineB"]
 texts.append((T["statement"], la, 0.0))
 texts.append((T["statement"] + (len(la) * TYPE + 6 / FPS if STYLE["text"] == "typewriter" else 1.0), lb, 0.0))
-texts.append((HIT + 14 / FPS, spec["scenes"]["phone"]["headline"], 0.0))
+if spec["scenes"].get("phone"):
+    texts.append((HIT + 14 / FPS, spec["scenes"]["phone"]["headline"], 0.0))
 texts.append((T["end"] + 6 / FPS, spec["scenes"]["end"]["title"], 0.0))
 
 if STYLE["sound"] == "per-action":
