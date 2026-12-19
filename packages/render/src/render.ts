@@ -8,17 +8,19 @@ import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import sharp from 'sharp';
 import { ReelSpec, sec, type AssetMeta, type ReelProps } from '@launchreel/reel-template/spec';
+import { bundleIsCurrent, writeBundleHash } from './bundle-hash';
 import { BUNDLE_DIR, TEMPLATE_DIR, findBrowser } from './paths';
 
 export async function buildBundle(force = false): Promise<string> {
-  const marker = path.join(BUNDLE_DIR, 'index.html');
-  if (!force && fs.existsSync(marker)) return BUNDLE_DIR;
+  // Build again when the template source changed. Else the render uses old template code.
+  if (!force && bundleIsCurrent(BUNDLE_DIR, TEMPLATE_DIR)) return BUNDLE_DIR;
   await fsp.rm(BUNDLE_DIR, { recursive: true, force: true });
   await bundle({
     entryPoint: path.join(TEMPLATE_DIR, 'src/index.ts'),
     publicDir: path.join(TEMPLATE_DIR, 'public'),
     outDir: BUNDLE_DIR,
   });
+  writeBundleHash(BUNDLE_DIR, TEMPLATE_DIR);
   return BUNDLE_DIR;
 }
 
