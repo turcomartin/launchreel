@@ -27,6 +27,10 @@ spec = json.load(open(args.spec))
 DUR = float(spec["durationSec"])
 T = spec["timeline"]
 HIT = float(spec["sound"]["hit"])
+# The editing moves (spec.ts STYLE_OPTIONS). The defaults give the same score as before.
+STYLE = {"text": "keynote", "statement": "two-lines", "cut": "fade", "emphasis": "none", "ending": "fade", "sound": "score", **spec.get("style", {})}
+FPS = 30
+EMPHASIS = HIT + 30 / FPS  # keep in step with EMPHASIS_AT in spec.ts
 BEAT = 0.5  # 120 BPM
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
@@ -182,10 +186,72 @@ sl.end_at(sfx, sl.riser(min(2.6, HIT - T["statement"] - 0.3)), HIT - 0.25, -20) 
 sl.place(sfx, sl.impact(3.0, weight=0.6, bright=1.4), HIT, -2)                         # THE hit
 sl.place(sfx, crash(), HIT, -9)
 sl.place(sfx, sl.sub_drop(2.0), HIT, -17)
-sl.end_at(sfx, sl.reverse_swell(1.0), T["desktop"], -20)
-sl.place(sfx, sl.whoosh(0.6, 500, 6000, (0.6, -0.6)), T["desktop"] - 0.6 * 0.55, -18)
-sl.place(sfx, sl.impact(2.0, weight=0.4, bright=0.7), T["end"], -14)
-sl.place(sfx, sl.shimmer(min(3.0, DUR - T["end"])), T["end"], -15)
+if T["desktop"] > HIT:  # with no phone, the desktop starts on the hit: no cut sound in the breath
+    sl.end_at(sfx, sl.reverse_swell(1.0), T["desktop"], -20)
+    sl.place(sfx, sl.whoosh(0.6, 500, 6000, (0.6, -0.6)), T["desktop"] - 0.6 * 0.55, -18)
+if STYLE["ending"] == "silent-lockup":
+    # Silent lockup: 1 clean chime, nothing else (the music stops below).
+    sl.place(sfx, sl.click(1568, 0.05), T["end"], -16)
+    chime = bus()
+    bell(chime, 84, T["end"], 0.35, 0.0, 2.4)
+    sfx += chime
+else:
+    sl.place(sfx, sl.impact(2.0, weight=0.4, bright=0.7), T["end"], -14)
+    sl.place(sfx, sl.shimmer(min(3.0, DUR - T["end"])), T["end"], -15)
+
+
+def pop(t, gain_db=-14):
+    """A short pitched pop (playful)."""
+    n = int(0.09 * SR)
+    f = np.linspace(950, 320, n)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.002, 0.07)
+    sl.place(sfx, stereo(x.astype(np.float32)), t, gain_db)
+
+
+def slide_whistle(t_end, length=0.45, gain_db=-16):
+    """A sine that slides up and ends on t_end (playful)."""
+    n = int(length * SR)
+    f = np.geomspace(480, 1500, n) * (1 + 0.012 * np.sin(2 * np.pi * 6 * np.arange(n) / SR))
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.03, 0.05)
+    sl.end_at(sfx, stereo(x.astype(np.float32)), t_end, gain_db)
+
+
+# Text entrances (frames after the scene start). Keep in step with Reel.tsx and moves.tsx.
+TYPE = 2 / FPS
+texts = [(6 / FPS, spec["scenes"]["intro"]["text"], 0.0)]
+la, lb = spec["scenes"]["statement"]["lineA"], spec["scenes"]["statement"]["lineB"]
+texts.append((T["statement"], la, 0.0))
+texts.append((T["statement"] + (len(la) * TYPE + 6 / FPS if STYLE["text"] == "typewriter" else 1.0), lb, 0.0))
+if spec["scenes"].get("phone"):
+    texts.append((HIT + 14 / FPS, spec["scenes"]["phone"]["headline"], 0.0))
+texts.append((T["end"] + 6 / FPS, spec["scenes"]["end"]["title"], 0.0))
+
+if STYLE["sound"] == "per-action":
+    # 1 sound for each visible action (signature edit "1 sound per action").
+    for c in (T["name"], T["end"]):
+        sl.place(sfx, sl.whoosh(0.5, 400, 5000), c - 0.5 * 0.55, -20)
+    if STYLE["emphasis"] != "none":
+        sl.place(sfx, sl.impact(1.2, weight=0.5, bright=1.2), EMPHASIS, -10)
+    if STYLE["statement"] in ("word-burst", "word-burst-hold"):
+        words = (la + " " + lb).split()
+        for k in range(len(words)):
+            sl.place(sfx, sl.click(1800 if k % 2 else 1400, 0.05), T["statement"] + k * 0.25, -17)
+    if STYLE["text"] == "typewriter":
+        for t0, txt, _ in texts:
+            for k, ch in enumerate(txt):
+                if ch != " ":
+                    sl.place(sfx, sl.click(2600 + 300 * (k % 3), 0.03), t0 + k * TYPE, -24)
+    if STYLE["cut"] == "film-roll":
+        for c in (T["name"], T["statement"], T["desktop"], T["end"]):
+            sl.place(sfx, sl.whoosh(0.5, 200, 1800, (-0.3, 0.3)), c - 0.25, -21)
+elif STYLE["sound"] == "playful":
+    for t0, _, _ in texts:
+        pop(t0)
+    slide_whistle(EMPHASIS if STYLE["emphasis"] != "none" else HIT + 1.0)
+
+if STYLE["cut"] == "whip" and STYLE["sound"] == "score":
+    for c in (T["name"], T["end"]):
+        sl.place(sfx, sl.whoosh(0.5, 400, 5000), c - 0.5 * 0.55, -20)
 
 # ---- Mix and master (skill section 4: the order matters) ----
 stems = {"pads": hp(pads, 110), "drums": drums, "plucks": hp(plucks, 150), "lead": hp(lead, 250)}
@@ -200,10 +266,15 @@ music = sl.duck(music, sfx, depth_db=4)
 sfx_wet = sl.room(sl.soft_clip(sfx, 9), size=0.5, wet=0.12)
 sl.suck_out(music, HIT, 0.2, depth_db=7, fade=0.3)   # a breath, not a hole
 sl.suck_out(sfx_wet, HIT, 0.2, depth_db=7, fade=0.3)
+if STYLE["ending"] == "silent-lockup":
+    # The music stops on the lockup. Only the chime rings.
+    i0, nf0 = int(T["end"] * SR), int(0.06 * SR)
+    music[i0:i0 + nf0] *= np.linspace(1, 0, nf0)[:, None]
+    music[i0 + nf0:] = 0
 # The AAC encode of the MP4 raises the true peak by a few tenths of a dB (measured: -1.1 -> -0.8).
 # The master leaves room, so the final video still passes the -1 dBTP check.
 mix = sl.master(music + sfx_wet, lufs=-14.0, tp=-2.0)
-nf = int(0.4 * SR)
+nf = int((0.03 if STYLE["ending"] == "abrupt" else 0.4) * SR)  # abrupt end: no fade
 mix[-nf:] *= np.linspace(1, 0, nf)[:, None]
 
 if args.stems:

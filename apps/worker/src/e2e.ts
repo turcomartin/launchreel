@@ -4,14 +4,16 @@
 //   AGENT_MODE=session pnpm e2e <url>                the Claude session writes the cards and the spec (no API key).
 //                                                    Without --card, the run waits for <job>/agent/choice.json
 //   pnpm e2e <url> --queue [--card A|B]              through Postgres + pg-boss + the worker handlers
+//   --taste .launchreel/profile/taste.json           path 1: the taste of the user picks the editing moves
 //
 // Local fixture site:  node scripts/serve-fixture.mjs  then
 //   CAPTURE_ALLOW_PRIVATE=1 pnpm e2e http://127.0.0.1:4321/
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Cause, Effect, Exit, Layer } from 'effect';
-import { waitForJson } from '@launchreel/agent';
+import { Taste, heroMoves, recipe, waitForJson } from '@launchreel/agent';
 import { REPO_ROOT } from '@launchreel/render';
+import { userPath } from './cli-path';
 import { Agent, AgentLive, SettingsLive, StudioLive, consoleJobLog, step } from './services';
 import { recordChoice, stageCapture, stageCards, stageCritique, stageRender, stageScript } from './stages';
 
@@ -22,7 +24,7 @@ const flag = (name: string) => {
 };
 const url = argv.find((a) => /^https?:\/\//.test(a));
 if (!url) {
-  console.error('usage: pnpm e2e <url> [--card A|B] [--out <folder>] [--queue]');
+  console.error('usage: pnpm e2e <url> [--card A|B] [--out <folder>] [--taste <taste.json>] [--queue]');
   process.exit(2);
 }
 const cardFlag = flag('--card') as 'A' | 'B' | undefined;
@@ -33,9 +35,19 @@ const say = (m: string) => Effect.sync(() => console.log(`${stamp()} ${m}`));
 
 /** The stages in this process. No database, no queue: only the services the stages ask for. */
 const direct = Effect.gen(function* () {
-  const jobDir = path.resolve(flag('--out') ?? path.join(REPO_ROOT, '.data/e2e', new Date().toISOString().replace(/[:.]/g, '-')));
+  const out = flag('--out');
+  const jobDir = out ? userPath(out) : path.resolve(path.join(REPO_ROOT, '.data/e2e', new Date().toISOString().replace(/[:.]/g, '-')));
   yield* step('make the job folder', () => fs.mkdir(jobDir, { recursive: true }));
   yield* say(`job folder: ${jobDir}; agent: ${(yield* Agent).name}`);
+  const tasteArg = flag('--taste');
+  const tasteFile = tasteArg ? userPath(tasteArg) : undefined;
+  if (tasteFile) {
+    // Check the file before the run, then put it in the job. The agent gets RECIPE.md from it.
+    const taste = yield* step('read the taste profile', async () => Taste.parse(JSON.parse(await fs.readFile(tasteFile, 'utf8'))));
+    yield* step('copy the taste profile into the job', () => fs.writeFile(path.join(jobDir, 'taste.json'), JSON.stringify(taste, null, 2)));
+    const r = recipe(taste);
+    yield* say(`taste: ${r.mix.map((m) => `${Math.round(m.weight * 100)}% ${m.creator}`).join(', ')}; moves: ${JSON.stringify(r.style)}; hero moves: ${heroMoves(r.style).length}`);
+  }
   yield* say('state: capturing');
   yield* stageCapture(jobDir, url);
   yield* say('state: drafting_cards');

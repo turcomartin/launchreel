@@ -67,7 +67,7 @@ export function critiqueBrief(card: DirectorCard, spec: ReelSpec, approval?: { w
     cardToMarkdown(card, approval),
     '## The film',
     `Keynote-style launch reel for ${spec.brand.name}. 1080 x 1920, 30 fps, ${spec.durationSec} s, 120 BPM. Made from a fixed template and a JSON spec.`,
-    `Shots: intro 0 s, name ${t.name} s, statement ${t.statement} s, phone (the hit) ${t.phone} s, desktop ${t.desktop} s, end card ${t.end} s.`,
+    `Shots: intro 0 s, name ${t.name} s, statement ${t.statement} s, ${spec.scenes.phone ? `phone (the hit) ${t.phone} s, desktop ${t.desktop} s` : `no phone, desktop (the hit) ${t.desktop} s`}, end card ${t.end} s.`,
     '',
     '## Limits',
     'Only spec fields can change: texts (they must be on the customer site), labels, card choice and order, 2 brand colors, times on the beat, scroll. The template code, the device frames and the music engine cannot change in this round.',

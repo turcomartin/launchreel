@@ -58,11 +58,12 @@ ReelSpec (the pipeline rejects anything else):
     "intro": { "text": "≤ 24 chars" },
     "name": { "lines": ["1-3 lines, each ≤ 18 chars"], "label": "optional, ≤ 48 chars" },
     "statement": { "lineA": "≤ 30 chars", "lineB": "≤ 30 chars" },
-    "phone": { "headline": "≤ 30", "accent": "optional, ≤ 30", "shot": "mobile-full.jpg", "scroll": 1 },
+    "phone": { "headline": "≤ 30", "accent": "optional, ≤ 30", "shot": "mobile-full.jpg", "scroll": 1, "point": "optional: { x, y, label }" },
     "desktop": { "headline": "≤ 40", "cards": [{ "src": "desktop-1.jpg", "label": "≤ 28" }] },
     "end": { "title": "≤ 40", "label": "optional, ≤ 60", "cta": "≤ 28" }
   },
-  "sound": { "hit": 8.5 }
+  "sound": { "hit": 8.5 },
+  "style": "optional: the editing moves, see below"
 }
 ```
 
@@ -74,6 +75,26 @@ Rules the pipeline checks:
 4. **Every text must be on the site** (in `capture.json`), word for word. You may cut a sentence at a word boundary, and you may cut one sentence in 2 for `lineA` and `lineB`. Exceptions, the fixed phrases: intro `Introducing.` / `Presentamos.` / `Meet.` / `Say hello to.` / `New.`; phone `In your pocket.` / `On every phone.` / `En tu bolsillo.`; desktop `Built for every screen.` / `On every screen.` / `En cada pantalla.`; cta `Link in bio ↗` / `Try it today ↗` / `See it live ↗` / `Link en la bio ↗` / `Probalo hoy ↗`.
 5. File names must be `reelFile` values from `capture.json` → `shots`, or the logo file.
 6. Colors are `#rrggbb`. The background is black: the template lifts a dark color, but choose colors that read as a glow.
+
+Editing moves (optional). Leave `style` out for the default keynote look. Each field picks 1 move. Every field is optional, and a missing field keeps its default (the first value):
+
+| Field | Values | The move |
+| --- | --- | --- |
+| `text` | `keynote`, `stroke`, `typewriter`, `stop-motion`, `inner-voice`, `side-block` | How the headlines look and enter |
+| `statement` | `two-lines`, `word-burst`, `word-burst-hold` | `word-burst`: 1 word every 0.25 s, then the full statement. `word-burst-hold`: the same, but the last word stays and the full statement does not show. Both need 0.25 s for each word + 1 s in the statement scene |
+| `grade` | `clean`, `matte`, `film`, `mono-accent` | The color treatment of the film |
+| `cut` | `fade`, `whip`, `film-roll` | The cut between scenes. The breath before the hit stays |
+| `phone` | `rise`, `pull-back` | How the phone enters on the hit |
+| `emphasis` | `none`, `punch-in`, `punchline-zoom` | A zoom on the phone headline, 1 s after the hit |
+| `desktop` | `carousel`, `through-object`, `layer-build` | How the desktop cards change |
+| `ending` | `fade`, `abrupt`, `silent-lockup` | How the film ends. `silent-lockup` stops the music on the end card |
+| `sound` | `score`, `per-action`, `playful` | Sound effects over the score |
+
+- `scenes.phone` is optional. To leave out the phone, remove `scenes.phone` and set `timeline.phone` equal to `timeline.desktop` (a 0 s scene). The hit (`sound.hit`) is then the start of the desktop scene. Do not set `style.phone` or `style.emphasis` with no phone.
+- `scenes.phone.point` draws a line to 1 place on the first screen of the phone shot, then the page scrolls. `x` and `y` are fractions of the screen (0.05 to 0.95). Look at the shot to choose the place. The `label` must be on the site.
+- If `RECIPE.md` is in the working folder, the user has a taste profile. Put its `style` in spec.json. Drop a move only if it goes against the chosen card (its MOOD or NEVER line), and write why in shotlist.md. Do not add moves.
+- The pipeline rejects more than 2 hero moves (all fields that are not the default, except `grade`). More moves make a copy, not a melange.
+- Choose moves that fit the chosen card. A calm card does not get `whip` and `playful`.
 
 Craft rules (from the skills; the critics check them):
 

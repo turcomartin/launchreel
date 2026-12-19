@@ -8,17 +8,19 @@ import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import sharp from 'sharp';
 import { ReelSpec, sec, type AssetMeta, type ReelProps } from '@launchreel/reel-template/spec';
+import { bundleIsCurrent, writeBundleHash } from './bundle-hash';
 import { BUNDLE_DIR, TEMPLATE_DIR, findBrowser } from './paths';
 
 export async function buildBundle(force = false): Promise<string> {
-  const marker = path.join(BUNDLE_DIR, 'index.html');
-  if (!force && fs.existsSync(marker)) return BUNDLE_DIR;
+  // Build again when the template source changed. Else the render uses old template code.
+  if (!force && bundleIsCurrent(BUNDLE_DIR, TEMPLATE_DIR)) return BUNDLE_DIR;
   await fsp.rm(BUNDLE_DIR, { recursive: true, force: true });
   await bundle({
     entryPoint: path.join(TEMPLATE_DIR, 'src/index.ts'),
     publicDir: path.join(TEMPLATE_DIR, 'public'),
     outDir: BUNDLE_DIR,
   });
+  writeBundleHash(BUNDLE_DIR, TEMPLATE_DIR);
   return BUNDLE_DIR;
 }
 
@@ -55,7 +57,7 @@ async function serveDir(dir: string): Promise<{ base: string; close: () => Promi
 }
 
 export function specFiles(spec: ReelSpec): string[] {
-  return [spec.scenes.phone.shot, ...spec.scenes.desktop.cards.map((c) => c.src), ...(spec.brand.logo ? [spec.brand.logo] : [])];
+  return [...(spec.scenes.phone ? [spec.scenes.phone.shot] : []), ...spec.scenes.desktop.cards.map((c) => c.src), ...(spec.brand.logo ? [spec.brand.logo] : [])];
 }
 
 async function assetMeta(spec: ReelSpec, jobDir: string): Promise<AssetMeta> {
@@ -123,7 +125,10 @@ export function keyFrames(spec: ReelSpec): { name: string; frame: number }[] {
   const t = spec.timeline;
   const starts = [0, t.name, t.statement, t.phone, t.desktop, t.end, spec.durationSec];
   const names = ['intro', 'name', 'statement', 'phone', 'desktop', 'end'];
-  return [{ name: 'first', frame: 15 }, ...names.map((name, i) => ({ name, frame: sec(starts[i] + (starts[i + 1] - starts[i]) * 0.6) }))];
+  return [
+    { name: 'first', frame: 15 },
+    ...names.flatMap((name, i) => (starts[i + 1] > starts[i] ? [{ name, frame: sec(starts[i] + (starts[i + 1] - starts[i]) * 0.6) }] : [])),
+  ];
 }
 
 export async function renderStills(o: { spec: ReelSpec; jobDir: string; outDir: string; scale?: number }): Promise<string[]> {
