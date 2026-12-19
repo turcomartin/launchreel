@@ -195,14 +195,15 @@ export const StyledText: React.FC<{ lines: Line[]; size: number; at: number; gap
 /**
  * Word burst: 1 word at a time, 7.5 frames each (2 words per beat at 120 BPM), then a hard drop
  * into the still full statement.
+ * hold (word-burst-hold): no full statement at the end. The last word stays on screen until the cut.
  */
-export const WordBurst: React.FC<{ lineA: string; lineB: string; out: number }> = ({ lineA, lineB, out }) => {
+export const WordBurst: React.FC<{ lineA: string; lineB: string; out: number; hold?: boolean }> = ({ lineA, lineB, out, hold = false }) => {
   const C = useTheme();
   const f = useCurrentFrame();
   const words = [...lineA.split(/\s+/).map((w) => ({ w, b: false })), ...lineB.split(/\s+/).map((w) => ({ w, b: true }))].filter((x) => x.w);
   const per = 7.5;
-  const k = Math.floor(f / per);
-  const still = k >= words.length;
+  const k = Math.min(Math.floor(f / per), hold ? words.length - 1 : words.length);
+  const still = !hold && k >= words.length;
   const size = fitSize([lineA, lineB], 130);
   return (
     <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', opacity: out }}>

@@ -65,7 +65,7 @@ export const SLOT_SLIDERS: Record<StyleKey, Slider[]> = {
 /** The creator of each move (creators.md, "Signature edits"). A default value is the template itself. */
 export const MOVE_CREATOR: { [K in StyleKey]: Partial<Record<Style[K], string>> } = {
   text: { stroke: 'MrBeast', typewriter: 'J. Harris', 'stop-motion': 'Neistat', 'inner-voice': 'Chamberlain', 'side-block': 'Abdaal' },
-  statement: { 'word-burst': 'Apple' },
+  statement: { 'word-burst': 'Apple', 'word-burst-hold': 'Apple' },
   grade: { matte: 'MKBHD', film: 'McKinnon', 'mono-accent': 'Abdaal' },
   cut: { whip: 'McKinnon', 'film-roll': 'J. Harris' },
   phone: { 'pull-back': 'Neistat' },
@@ -77,6 +77,7 @@ export const MOVE_CREATOR: { [K in StyleKey]: Partial<Record<Style[K], string>> 
 /** A move that is far from the average of its creator gets its own scores on its slot sliders. */
 const OWN: Record<string, Partial<Vec>> = {
   'statement:word-burst': { E: 1 }, // 5-7 frames per word (Motionographer)
+  'statement:word-burst-hold': { E: 1 }, // the same burst; a tie keeps word-burst (the first value)
   'ending:silent-lockup': { E: -0.5 }, // silence and stillness
   'cut:whip': { E: 1 }, // a fast pan with motion blur
 };

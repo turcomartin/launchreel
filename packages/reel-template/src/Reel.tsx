@@ -99,7 +99,8 @@ const Statement: React.FC<Scene> = ({ dur }) => {
   const { lineA, lineB } = C.props.spec.scenes.statement;
   const out = interpolate(f, [dur - 15, dur - 6], [1, 0], clamp);
   const size = fitSize([lineA, lineB], 130);
-  if (C.style.statement === 'word-burst') return <WordBurst lineA={lineA} lineB={lineB} out={out} />;
+  if (C.style.statement === 'word-burst' || C.style.statement === 'word-burst-hold')
+    return <WordBurst lineA={lineA} lineB={lineB} out={out} hold={C.style.statement === 'word-burst-hold'} />;
   if (C.style.text !== 'keynote')
     return (
       <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', opacity: out }}>

@@ -81,7 +81,7 @@ Editing moves (optional). Leave `style` out for the default keynote look. Each f
 | Field | Values | The move |
 | --- | --- | --- |
 | `text` | `keynote`, `stroke`, `typewriter`, `stop-motion`, `inner-voice`, `side-block` | How the headlines look and enter |
-| `statement` | `two-lines`, `word-burst` | `word-burst`: 1 word every 0.25 s. It needs 0.25 s for each word + 1 s in the statement scene |
+| `statement` | `two-lines`, `word-burst`, `word-burst-hold` | `word-burst`: 1 word every 0.25 s, then the full statement. `word-burst-hold`: the same, but the last word stays and the full statement does not show. Both need 0.25 s for each word + 1 s in the statement scene |
 | `grade` | `clean`, `matte`, `film`, `mono-accent` | The color treatment of the film |
 | `cut` | `fade`, `whip`, `film-roll` | The cut between scenes. The breath before the hit stays |
 | `phone` | `rise`, `pull-back` | How the phone enters on the hit |

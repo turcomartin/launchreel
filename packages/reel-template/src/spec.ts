@@ -33,7 +33,7 @@ export const STYLE_OPTIONS = {
   /** How the headlines look and enter. */
   text: ['keynote', 'stroke', 'typewriter', 'stop-motion', 'inner-voice', 'side-block'],
   /** How the 2 lines of the statement enter. */
-  statement: ['two-lines', 'word-burst'],
+  statement: ['two-lines', 'word-burst', 'word-burst-hold'],
   /** The color treatment of the whole film. */
   grade: ['clean', 'matte', 'film', 'mono-accent'],
   /** The cut between 2 scenes. */
@@ -111,11 +111,11 @@ export const ReelSpec = z
     }
     if (t.name > 3) ctx.addIssue({ code: 'custom', path: ['timeline', 'name'], message: 'show the name in the first 3 s' });
     if (s.sound.hit !== t.phone) ctx.addIssue({ code: 'custom', path: ['sound', 'hit'], message: 'the hit must be on the start of the phone scene' });
-    if (s.style?.statement === 'word-burst') {
+    if (s.style?.statement === 'word-burst' || s.style?.statement === 'word-burst-hold') {
       const words = `${s.scenes.statement.lineA} ${s.scenes.statement.lineB}`.split(/\s+/).filter(Boolean).length;
       const needS = words * 0.25 + 1;
       if (starts[3] - starts[2] < needS)
-        ctx.addIssue({ code: 'custom', path: ['style', 'statement'], message: `word-burst needs ${needS} s for ${words} words (0.25 s each + 1 s)` });
+        ctx.addIssue({ code: 'custom', path: ['style', 'statement'], message: `${s.style.statement} needs ${needS} s for ${words} words (0.25 s each + 1 s)` });
     }
     const need = 1.5 * s.scenes.desktop.cards.length + 0.5;
     if (starts[5] - starts[4] < need)

@@ -64,6 +64,16 @@ test('a word burst with too many words for the statement scene fails', () => {
   assert.equal(ReelSpec.safeParse(bad).success, false);
 });
 
+test('word-burst-hold is valid and has the same length rule as word-burst', () => {
+  const ok = structuredClone(SAMPLE_SPEC);
+  ok.style = { statement: 'word-burst-hold' };
+  ok.scenes.statement = { lineA: 'a b c', lineB: 'd e' }; // 5 words: 2.25 s <= 3 s
+  assert.equal(ReelSpec.safeParse(ok).success, true);
+  const bad = structuredClone(ok);
+  bad.scenes.statement = { lineA: 'a b c d e f g h', lineB: 'i j k l m n o p' };
+  assert.equal(ReelSpec.safeParse(bad).success, false);
+});
+
 test('a draw-on point outside the screen fails', () => {
   const bad = structuredClone(SAMPLE_SPEC);
   bad.scenes.phone.point = { x: 1.2, y: 0.3 };

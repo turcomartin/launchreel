@@ -230,7 +230,7 @@ if STYLE["sound"] == "per-action":
         sl.place(sfx, sl.whoosh(0.5, 400, 5000), c - 0.5 * 0.55, -20)
     if STYLE["emphasis"] != "none":
         sl.place(sfx, sl.impact(1.2, weight=0.5, bright=1.2), EMPHASIS, -10)
-    if STYLE["statement"] == "word-burst":
+    if STYLE["statement"] in ("word-burst", "word-burst-hold"):
         words = (la + " " + lb).split()
         for k in range(len(words)):
             sl.place(sfx, sl.click(1800 if k % 2 else 1400, 0.05), T["statement"] + k * 0.25, -17)
