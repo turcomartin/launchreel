@@ -13,6 +13,7 @@ import path from 'node:path';
 import { Cause, Effect, Exit, Layer } from 'effect';
 import { Taste, heroMoves, recipe, waitForJson } from '@launchreel/agent';
 import { REPO_ROOT } from '@launchreel/render';
+import { userPath } from './cli-path';
 import { Agent, AgentLive, SettingsLive, StudioLive, consoleJobLog, step } from './services';
 import { recordChoice, stageCapture, stageCards, stageCritique, stageRender, stageScript } from './stages';
 
@@ -34,10 +35,12 @@ const say = (m: string) => Effect.sync(() => console.log(`${stamp()} ${m}`));
 
 /** The stages in this process. No database, no queue: only the services the stages ask for. */
 const direct = Effect.gen(function* () {
-  const jobDir = path.resolve(flag('--out') ?? path.join(REPO_ROOT, '.data/e2e', new Date().toISOString().replace(/[:.]/g, '-')));
+  const out = flag('--out');
+  const jobDir = out ? userPath(out) : path.resolve(path.join(REPO_ROOT, '.data/e2e', new Date().toISOString().replace(/[:.]/g, '-')));
   yield* step('make the job folder', () => fs.mkdir(jobDir, { recursive: true }));
   yield* say(`job folder: ${jobDir}; agent: ${(yield* Agent).name}`);
-  const tasteFile = flag('--taste');
+  const tasteArg = flag('--taste');
+  const tasteFile = tasteArg ? userPath(tasteArg) : undefined;
   if (tasteFile) {
     // Check the file before the run, then put it in the job. The agent gets RECIPE.md from it.
     const taste = yield* step('read the taste profile', async () => Taste.parse(JSON.parse(await fs.readFile(tasteFile, 'utf8'))));
