@@ -39,3 +39,6 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# the Lobby demo keeps its final renders in git (music.wav renders again from sound/soundtrack.py)
+!projects/lobby-demo/renders/*.mp4
