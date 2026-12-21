@@ -2,6 +2,7 @@ import React from 'react';
 import { Sequence, useCurrentFrame } from 'remotion';
 import { AppDot, QR, TiloMark } from './brand';
 import { C, SANS, SERIF, sec } from './theme';
+import { Copy, useCopy } from './copy';
 import { Swap, Tap, lerp } from './ui';
 
 /* Local times inside the phone sequence (seconds from S.phone). */
@@ -14,6 +15,8 @@ export const SCREEN_H = 1208;
 /* 1 · The camera sees the card in the room */
 const Scan: React.FC = () => {
   const f = useCurrentFrame();
+  const all = useCopy();
+  const T = all.scan;
   const lock = lerp(f, 8, 18);
   const pill = lerp(f, f0(0.6), f0(0.9));
   return (
@@ -35,10 +38,10 @@ const Scan: React.FC = () => {
         }}
       >
         <TiloMark size={44} />
-        <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 30, color: C.green, textAlign: 'center', lineHeight: 1.05 }}>
-          Ask us anything,
+        <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: all.qr.cardA.length > 18 ? 25 : 30, color: C.green, textAlign: 'center', lineHeight: 1.05 }}>
+          {all.qr.cardA}
           <br />
-          any hour.
+          {all.qr.cardB}
         </div>
         <div style={{ position: 'relative', padding: 10 }}>
           <QR size={150} />
@@ -61,24 +64,26 @@ const Scan: React.FC = () => {
       >
         <TiloMark size={52} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontSize: 22, fontWeight: 700, color: C.text }}>Casa Tilo concierge</span>
-          <span style={{ fontSize: 19, color: C.sub }}>Open the welcome page</span>
+          <span style={{ fontSize: 22, fontWeight: 700, color: C.text }}>{T.title}</span>
+          <span style={{ fontSize: 19, color: C.sub }}>{T.sub}</span>
         </div>
         <Tap at={f0(1.2)} x={240} y={42} />
       </div>
-      <span style={{ position: 'relative', fontSize: 19, color: '#E8E2DA' }}>Phone camera, no app to install</span>
+      <span style={{ position: 'relative', fontSize: 19, color: '#E8E2DA' }}>{T.note}</span>
     </div>
   );
 };
 
 /* 2 · Welcome page: one QR, every AI app */
-const APPS = [
-  { name: 'ChatGPT', sub: 'Opens with Casa Tilo ready', color: '#3A3B40', letter: 'C' },
-  { name: 'Claude', sub: 'Opens with Casa Tilo ready', color: '#B8613F', letter: 'C' },
-  { name: 'Gemini', sub: 'Copies your start message, then opens', color: '#3D5AFE', letter: 'G' },
+const APP_STYLE = [
+  { name: 'ChatGPT', color: '#3A3B40', letter: 'C' },
+  { name: 'Claude', color: '#B8613F', letter: 'C' },
+  { name: 'Gemini', color: '#3D5AFE', letter: 'G' },
 ];
 const Welcome: React.FC = () => {
   const f = useCurrentFrame();
+  const T = useCopy().welcome;
+  const APPS = APP_STYLE.map((a, i) => ({ ...a, sub: i === 2 ? T.gemini : T.ready }));
   const tTap = f0(1.7);
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#FBFAF8', display: 'flex', flexDirection: 'column', fontFamily: SANS }}>
@@ -87,8 +92,8 @@ const Welcome: React.FC = () => {
       </div>
       <div style={{ padding: '44px 34px 0', display: 'flex', flexDirection: 'column', gap: 18 }}>
         <TiloMark size={72} />
-        <div style={{ fontFamily: SERIF, fontSize: 58, lineHeight: 1.0, color: C.text }}>Welcome to Casa Tilo</div>
-        <div style={{ fontSize: 22, lineHeight: 1.4, color: C.sub }}>Your concierge for the stay. Open it in the AI app you already use.</div>
+        <div style={{ fontFamily: SERIF, fontSize: 58, lineHeight: 1.0, color: C.text }}>{T.title}</div>
+        <div style={{ fontSize: 22, lineHeight: 1.4, color: C.sub }}>{T.sub}</div>
       </div>
       <div style={{ padding: '30px 24px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {APPS.map((a, i) => (
@@ -118,9 +123,9 @@ const Welcome: React.FC = () => {
         ))}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 19, color: C.text, padding: '6px 6px' }}>
           <span style={{ width: 26, height: 26, borderRadius: 7, background: C.green, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>✓</span>
-          Remember my choice on this phone
+          {T.remember}
         </div>
-        <div style={{ fontSize: 18, color: C.link, padding: '0 6px' }}>No AI app? Read the guide here</div>
+        <div style={{ fontSize: 18, color: C.link, padding: '0 6px' }}>{T.noApp}</div>
       </div>
     </div>
   );
@@ -128,18 +133,17 @@ const Welcome: React.FC = () => {
 
 /* 3 + 4 · The chat: greeting, customs, menu, then questions */
 type Msg = { at: number; me?: boolean; body: React.ReactNode };
-const MENU = ['Plan my day', 'Where to eat tonight', 'Getting around', 'Hotel info: Wi-Fi, breakfast', 'Ask the front desk'];
-const MSGS: Msg[] = [
-  { at: 0.2, me: true, body: 'Hi! I’m staying at Casa Tilo. Please be my concierge.' },
+const messages = (t: Copy['chat']): Msg[] => [
+  { at: 0.2, me: true, body: t.start },
   {
     at: 1.0,
     body: (
       <>
-        <b>Welcome to Casa Tilo!</b> Lisbon is a city of hills, tiles and late dinners. A few things locals do:
+        <b>{t.hello}</b> {t.intro}
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span>· Dinner often starts after 20:00.</span>
-          <span>· Bread and olives on the table are a small charge if you eat them.</span>
-          <span>· Tipping is not expected. Rounding up is kind.</span>
+          {t.customs.map((c) => (
+            <span key={c}>· {c}</span>
+          ))}
         </div>
       </>
     ),
@@ -148,11 +152,11 @@ const MSGS: Msg[] = [
     at: 2.3,
     body: (
       <>
-        How can I make your stay better?
+        {t.menuQ}
         <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {MENU.map((m, i) => (
+          {t.menu.map((m, i) => (
             <span key={m} style={{ display: 'flex', gap: 10, alignItems: 'center', background: '#ffffff14', borderRadius: 12, padding: '8px 12px' }}>
-              <b style={{ color: '#E9D6B0' }}>{i + 1}</b>
+              <b style={{ color: C.sand }}>{i + 1}</b>
               {m}
             </span>
           ))}
@@ -160,10 +164,10 @@ const MSGS: Msg[] = [
       </>
     ),
   },
-  { at: 4.0, me: true, body: 'Can I check out at 1 pm tomorrow?' },
-  { at: 4.8, body: 'Yes. Late checkout until 14:00 is €20. Tell reception (ext 9) and they will note it. — Casa Tilo' },
-  { at: 5.9, me: true, body: '¿Dónde cenamos cerca?' },
-  { at: 6.6, body: 'La tasca de nuestra esquina, a 2 minutos. Pedí el pescado del día.' },
+  { at: 4.0, me: true, body: t.q1 },
+  { at: 4.8, body: t.a1 },
+  { at: 5.9, me: true, body: t.q2 },
+  { at: 6.6, body: t.a2 },
 ];
 
 const Bubble: React.FC<{ m: Msg }> = ({ m }) => {
@@ -194,14 +198,15 @@ const Bubble: React.FC<{ m: Msg }> = ({ m }) => {
 
 const Chat: React.FC = () => {
   const f = useCurrentFrame();
-  const shown = MSGS.filter((m) => f >= f0(m.at) - 1);
+  const T = useCopy().chat;
+  const shown = messages(T).filter((m) => f >= f0(m.at) - 1);
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#FBFAF8', display: 'flex', flexDirection: 'column', fontFamily: SANS }}>
       <div style={{ padding: '72px 24px 16px', display: 'flex', alignItems: 'center', gap: 14, borderBottom: `1.5px solid ${C.line}`, background: '#fff' }}>
         <AppDot color="#B8613F" letter="C" size={44} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: 22, fontWeight: 700 }}>Claude</span>
-          <span style={{ fontSize: 16, color: C.sub }}>The guest’s own AI app · with Casa Tilo’s guide</span>
+          <span style={{ fontSize: 16, color: C.sub }}>{T.header}</span>
         </div>
       </div>
       <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 14, padding: '0 22px 16px' }}>
@@ -210,7 +215,7 @@ const Chat: React.FC = () => {
         ))}
       </div>
       <div style={{ margin: '0 20px 40px', padding: '16px 22px', borderRadius: 30, border: `1.5px solid ${C.line}`, background: '#fff', fontSize: 20, color: C.sub }}>
-        Ask Casa Tilo anything
+        {T.input}
       </div>
     </div>
   );

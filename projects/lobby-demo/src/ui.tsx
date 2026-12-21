@@ -41,6 +41,9 @@ export const Headline: React.FC<{ size?: number; children: React.ReactNode; styl
       lineHeight: 0.98,
       color: C.ink,
       textAlign: 'center',
+      maxWidth: 1000,
+      marginLeft: 'auto',
+      marginRight: 'auto',
       ...style,
     }}
   >

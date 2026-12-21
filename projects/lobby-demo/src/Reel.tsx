@@ -4,6 +4,7 @@ import { A, Dashboard } from './admin';
 import { LobbyMark } from './brand';
 import { G, GuestScreen, Phone } from './guest';
 import { C, PACE, S, SANS, SERIF, TOTAL, easeInOut, sec } from './theme';
+import { Lang, LangCtx, useCopy } from './copy';
 import { Accent, Caption, Glow, Headline, Label, Reveal, lerp } from './ui';
 
 const len = (a: number, b: number) => sec(b - a);
@@ -16,14 +17,16 @@ const Out: React.FC<{ dur: number; children: React.ReactNode; k?: number }> = ({
 };
 
 /* 0 – 3 s · Hook: the questions guests ask */
-const QUESTIONS = [
-  { q: 'What should we see today?', x: 90, y: 470, at: 5 },
-  { q: 'Where do locals eat?', x: 380, y: 610, at: 18 },
-  { q: 'Do people tip here?', x: 120, y: 1230, at: 31 },
-  { q: 'Breakfast until when?', x: 400, y: 1370, at: 44 },
+const BUBBLES = [
+  { x: 90, y: 470, at: 5 },
+  { x: 380, y: 610, at: 18 },
+  { x: 120, y: 1230, at: 31 },
+  { x: 300, y: 1370, at: 44 },
 ];
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
+  const t = useCopy();
+  const QUESTIONS = BUBBLES.map((b, i) => ({ ...b, q: t.questions[i] }));
   return (
     <Out dur={len(S.hook, S.name)}>
       <Glow color={C.accent} size={1100} y="50%" opacity={0.22 * lerp(f, 0, 40)} />
@@ -56,10 +59,10 @@ const Hook: React.FC = () => {
       })}
       <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center' }}>
         <Reveal at={2}>
-          <Headline size={128}>
-            Guests love
+          <Headline size={120}>
+            {t.hookA}
             <br />
-            <Accent>to ask.</Accent>
+            <Accent>{t.hookB}</Accent>
           </Headline>
         </Reveal>
       </AbsoluteFill>
@@ -99,7 +102,7 @@ const Name: React.FC = () => {
         />
         <div style={{ position: 'absolute', top: 1110, width: '100%' }}>
           <Reveal at={28}>
-            <Label>AI concierge for independent hotels</Label>
+            <Label>{useCopy().tagline}</Label>
           </Reveal>
         </div>
       </AbsoluteFill>
@@ -108,24 +111,29 @@ const Name: React.FC = () => {
 };
 
 /* 6 – 8.5 s · Statement, from the deck cover */
-const Statement: React.FC = () => (
+const Statement: React.FC = () => {
+  const t = useCopy();
+  return (
   <Out dur={len(S.statement, S.hotelCh)}>
     <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center' }}>
       <Reveal at={0}>
-        <Headline size={118}>Your hotel,</Headline>
+        <Headline size={t.statementB.length > 26 ? 100 : 118}>{t.statementA}</Headline>
       </Reveal>
       <Reveal at={18}>
-        <Headline size={118}>
-          <Accent>in every guest’s pocket.</Accent>
+        <Headline size={t.statementB.length > 26 ? 100 : 118}>
+          <Accent>{t.statementB}</Accent>
         </Headline>
       </Reveal>
     </AbsoluteFill>
   </Out>
-);
+  );
+};
 
 /* Chapter cards: "For the hotel." and "For the guest." */
-const Chapter: React.FC<{ label: string; a: string; b: string; dur: number; flash?: boolean }> = ({ label, a, b, dur, flash }) => {
+const Chapter: React.FC<{ which: 'hotelCh' | 'guestCh'; dur: number; flash?: boolean }> = ({ which, dur, flash }) => {
   const f = useCurrentFrame();
+  const t = useCopy();
+  const { label, a, b } = t[which];
   const fl = flash ? lerp(f, 0, 2) * (1 - lerp(f, 2, 16)) : 0;
   return (
     <Out dur={dur} k={8}>
@@ -136,7 +144,7 @@ const Chapter: React.FC<{ label: string; a: string; b: string; dur: number; flas
           <Label style={{ color: C.sand, marginBottom: 26 }}>{label}</Label>
         </Reveal>
         <Reveal at={3} dur={16}>
-          <Headline size={150}>
+          <Headline size={t.chapterSize}>
             {a} <Accent>{b}</Accent>
           </Headline>
         </Reveal>
@@ -184,6 +192,7 @@ const cam = (f: number) => {
 /* 10 – 26 s · The dashboard, in 3D, with captions on top */
 const Admin: React.FC = () => {
   const f = useCurrentFrame();
+  const cap = useCopy().capAdmin;
   const dur = len(S.admin, S.guestCh);
   const rise = lerp(f, 0, 30);
   const drift = Math.sin(f / 90) * 4;
@@ -193,11 +202,11 @@ const Admin: React.FC = () => {
       <Glow color={C.accent} size={1300} y="62%" opacity={0.3 * rise} />
       <Caption
         items={[
-          { at: t(A.info) + 6, out: t(A.info + 2.4), label: 'Hotel info', a: 'Write it', b: 'your way.' },
-          { at: t(A.info + 2.6), out: t(A.style) - 8, label: 'One tap', a: 'Refine', b: 'with AI.' },
-          { at: t(A.style), out: t(A.city) - 8, label: 'Voice & style', a: 'Sounds like you.', b: 'Not a chatbot.' },
-          { at: t(A.city), out: t(A.qr) - 8, label: 'Neighborhood guide', a: 'Your city,', b: 'your tips.' },
-          { at: t(A.qr), out: dur - 14, label: 'QR · print card · scans', a: 'One code.', b: 'Every AI app.' },
+          { at: t(A.info) + 6, out: t(A.info + 2.4), ...cap[0] },
+          { at: t(A.info + 2.6), out: t(A.style) - 8, ...cap[1] },
+          { at: t(A.style), out: t(A.city) - 8, ...cap[2] },
+          { at: t(A.city), out: t(A.qr) - 8, ...cap[3] },
+          { at: t(A.qr), out: dur - 14, ...cap[4] },
         ]}
       />
       <div style={{ position: 'absolute', top: 530, left: 0, width: 1080, height: 1390, perspective: 2200, overflow: 'hidden', WebkitMaskImage: STAGE_MASK, maskImage: STAGE_MASK }}>
@@ -223,6 +232,7 @@ const Admin: React.FC = () => {
 const PHONE_SCALE = 0.86;
 const Guest: React.FC = () => {
   const f = useCurrentFrame();
+  const cap = useCopy().capGuest;
   const dur = len(S.phone, S.end);
   const rise = lerp(f, 0, 36);
   const t = (x: number) => sec(x);
@@ -232,10 +242,10 @@ const Guest: React.FC = () => {
       <Glow color={C.sand} size={700} x="25%" y="85%" opacity={0.1 * rise} />
       <Caption
         items={[
-          { at: t(G.scan) + 8, out: t(G.welcome) - 4, label: 'The guest', a: 'One scan.', b: 'No app to install.' },
-          { at: t(G.welcome), out: t(G.chat) - 8, label: 'Welcome page', a: 'ChatGPT, Claude', b: 'or Gemini.' },
-          { at: t(G.chat), out: t(G.ask) - 8, label: 'The greeting', a: 'Local customs.', b: 'A menu of options.' },
-          { at: t(G.ask), out: dur - 14, label: 'Any question', a: 'Your voice.', b: 'Their language.' },
+          { at: t(G.scan) + 8, out: t(G.welcome) - 4, ...cap[0] },
+          { at: t(G.welcome), out: t(G.chat) - 8, ...cap[1] },
+          { at: t(G.chat), out: t(G.ask) - 8, ...cap[2] },
+          { at: t(G.ask), out: dur - 14, ...cap[3] },
         ]}
       />
       <div style={{ position: 'absolute', top: 500, left: 282, width: 516, height: 1066, perspective: 1600 }}>
@@ -257,6 +267,7 @@ const Guest: React.FC = () => {
 /* 39 – 42 s · End card */
 const End: React.FC = () => {
   const f = useCurrentFrame();
+  const t = useCopy();
   const fade = 1 - lerp(f, TOTAL - sec(S.end) - 14, TOTAL - sec(S.end));
   return (
     <AbsoluteFill style={{ opacity: fade }}>
@@ -271,10 +282,10 @@ const End: React.FC = () => {
           </div>
         </Reveal>
         <Reveal at={12} style={{ marginTop: 40 }}>
-          <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 64, color: C.ink, textAlign: 'center' }}>Your hotel, in every guest’s pocket.</div>
+          <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 64, color: C.ink, textAlign: 'center', maxWidth: 900 }}>{t.endLine}</div>
         </Reveal>
         <Reveal at={24} style={{ marginTop: 40 }}>
-          <Label style={{ fontSize: 22 }}>Casa Tilo is a made-up example hotel</Label>
+          <Label style={{ fontSize: 22 }}>{t.endNote}</Label>
         </Reveal>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -289,7 +300,8 @@ const fontCss = `
 
 const scene = (a: number, b: number) => ({ from: sec(a), durationInFrames: sec(b - a) });
 
-export const Reel: React.FC<{ music?: boolean }> = ({ music = true }) => (
+export const Reel: React.FC<{ music?: boolean; lang?: Lang }> = ({ music = true, lang = 'en' }) => (
+  <LangCtx.Provider value={lang}>
   <AbsoluteFill style={{ background: C.black }}>
     <style>{fontCss}</style>
     {music ? <Audio src={staticFile('music.wav')} /> : null}
@@ -303,13 +315,13 @@ export const Reel: React.FC<{ music?: boolean }> = ({ music = true }) => (
       <Statement />
     </Sequence>
     <Sequence {...scene(S.hotelCh, S.admin)}>
-      <Chapter label="Admin view" a="For the" b="hotel." dur={len(S.hotelCh, S.admin)} />
+      <Chapter which="hotelCh" dur={len(S.hotelCh, S.admin)} />
     </Sequence>
     <Sequence {...scene(S.admin, S.guestCh)}>
       <Admin />
     </Sequence>
     <Sequence {...scene(S.guestCh, S.phone)}>
-      <Chapter label="Guest view" a="For the" b="guest." dur={len(S.guestCh, S.phone)} flash />
+      <Chapter which="guestCh" dur={len(S.guestCh, S.phone)} flash />
     </Sequence>
     <Sequence {...scene(S.phone, S.end)}>
       <Guest />
@@ -318,4 +330,5 @@ export const Reel: React.FC<{ music?: boolean }> = ({ music = true }) => (
       <End />
     </Sequence>
   </AbsoluteFill>
+  </LangCtx.Provider>
 );

@@ -2,13 +2,13 @@ import React from 'react';
 import { Sequence, interpolate, useCurrentFrame } from 'remotion';
 import { LobbyMark, QR, Sparkle, TiloMark } from './brand';
 import { C, SANS, SERIF, sec } from './theme';
+import { useCopy } from './copy';
 import { Caret, Swap, Tap, clamp, lerp, typed } from './ui';
 
 /* Local times inside the dashboard sequence (seconds from S.admin). */
 export const A = { info: 0, style: 6.5, city: 10, qr: 14, end: 18 };
 const f0 = (t: number) => sec(t);
 
-const NAV = ['Hotel info', 'Voice & style', 'Neighborhood', 'QR code', 'Print card'];
 
 const Card: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
   <div style={{ background: C.card, border: `1.5px solid ${C.line}`, borderRadius: 18, padding: 22, display: 'flex', flexDirection: 'column', gap: 14, ...style }}>
@@ -69,7 +69,9 @@ const Chip: React.FC<{ on: boolean; children: React.ReactNode; tap?: number[] }>
   </div>
 );
 
-const Pill: React.FC<{ kind: 'Done' | 'Check'; children: React.ReactNode; action?: string }> = ({ kind, children, action }) => (
+const Pill: React.FC<{ kind: 'Done' | 'Check'; children: React.ReactNode; action?: string }> = ({ kind, children, action }) => {
+  const t = useCopy();
+  return (
   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, fontSize: 18, lineHeight: 1.4, color: C.text }}>
     <span
       style={{
@@ -82,15 +84,18 @@ const Pill: React.FC<{ kind: 'Done' | 'Check'; children: React.ReactNode; action
         color: kind === 'Done' ? C.ok : C.link,
       }}
     >
-      {kind}
+      {kind === 'Done' ? t.done : t.check}
     </span>
     <span style={{ flex: 1 }}>{children}</span>
     {action ? <span style={{ fontWeight: 700, color: C.link, flexShrink: 0 }}>{action}</span> : null}
   </div>
-);
+  );
+};
 
 /* Sidebar, as in the design */
-const Side: React.FC<{ active: number }> = ({ active }) => (
+const Side: React.FC<{ active: number }> = ({ active }) => {
+  const t = useCopy();
+  return (
   <div style={{ width: 220, flexShrink: 0, background: '#fff', borderRight: `1.5px solid ${C.line}`, padding: '24px 14px', display: 'flex', flexDirection: 'column', gap: 22 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px' }}>
       <LobbyMark size={26} />
@@ -100,11 +105,11 @@ const Side: React.FC<{ active: number }> = ({ active }) => (
       <TiloMark size={36} />
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <span style={{ fontFamily: SERIF, fontSize: 22, lineHeight: 1.1 }}>Casa Tilo</span>
-        <span style={{ fontSize: 13, color: C.sub }}>12 rooms · Baixa</span>
+        <span style={{ fontSize: 13, color: C.sub }}>{t.rooms}</span>
       </div>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      {NAV.map((n, i) => (
+      {t.nav.map((n, i) => (
         <div
           key={n}
           style={{
@@ -123,25 +128,19 @@ const Side: React.FC<{ active: number }> = ({ active }) => (
     <div style={{ marginTop: 'auto', background: C.bg, borderRadius: 12, padding: 12, fontSize: 14, color: C.sub, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: C.text, fontWeight: 650 }}>
         <span style={{ width: 9, height: 9, borderRadius: 5, background: C.live }} />
-        Live
+        {t.live}
       </span>
-      Guests see your latest version.
+      {t.liveNote}
     </div>
   </div>
-);
+  );
+};
 
 /* 1 · Hotel info + Refine with AI */
-// The draft is already there; the hotel types the last line.
-const DRAFT = '12 rooms in an 1890 townhouse, lift to all floors. breakfast 7.30-10.30 in the courtyard, incl. vegan/GF if u ask the nite before. ';
-const TYPED = 'rooftop terrace open til 22h. laundry same day if in b4 10';
-const CLEAN = [
-  '12 rooms in an 1890 townhouse, with a lift to every floor.',
-  'Breakfast: 7:30–10:30 in the courtyard, included. Vegan and gluten-free on request the night before.',
-  'Rooftop terrace: open until 22:00.',
-  'Laundry: same day if it is in by 10:00.',
-];
 const Info: React.FC = () => {
   const f = useCurrentFrame();
+  const t = useCopy();
+  const T = t.info;
   const tType = f0(0.6);
   const tTap = f0(2.6);
   const refined = f >= tTap + 8;
@@ -149,22 +148,22 @@ const Info: React.FC = () => {
   const panel = lerp(f, tTap + 20, tTap + 36);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <Eyebrow>Hotel info</Eyebrow>
-      <Title>What your guests can ask about</Title>
+      <Eyebrow>{T.eyebrow}</Eyebrow>
+      <Title>{T.title}</Title>
       <Card>
-        <div style={{ fontSize: 22, fontWeight: 750 }}>About the hotel</div>
-        <FieldLabel>Rooms, facilities and services, in your own words</FieldLabel>
+        <div style={{ fontSize: 22, fontWeight: 750 }}>{T.card}</div>
+        <FieldLabel>{T.field}</FieldLabel>
         <div style={{ position: 'relative' }}>
           <Input focus={!refined} style={{ minHeight: 210, position: 'relative', overflow: 'hidden' }}>
             {refined ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {CLEAN.map((l) => (
+                {T.clean.map((l) => (
                   <span key={l}>{l}</span>
                 ))}
               </div>
             ) : (
               <>
-                {DRAFT + typed(TYPED, f, tType, 34)}
+                {T.draft + typed(T.typed, f, tType, 34)}
                 <Caret on={f > tType - 6} />
               </>
             )}
@@ -199,18 +198,18 @@ const Info: React.FC = () => {
             }}
           >
             <Sparkle size={22} />
-            Refine with AI
+            {T.refine}
             <Tap at={tTap} x={100} y={25} />
           </div>
-          <span style={{ fontSize: 16, color: C.sub }}>1 Write · 2 Refine · 3 Publish</span>
+          <span style={{ fontSize: 16, color: C.sub }}>{T.steps}</span>
         </div>
       </Card>
       <div style={{ opacity: panel, transform: `translateY(${(1 - panel) * 30}px)` }}>
         <Card style={{ gap: 14 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: C.sub, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Checked 18 answers</div>
-          <Pill kind="Done">Fixed 3 typos and wrote out the short forms.</Pill>
-          <Pill kind="Check" action="Add">
-            Guests often ask about parking, and it is not here yet.
+          <div style={{ fontSize: 16, fontWeight: 700, color: C.sub, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{T.checked}</div>
+          <Pill kind="Done">{T.fixed}</Pill>
+          <Pill kind="Check" action={T.add}>
+            {T.parking}
           </Pill>
         </Card>
       </div>
@@ -219,14 +218,10 @@ const Info: React.FC = () => {
 };
 
 /* 2 · Voice & style */
-const TONES = [
-  { id: 'Warm', reply: 'Of course! Breakfast is in the courtyard from 7:30 to 10:30. If you sleep in, tell reception the night before and we will keep a tray for you.' },
-  { id: 'Crisp', reply: 'Breakfast: 7:30–10:30, courtyard. Want a late tray? Ask reception the night before.' },
-  { id: 'Formal', reply: 'Good morning. Breakfast is served in the courtyard from 7:30 until 10:30.' },
-  { id: 'Playful', reply: 'Coffee is on from 7:30 to 10:30 in the courtyard. Night owl? Tell reception before bed and a tray will wait for you.' },
-];
 const Style: React.FC = () => {
   const f = useCurrentFrame();
+  const T = useCopy().style;
+  const TONES = T.tones;
   // pick Crisp, then Playful, then back to Warm (local to this page)
   const picks = [
     { at: 0, i: 0 },
@@ -239,10 +234,10 @@ const Style: React.FC = () => {
   const fade = interpolate(since, [0, 8], [0, 1], clamp);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <Eyebrow>Voice & style</Eyebrow>
-      <Title>Sound like Casa Tilo, not like a chatbot</Title>
+      <Eyebrow>{T.eyebrow}</Eyebrow>
+      <Title>{T.title}</Title>
       <Card>
-        <FieldLabel>Tone</FieldLabel>
+        <FieldLabel>{T.tone}</FieldLabel>
         <div style={{ display: 'flex', gap: 10 }}>
           {TONES.map((t, i) => (
             <Chip key={t.id} on={i === cur.i} tap={picks.slice(1).filter((p) => p.i === i).map((p) => p.at)}>
@@ -250,12 +245,12 @@ const Style: React.FC = () => {
             </Chip>
           ))}
         </div>
-        <FieldLabel>Describe your voice in a sentence</FieldLabel>
-        <Input>Like a friend who lives in town and knows the good places. Short, kind, never salesy.</Input>
+        <FieldLabel>{T.voiceLabel}</FieldLabel>
+        <Input>{T.voice}</Input>
       </Card>
       <Card style={{ background: '#FAFAFB' }}>
-        <div style={{ fontSize: 16, fontWeight: 700, color: C.sub, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Live sample</div>
-        <div style={{ alignSelf: 'flex-end', background: '#E9EAEE', borderRadius: 20, borderBottomRightRadius: 6, padding: '12px 18px', fontSize: 20 }}>What time is breakfast?</div>
+        <div style={{ fontSize: 16, fontWeight: 700, color: C.sub, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{T.sample}</div>
+        <div style={{ alignSelf: 'flex-end', background: '#E9EAEE', borderRadius: 20, borderBottomRightRadius: 6, padding: '12px 18px', fontSize: 20 }}>{T.question}</div>
         <div
           style={{
             alignSelf: 'flex-start',
@@ -275,8 +270,8 @@ const Style: React.FC = () => {
           {TONES[cur.i].reply}
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 16, color: C.sub }}>
-          <span>Always: answer in the guest’s language.</span>
-          <span>Never: use emoji.</span>
+          <span>{T.always}</span>
+          <span>{T.never}</span>
         </div>
       </Card>
     </div>
@@ -285,10 +280,9 @@ const Style: React.FC = () => {
 
 /* 3 · Neighborhood guide */
 const HOODS = ['Baixa', 'Chiado', 'Alfama', 'Mouraria'];
-const SECTIONS = ['Getting around', 'Official visitor info', 'Local customs', 'Good to know'];
-const TIP = 'Sunset from the miradouro, 10 min uphill.';
 const City: React.FC = () => {
   const f = useCurrentFrame();
+  const T = useCopy().city;
   const tPick = f0(0.6);
   const picked = f >= tPick;
   const ready = lerp(f, tPick + 6, tPick + 20);
@@ -297,12 +291,12 @@ const City: React.FC = () => {
   const tTip = f0(2.4);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <Eyebrow>Neighborhood · guest perk</Eyebrow>
-      <Title>Your neighborhood, the way you would tell a friend</Title>
+      <Eyebrow>{T.eyebrow}</Eyebrow>
+      <Title>{T.title}</Title>
       <Card>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-          <FieldLabel>City</FieldLabel>
-          <Chip on>Lisbon</Chip>
+          <FieldLabel>{T.cityLabel}</FieldLabel>
+          <Chip on>{T.city}</Chip>
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           {HOODS.map((h, i) => (
@@ -322,14 +316,14 @@ const City: React.FC = () => {
             fontWeight: 600,
           }}
         >
-          A shared guide for Baixa is ready.
+          {T.ready}
         </div>
       </Card>
       <Card style={{ gap: 4, opacity: ready }}>
-        {SECTIONS.map((s, i) => (
+        {T.sections.map((s, i) => (
           <div key={s} style={{ display: 'flex', alignItems: 'center', padding: '10px 0', borderTop: i ? `1.5px solid ${C.line}` : 'none' }}>
             <span style={{ flex: 1, fontSize: 20, fontWeight: 600, color: i === 3 && off > 0.5 ? C.sub : C.text }}>{s}</span>
-            <span style={{ fontSize: 15, color: C.sub, marginRight: 12 }}>Show to my guests</span>
+            <span style={{ fontSize: 15, color: C.sub, marginRight: 12 }}>{T.show}</span>
             <div style={{ position: 'relative' }}>
               <Toggle on={i === 3 ? 1 - off : 1} />
               {i === 3 ? <Tap at={tOff} x={26} y={15} /> : null}
@@ -338,9 +332,9 @@ const City: React.FC = () => {
         ))}
       </Card>
       <Card style={{ opacity: ready }}>
-        <FieldLabel>Your own tips</FieldLabel>
+        <FieldLabel>{T.tipsLabel}</FieldLabel>
         <Input focus={f > tTip && f < f0(3.9)} style={{ minHeight: 30 }}>
-          {typed(TIP, f, tTip, 34)}
+          {typed(T.tip, f, tTip, 34)}
           <Caret on={f > tTip - 4 && f < f0(3.9)} />
         </Input>
       </Card>
@@ -349,19 +343,17 @@ const City: React.FC = () => {
 };
 
 /* 4 · QR, print card, scans */
-const SPOTS = [
-  { name: 'Rooms', n: 128 },
-  { name: 'Reception', n: 46 },
-  { name: 'Breakfast room', n: 31 },
-];
+const SCANS = [128, 46, 31]; // example numbers
 const QRPage: React.FC = () => {
   const f = useCurrentFrame();
+  const T = useCopy().qr;
+  const SPOTS = T.spots.map((name, i) => ({ name, n: SCANS[i] }));
   const card = lerp(f, 6, 28);
   const count = lerp(f, f0(1.2), f0(3.2), 0, 1);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <Eyebrow>QR code · Print card</Eyebrow>
-      <Title>One code. Every AI app.</Title>
+      <Eyebrow>{T.eyebrow}</Eyebrow>
+      <Title>{T.title}</Title>
       <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
         <div style={{ perspective: 900 }}>
           <div
@@ -381,21 +373,21 @@ const QRPage: React.FC = () => {
             }}
           >
             <TiloMark size={44} />
-            <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 28, color: C.green, textAlign: 'center', lineHeight: 1.05 }}>
-              Ask us anything,
+            <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: T.cardA.length > 18 ? 22 : 28, color: C.green, textAlign: 'center', lineHeight: 1.05 }}>
+              {T.cardA}
               <br />
-              any hour.
+              {T.cardB}
             </div>
             <QR size={150} />
             <div style={{ fontSize: 14, color: C.sub, textAlign: 'center', lineHeight: 1.35 }}>
-              Scan with your phone camera. Works with ChatGPT, Claude or Gemini.
+              {T.cardNote}
             </div>
           </div>
-          <div style={{ marginTop: 12, fontSize: 15, color: C.sub, textAlign: 'center' }}>Table tent · A6 · 3 mm bleed</div>
+          <div style={{ marginTop: 12, fontSize: 15, color: C.sub, textAlign: 'center' }}>{T.format}</div>
         </div>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Card style={{ gap: 10 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: C.sub, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Scans this week</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: C.sub, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{T.scans}</div>
             {SPOTS.map((sp) => (
               <div key={sp.name} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div style={{ display: 'flex', fontSize: 18 }}>
@@ -412,8 +404,8 @@ const QRPage: React.FC = () => {
             <div style={{ flex: 1, textAlign: 'center', padding: '12px 0', borderRadius: 12, border: `1.5px solid ${C.line}`, background: '#fff', fontSize: 18, fontWeight: 650 }}>PNG</div>
             <div style={{ flex: 1, textAlign: 'center', padding: '12px 0', borderRadius: 12, border: `1.5px solid ${C.line}`, background: '#fff', fontSize: 18, fontWeight: 650 }}>SVG</div>
           </div>
-          <div style={{ textAlign: 'center', padding: '14px 0', borderRadius: 12, background: C.text, color: '#fff', fontSize: 18, fontWeight: 700 }}>Download print PDF</div>
-          <div style={{ fontSize: 14, color: C.sub }}>Example numbers for a made-up hotel.</div>
+          <div style={{ textAlign: 'center', padding: '14px 0', borderRadius: 12, background: C.text, color: '#fff', fontSize: 18, fontWeight: 700 }}>{T.pdf}</div>
+          <div style={{ fontSize: 14, color: C.sub }}>{T.example}</div>
         </div>
       </div>
     </div>
