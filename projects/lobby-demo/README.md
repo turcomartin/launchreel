@@ -12,9 +12,15 @@ npm install
 python3 sound/soundtrack.py          # writes public/music.wav (needs fluidsynth + fluid-soundfont-gm)
 npx tsc -p .
 B=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
-npx remotion render src/index.ts Reel out/lobby-demo.mp4 --browser-executable=$B
-node scripts/stills.mjs out/stills 300 600 900   # quick still frames
+npx remotion render src/index.ts Reel renders/lobby-demo-en.mp4 --browser-executable=$B     # English
+npx remotion render src/index.ts ReelES renders/lobby-demo-es.mp4 --browser-executable=$B   # neutral Spanish
+node scripts/stills.mjs out/stills 300 600 900             # quick still frames (LANG_ID=es for Spanish)
 ```
+
+## Versions
+
+- `renders/lobby-demo-en.mp4` and `renders/lobby-demo-es.mp4`: 52.8 s, 1080 × 1920, 30 fps, h264 + aac.
+- Words on screen: `src/copy.ts`. Scene times: `src/theme.ts` (`S`, `PACE`). Keep `sound/soundtrack.py` in step with them.
 
 ## Sources
 
