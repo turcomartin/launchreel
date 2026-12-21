@@ -223,7 +223,7 @@ const Admin: React.FC = () => {
 const PHONE_SCALE = 0.86;
 const Guest: React.FC = () => {
   const f = useCurrentFrame();
-  const dur = len(S.phone, S.next);
+  const dur = len(S.phone, S.end);
   const rise = lerp(f, 0, 36);
   const t = (x: number) => sec(x);
   return (
@@ -254,51 +254,10 @@ const Guest: React.FC = () => {
   );
 };
 
-/* 39 – 42 s · What's next: restaurants */
-const Next: React.FC = () => {
-  const f = useCurrentFrame();
-  const q = lerp(f, 24, 36);
-  const a = lerp(f, 42, 54);
-  const bubble = (on: number, me: boolean): React.CSSProperties => ({
-    alignSelf: me ? 'flex-end' : 'flex-start',
-    maxWidth: 640,
-    padding: '22px 28px',
-    borderRadius: 34,
-    fontFamily: SANS,
-    fontSize: 34,
-    lineHeight: 1.4,
-    background: me ? '#2A2A30' : C.green,
-    color: C.ink,
-    opacity: on,
-    transform: `translateY(${(1 - on) * 24}px)`,
-  });
-  return (
-    <Out dur={len(S.next, S.end)}>
-      <Glow color={C.orange} size={900} y="60%" opacity={0.2} />
-      <div style={{ position: 'absolute', top: 300, width: 960, left: 0 }}>
-        <Reveal at={0}>
-          <Label style={{ color: C.orangeSoft, marginBottom: 22 }}>Coming next</Label>
-        </Reveal>
-        <Reveal at={6}>
-          <Headline size={110}>
-            Restaurants.
-            <br />
-            <Accent>Same setup. Your menu.</Accent>
-          </Headline>
-        </Reveal>
-      </div>
-      <div style={{ position: 'absolute', top: 820, left: 100, width: 780, display: 'flex', flexDirection: 'column', gap: 22 }}>
-        <div style={bubble(q, true)}>Any vegetarian options?</div>
-        <div style={bubble(a, false)}>Three: the soup, the bean stew and the grilled vegetables. The stew is the house favorite.</div>
-      </div>
-    </Out>
-  );
-};
-
-/* 42 – 45 s · End card */
+/* 39 – 42 s · End card */
 const End: React.FC = () => {
   const f = useCurrentFrame();
-  const fade = 1 - lerp(f, len(S.end, 45) - 14, len(S.end, 45));
+  const fade = 1 - lerp(f, TOTAL - sec(S.end) - 14, TOTAL - sec(S.end));
   return (
     <AbsoluteFill style={{ opacity: fade }}>
       <Glow color={C.orange} size={1100} y="46%" opacity={0.3 * lerp(f, 0, 30)} />
@@ -352,11 +311,8 @@ export const Reel: React.FC<{ music?: boolean }> = ({ music = true }) => (
     <Sequence {...scene(S.guestCh, S.phone)}>
       <Chapter label="Guest view" a="For the" b="guest." dur={len(S.guestCh, S.phone)} flash />
     </Sequence>
-    <Sequence {...scene(S.phone, S.next)}>
+    <Sequence {...scene(S.phone, S.end)}>
       <Guest />
-    </Sequence>
-    <Sequence {...scene(S.next, S.end)}>
-      <Next />
     </Sequence>
     <Sequence from={sec(S.end)} durationInFrames={TOTAL - sec(S.end)}>
       <End />

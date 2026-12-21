@@ -2,7 +2,7 @@
 mixed with pedalboard, mastered to -14 LUFS / -1 dBTP. Based on the sound-designer template.
 
 Run:  python3 sound/soundtrack.py      (writes public/music.wav and sound/stems/*.wav)
-Check: analyze_audio.py public/music.wav --hits 26,42 --cues 3,8.5,10,14.5,18,22,27.5,39
+Check: analyze_audio.py public/music.wav --hits 26,39 --cues 3,8.5,10,14.5,18,22,27.5
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -11,12 +11,12 @@ sys.path.insert(0, SKILL)
 from soundlib import *  # noqa
 
 # ---- 1. Cues from src/theme.ts (seconds). 120 BPM: every cut is on a beat.
-DUR = 45.0
+DUR = 42.0
 BPM = 120
 B = 60 / BPM
 bar = 4 * B
 CUES = dict(name=3.0, statement=6.0, hotel=8.5, admin=10.0, style=14.5, city=18.0, qr=22.0,
-            guest=26.0, phone=27.5, nxt=39.0, end=42.0)
+            guest=26.0, phone=27.5, end=39.0)
 HITS = ["guest", "end"]
 TAPS = [12.3, 15.4, 16.4, 17.3, 18.6, 19.9, 28.7, 30.7]   # finger taps on screen
 POPS = [0.13, 0.5, 0.87, 1.23]                             # question bubbles in the hook
@@ -47,14 +47,13 @@ def motif(t0, t1, vel=64, step=B):
         k += 1; t += step
 motif(0.05, CUES["hotel"] - 0.25, 60)
 motif(CUES["admin"], CUES["guest"] - 0.5, 56)
-motif(CUES["phone"], CUES["nxt"], 66)
-motif(CUES["nxt"], CUES["end"], 52, step=B * 2)
+motif(CUES["phone"], CUES["end"] - 0.25, 66)
 piano.add(CUES["end"], 3.0, [note("F4"), note("A4"), note("C5"), note("G5")], 70)
 
 bass = Track("bass", GM["fingered_bass"])
 for i in range(int(DUR / bar) + 1):
     t = i * bar
-    if CUES["admin"] <= t < CUES["nxt"]:
+    if CUES["admin"] <= t < CUES["end"]:
         r = chord_at(t)[0] - 12
         for k in range(4):
             if not (CUES["guest"] - 0.5 <= t + k * B < CUES["guest"]):
@@ -64,7 +63,7 @@ bass.add(CUES["end"], 2.5, note("F1"), 80)
 strings = Track("strings", GM["slow_strings"])
 for i in range(int(DUR / bar) + 1):
     t = i * bar
-    if CUES["guest"] <= t < CUES["nxt"]:
+    if CUES["guest"] <= t < CUES["end"]:
         strings.add(t, bar + 0.05, [n + 12 for n in chord_at(t)], vel=72)
 strings.add(CUES["guest"] - 2.0, 1.95, [note("C4"), note("G4"), note("C5")], 60)
 strings.swell(CUES["guest"] - 2.0, CUES["guest"] - 0.25, 30, 100).swell(CUES["guest"], CUES["guest"] + 0.5, 120, 85)
@@ -75,7 +74,7 @@ horns.add(CUES["guest"], 2 * bar, chord("F3", "power"), vel=104).swell(CUES["gue
 drums = Track("drums", drums=True)
 t = CUES["admin"]
 k = 0
-while t < CUES["nxt"] - 0.01:
+while t < CUES["end"] - 0.01:
     in_guest = t >= CUES["guest"]
     if not (CUES["guest"] - 0.5 <= t < CUES["guest"]):
         if in_guest:
@@ -107,7 +106,6 @@ end_at(sfx, riser(3.0), CUES["guest"] - 0.25, -22)
 place(sfx, impact(3.0, weight=0.55, bright=1.4), CUES["guest"], -2)        # THE hit
 place(sfx, sub_drop(1.6), CUES["guest"], -18)
 place(sfx, whoosh(0.8), CUES["phone"] - 0.8 * 0.55, -18)
-place(sfx, whoosh(0.7, 400, 4000), CUES["nxt"] - 0.7 * 0.55, -20)
 end_at(sfx, reverse_swell(1.2), CUES["end"], -20)
 place(sfx, impact(2.0, weight=0.35, bright=1.2), CUES["end"], -8)
 place(sfx, shimmer(3.0), CUES["end"], -16)

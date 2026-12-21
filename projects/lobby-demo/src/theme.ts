@@ -2,7 +2,7 @@ import { Easing } from 'remotion';
 
 export const FPS = 30;
 export const sec = (s: number) => Math.round(s * FPS);
-export const TOTAL = sec(45);
+export const TOTAL = sec(42);
 
 // Scene starts in seconds. 120 BPM: 1 beat = 0.5 s = 15 frames. Every cut is on a beat.
 // Keep the same times in sound/soundtrack.py (CUES, HITS).
@@ -20,8 +20,7 @@ export const S = {
   welcome: 29,
   chat: 31.5,
   ask: 35.5,
-  next: 39,
-  end: 42,
+  end: 39,
 };
 
 export const C = {
