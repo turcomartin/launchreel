@@ -5,7 +5,7 @@ import { C, SANS, SERIF, sec } from './theme';
 import { Caret, Swap, Tap, clamp, lerp, typed } from './ui';
 
 /* Local times inside the dashboard sequence (seconds from S.admin). */
-export const A = { info: 0, style: 4.5, city: 8, qr: 12, end: 16 };
+export const A = { info: 0, style: 6.5, city: 10, qr: 14, end: 18 };
 const f0 = (t: number) => sec(t);
 
 const NAV = ['Hotel info', 'Voice & style', 'Neighborhood', 'QR code', 'Print card'];
@@ -131,36 +131,43 @@ const Side: React.FC<{ active: number }> = ({ active }) => (
 );
 
 /* 1 · Hotel info + Refine with AI */
-const MESSY = 'breakfast incl. vegan + gluten free if u ask the nite before';
-const CLEAN = 'Included in every rate. Vegan and gluten-free on request the night before.';
+// The draft is already there; the hotel types the last line.
+const DRAFT = '12 rooms in an 1890 townhouse, lift to all floors. breakfast 7.30-10.30 in the courtyard, incl. vegan/GF if u ask the nite before. ';
+const TYPED = 'rooftop terrace open til 22h. laundry same day if in b4 10';
+const CLEAN = [
+  '12 rooms in an 1890 townhouse, with a lift to every floor.',
+  'Breakfast: 7:30–10:30 in the courtyard, included. Vegan and gluten-free on request the night before.',
+  'Rooftop terrace: open until 22:00.',
+  'Laundry: same day if it is in by 10:00.',
+];
 const Info: React.FC = () => {
   const f = useCurrentFrame();
   const tType = f0(0.6);
-  const tTap = f0(2.3);
+  const tTap = f0(2.6);
   const refined = f >= tTap + 8;
   const sweep = lerp(f, tTap, tTap + 18, -30, 130);
-  const panel = lerp(f, tTap + 14, tTap + 30);
+  const panel = lerp(f, tTap + 20, tTap + 36);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <Eyebrow>Hotel info</Eyebrow>
       <Title>What your guests can ask about</Title>
       <Card>
-        <div style={{ fontSize: 22, fontWeight: 750 }}>Breakfast</div>
-        <div style={{ display: 'flex', gap: 14 }}>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <FieldLabel>Hours</FieldLabel>
-            <Input>7:30–10:30</Input>
-          </div>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <FieldLabel>Where</FieldLabel>
-            <Input>Courtyard</Input>
-          </div>
-        </div>
-        <FieldLabel>Notes for guests</FieldLabel>
+        <div style={{ fontSize: 22, fontWeight: 750 }}>About the hotel</div>
+        <FieldLabel>Rooms, facilities and services, in your own words</FieldLabel>
         <div style={{ position: 'relative' }}>
-          <Input focus={!refined} style={{ minHeight: 86, position: 'relative', overflow: 'hidden' }}>
-            {refined ? CLEAN : typed(MESSY, f, tType, 40)}
-            <Caret on={!refined && f > tType - 6} />
+          <Input focus={!refined} style={{ minHeight: 210, position: 'relative', overflow: 'hidden' }}>
+            {refined ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {CLEAN.map((l) => (
+                  <span key={l}>{l}</span>
+                ))}
+              </div>
+            ) : (
+              <>
+                {DRAFT + typed(TYPED, f, tType, 34)}
+                <Caret on={f > tType - 6} />
+              </>
+            )}
             <div
               style={{
                 position: 'absolute',
@@ -201,7 +208,7 @@ const Info: React.FC = () => {
       <div style={{ opacity: panel, transform: `translateY(${(1 - panel) * 30}px)` }}>
         <Card style={{ gap: 14 }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: C.sub, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Checked 18 answers</div>
-          <Pill kind="Done">Fixed 2 typos in the breakfast notes.</Pill>
+          <Pill kind="Done">Fixed 3 typos and wrote out the short forms.</Pill>
           <Pill kind="Check" action="Add">
             Guests often ask about parking, and it is not here yet.
           </Pill>

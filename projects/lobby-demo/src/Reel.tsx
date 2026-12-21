@@ -149,21 +149,21 @@ const Chapter: React.FC<{ label: string; a: string; b: string; dur: number; flas
 const CAM: [number, number, number, number][] = [
   [0, 1.0, 450, 470],
   [0.7, 1.0, 450, 470],
-  [1.4, 1.58, 560, 380],
-  [2.4, 1.58, 560, 400],
-  [3.0, 1.45, 560, 500],
-  [4.2, 1.45, 560, 520],
-  [4.8, 1.05, 450, 470],
-  [5.4, 1.5, 560, 400],
-  [7.7, 1.5, 560, 440],
-  [8.3, 1.05, 450, 470],
-  [8.9, 1.55, 560, 300],
-  [10.0, 1.5, 560, 420],
-  [10.8, 1.45, 560, 560],
-  [11.7, 1.45, 560, 580],
-  [12.3, 1.05, 450, 470],
-  [12.9, 1.42, 560, 430],
-  [16, 1.42, 560, 450],
+  [1.4, 1.5, 560, 350],
+  [3.4, 1.5, 560, 370],
+  [4.2, 1.42, 560, 420],
+  [6.2, 1.42, 560, 430],
+  [6.8, 1.05, 450, 470],
+  [7.4, 1.5, 560, 400],
+  [9.7, 1.5, 560, 440],
+  [10.3, 1.05, 450, 470],
+  [10.9, 1.55, 560, 300],
+  [12.0, 1.5, 560, 420],
+  [12.8, 1.45, 560, 560],
+  [13.7, 1.45, 560, 580],
+  [14.3, 1.05, 450, 470],
+  [14.9, 1.42, 560, 430],
+  [18, 1.42, 560, 450],
 ];
 const STAGE_MASK = 'linear-gradient(180deg, transparent 0px, #000 36px)';
 const FOCUS_X = 500; // where the focus point sits, in the 1080 x 1000 stage
@@ -193,8 +193,8 @@ const Admin: React.FC = () => {
       <Glow color={C.orange} size={1300} y="62%" opacity={0.3 * rise} />
       <Caption
         items={[
-          { at: t(A.info) + 6, out: t(A.info + 2.1), label: 'Hotel info', a: 'Write it', b: 'your way.' },
-          { at: t(A.info + 2.3), out: t(A.style) - 8, label: 'One tap', a: 'Refine', b: 'with AI.' },
+          { at: t(A.info) + 6, out: t(A.info + 2.4), label: 'Hotel info', a: 'Write it', b: 'your way.' },
+          { at: t(A.info + 2.6), out: t(A.style) - 8, label: 'One tap', a: 'Refine', b: 'with AI.' },
           { at: t(A.style), out: t(A.city) - 8, label: 'Voice & style', a: 'Sounds like you.', b: 'Not a chatbot.' },
           { at: t(A.city), out: t(A.qr) - 8, label: 'Neighborhood guide', a: 'Your city,', b: 'your tips.' },
           { at: t(A.qr), out: dur - 14, label: 'QR · print card · scans', a: 'One code.', b: 'Every AI app.' },

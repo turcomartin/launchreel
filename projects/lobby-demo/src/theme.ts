@@ -4,7 +4,7 @@ export const FPS = 30;
 // PACE stretches every scene time. 1.2 with 100 BPM keeps each cut on a beat (1 beat = 0.6 s = 18 frames).
 export const PACE = 1.2;
 export const sec = (s: number) => Math.round(s * PACE * FPS);
-export const TOTAL = sec(42);
+export const TOTAL = sec(44);
 
 // Scene starts in base seconds (multiplied by PACE). Every cut is on a half second = 1 beat at 100 BPM.
 // Keep the same times in sound/soundtrack.py (CUES, HITS).
@@ -13,16 +13,16 @@ export const S = {
   name: 3,
   statement: 6,
   hotelCh: 8.5,
-  admin: 10, // dashboard: info 10, style 14.5, city 18, qr 22
-  style: 14.5,
-  city: 18,
-  qr: 22,
-  guestCh: 26, // the big hit
-  phone: 27.5, // scan 27.5, welcome 29, chat 31.5, ask 35.5
-  welcome: 29,
-  chat: 31.5,
-  ask: 35.5,
-  end: 39,
+  admin: 10, // dashboard: info 10, style 16.5, city 20, qr 24
+  style: 16.5,
+  city: 20,
+  qr: 24,
+  guestCh: 28, // the big hit
+  phone: 29.5, // scan 29.5, welcome 31, chat 33.5, ask 37.5
+  welcome: 31,
+  chat: 33.5,
+  ask: 37.5,
+  end: 41,
 };
 
 export const C = {

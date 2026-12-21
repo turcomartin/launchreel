@@ -2,7 +2,7 @@
 mixed with pedalboard, mastered to -14 LUFS / -1 dBTP. Based on the sound-designer template.
 
 Run:  python3 sound/soundtrack.py      (writes public/music.wav and sound/stems/*.wav)
-Check: analyze_audio.py public/music.wav --hits 31.2,46.8 --cues 3.6,10.2,12,17.4,21.6,26.4,33
+Check: analyze_audio.py public/music.wav --hits 33.6,49.2 --cues 3.6,10.2,12,19.8,24,28.8,35.4
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,15 +12,15 @@ from soundlib import *  # noqa
 
 # ---- 1. Cues from src/theme.ts (base seconds, times PACE). 100 BPM: every cut is on a beat.
 PACE = 1.2                         # same as PACE in src/theme.ts
-DUR = 42.0 * PACE
+DUR = 44.0 * PACE
 BPM = 100
 B = 60 / BPM
 bar = 4 * B
-CUES = dict(name=3.0, statement=6.0, hotel=8.5, admin=10.0, style=14.5, city=18.0, qr=22.0,
-            guest=26.0, phone=27.5, end=39.0)
+CUES = dict(name=3.0, statement=6.0, hotel=8.5, admin=10.0, style=16.5, city=20.0, qr=24.0,
+            guest=28.0, phone=29.5, end=41.0)
 CUES = {k: v * PACE for k, v in CUES.items()}
 HITS = ["guest", "end"]
-TAPS = [t * PACE for t in (12.3, 15.4, 16.4, 17.3, 18.6, 19.9, 28.7, 30.7)]   # finger taps on screen
+TAPS = [t * PACE for t in (12.6, 17.4, 18.4, 19.3, 20.6, 21.9, 30.7, 32.7)]   # finger taps on screen
 POPS = [f / 30 for f in (5, 18, 31, 44)]                    # question bubbles in the hook (frames)
 
 # ---- 2. Score. Key: F major, warm and open. Fmaj7 - Am7 - Bbmaj7 - C(sus2)
