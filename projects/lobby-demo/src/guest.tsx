@@ -102,7 +102,7 @@ const Welcome: React.FC = () => {
               padding: '18px 18px',
               borderRadius: 22,
               background: '#fff',
-              border: `2px solid ${i === 1 && f >= tTap ? C.orange : C.line}`,
+              border: `2px solid ${i === 1 && f >= tTap ? C.accent : C.line}`,
               transform: `scale(${i === 1 && f > tTap - 4 && f < tTap + 4 ? 0.97 : 1})`,
               opacity: lerp(f, 4 + i * 4, 18 + i * 4),
             }}
@@ -152,7 +152,7 @@ const MSGS: Msg[] = [
         <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
           {MENU.map((m, i) => (
             <span key={m} style={{ display: 'flex', gap: 10, alignItems: 'center', background: '#ffffff14', borderRadius: 12, padding: '8px 12px' }}>
-              <b style={{ color: '#FFB08A' }}>{i + 1}</b>
+              <b style={{ color: '#E9D6B0' }}>{i + 1}</b>
               {m}
             </span>
           ))}
@@ -236,7 +236,7 @@ export const GuestScreen: React.FC = () => (
 );
 
 /** Generic phone frame: no notch shape, no logos. A small punch-hole dot. */
-export const Phone: React.FC<{ children: React.ReactNode; glow?: string }> = ({ children, glow = C.orange }) => {
+export const Phone: React.FC<{ children: React.ReactNode; glow?: string }> = ({ children, glow = C.accent }) => {
   const bezel = 16;
   return (
     <div

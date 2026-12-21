@@ -19,9 +19,9 @@ export const TiloMark: React.FC<{ size: number }> = ({ size }) => (
   </svg>
 );
 
-/** Lobby mark: the orange square from the design. */
+/** Lobby mark: a rounded square in the brand blue. */
 export const LobbyMark: React.FC<{ size: number }> = ({ size }) => (
-  <div style={{ width: size, height: size, borderRadius: size * 0.27, background: C.orange, flexShrink: 0 }} />
+  <div style={{ width: size, height: size, borderRadius: size * 0.27, background: C.accent, flexShrink: 0 }} />
 );
 
 /** Generic app dot for an AI app button. No brand logos. */

@@ -26,7 +26,7 @@ const Hook: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <Out dur={len(S.hook, S.name)}>
-      <Glow color={C.orange} size={1100} y="50%" opacity={0.22 * lerp(f, 0, 40)} />
+      <Glow color={C.accent} size={1100} y="50%" opacity={0.22 * lerp(f, 0, 40)} />
       {QUESTIONS.map((b) => {
         const p = lerp(f, b.at, b.at + 14);
         return (
@@ -39,7 +39,7 @@ const Hook: React.FC = () => {
               padding: '22px 30px',
               borderRadius: 34,
               borderBottomLeftRadius: 10,
-              background: '#1C1C21',
+              background: '#121A2B',
               border: '1.5px solid #ffffff1a',
               color: C.ink,
               fontFamily: SANS,
@@ -75,7 +75,7 @@ const Name: React.FC = () => {
   const mask = `linear-gradient(90deg, #000 ${sweep - 15}%, transparent ${sweep}%)`;
   return (
     <Out dur={len(S.name, S.statement)}>
-      <Glow color={C.orange} size={1000} y="47%" opacity={0.32 * lerp(f, 8, 40)} />
+      <Glow color={C.accent} size={1000} y="47%" opacity={0.32 * lerp(f, 8, 40)} />
       <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center' }}>
         <div style={{ WebkitMaskImage: mask, maskImage: mask, transform: `scale(${1 + f * 0.0006})`, display: 'flex', alignItems: 'center', gap: 34 }}>
           <LobbyMark size={130} />
@@ -93,7 +93,7 @@ const Name: React.FC = () => {
             marginLeft: -260,
             borderRadius: 4,
             background: `linear-gradient(90deg, transparent, ${C.ink})`,
-            boxShadow: `0 0 30px 8px ${C.orange}`,
+            boxShadow: `0 0 30px 8px ${C.accent}`,
             opacity: line,
           }}
         />
@@ -129,11 +129,11 @@ const Chapter: React.FC<{ label: string; a: string; b: string; dur: number; flas
   const fl = flash ? lerp(f, 0, 2) * (1 - lerp(f, 2, 16)) : 0;
   return (
     <Out dur={dur} k={8}>
-      <AbsoluteFill style={{ background: C.orange, opacity: fl * 0.55 }} />
-      <Glow color={C.orange} size={900} y="50%" opacity={0.3} />
+      <AbsoluteFill style={{ background: C.accent, opacity: fl * 0.55 }} />
+      <Glow color={C.accent} size={900} y="50%" opacity={0.3} />
       <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center' }}>
         <Reveal at={0} dur={14}>
-          <Label style={{ color: C.orangeSoft, marginBottom: 26 }}>{label}</Label>
+          <Label style={{ color: C.sand, marginBottom: 26 }}>{label}</Label>
         </Reveal>
         <Reveal at={3} dur={16}>
           <Headline size={150}>
@@ -190,7 +190,7 @@ const Admin: React.FC = () => {
   const t = (x: number) => sec(x);
   return (
     <Out dur={dur} k={6}>
-      <Glow color={C.orange} size={1300} y="62%" opacity={0.3 * rise} />
+      <Glow color={C.accent} size={1300} y="62%" opacity={0.3 * rise} />
       <Caption
         items={[
           { at: t(A.info) + 6, out: t(A.info + 2.4), label: 'Hotel info', a: 'Write it', b: 'your way.' },
@@ -228,8 +228,8 @@ const Guest: React.FC = () => {
   const t = (x: number) => sec(x);
   return (
     <Out dur={dur} k={8}>
-      <Glow color={C.orange} size={1300} y="66%" opacity={0.4 * rise} />
-      <Glow color="#3D5AFE" size={700} x="25%" y="85%" opacity={0.12 * rise} />
+      <Glow color={C.accent} size={1300} y="66%" opacity={0.4 * rise} />
+      <Glow color={C.sand} size={700} x="25%" y="85%" opacity={0.1 * rise} />
       <Caption
         items={[
           { at: t(G.scan) + 8, out: t(G.welcome) - 4, label: 'The guest', a: 'One scan.', b: 'No app to install.' },
@@ -260,7 +260,7 @@ const End: React.FC = () => {
   const fade = 1 - lerp(f, TOTAL - sec(S.end) - 14, TOTAL - sec(S.end));
   return (
     <AbsoluteFill style={{ opacity: fade }}>
-      <Glow color={C.orange} size={1100} y="46%" opacity={0.3 * lerp(f, 0, 30)} />
+      <Glow color={C.accent} size={1100} y="46%" opacity={0.3 * lerp(f, 0, 30)} />
       <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center' }}>
         <Reveal at={0}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 28, justifyContent: 'center' }}>

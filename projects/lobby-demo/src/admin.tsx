@@ -32,8 +32,8 @@ const Input: React.FC<{ children: React.ReactNode; style?: React.CSSProperties; 
       lineHeight: 1.4,
       color: C.text,
       background: '#fff',
-      border: `1.5px solid ${focus ? C.orange : C.line}`,
-      boxShadow: focus ? `0 0 0 3px ${C.orange}33` : 'none',
+      border: `1.5px solid ${focus ? C.accent : C.line}`,
+      boxShadow: focus ? `0 0 0 3px ${C.accent}33` : 'none',
       borderRadius: 12,
       padding: '12px 14px',
       ...style,
@@ -78,7 +78,7 @@ const Pill: React.FC<{ kind: 'Done' | 'Check'; children: React.ReactNode; action
         fontWeight: 700,
         padding: '4px 10px',
         borderRadius: 999,
-        background: kind === 'Done' ? '#DCFCE7' : '#FFEDD5',
+        background: kind === 'Done' ? '#DCFCE7' : '#E3EAFF',
         color: kind === 'Done' ? C.ok : C.link,
       }}
     >
@@ -175,7 +175,7 @@ const Info: React.FC = () => {
                 bottom: 0,
                 left: `${sweep}%`,
                 width: '30%',
-                background: `linear-gradient(90deg, transparent, ${C.orange}55, #fff8, transparent)`,
+                background: `linear-gradient(90deg, transparent, ${C.accent}55, #fff8, transparent)`,
                 opacity: f > tTap && f < tTap + 20 ? 1 : 0,
               }}
             />
@@ -190,12 +190,12 @@ const Info: React.FC = () => {
               gap: 10,
               padding: '13px 22px',
               borderRadius: 999,
-              background: C.orange,
+              background: C.accent,
               color: '#fff',
               fontSize: 20,
               fontWeight: 700,
               transform: `scale(${f > tTap - 4 && f < tTap + 4 ? 0.95 : 1})`,
-              boxShadow: `0 8px 24px ${C.orange}55`,
+              boxShadow: `0 8px 24px ${C.accent}55`,
             }}
           >
             <Sparkle size={22} />
@@ -403,7 +403,7 @@ const QRPage: React.FC = () => {
                   <span style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{Math.round(sp.n * count)}</span>
                 </div>
                 <div style={{ height: 8, borderRadius: 4, background: C.bg }}>
-                  <div style={{ height: 8, borderRadius: 4, width: `${(sp.n / 128) * 100 * count}%`, background: C.orange }} />
+                  <div style={{ height: 8, borderRadius: 4, width: `${(sp.n / 128) * 100 * count}%`, background: C.accent }} />
                 </div>
               </div>
             ))}
@@ -443,7 +443,7 @@ export const Dashboard: React.FC = () => {
         color: C.text,
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: `0 0 0 1.5px #ffffff22, 0 60px 140px #000, 0 0 160px ${C.orange}33`,
+        boxShadow: `0 0 0 1.5px #ffffff22, 0 60px 140px #000, 0 0 160px ${C.accent}33`,
       }}
     >
       <div style={{ height: 44, background: '#E9EAEE', display: 'flex', alignItems: 'center', gap: 8, padding: '0 18px', flexShrink: 0 }}>

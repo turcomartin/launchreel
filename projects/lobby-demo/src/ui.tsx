@@ -49,7 +49,7 @@ export const Headline: React.FC<{ size?: number; children: React.ReactNode; styl
 );
 
 /** Serif italic accent (from the deck): for the second half of a line. */
-export const Accent: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = C.orangeSoft }) => (
+export const Accent: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = C.sand }) => (
   <span style={{ fontFamily: SERIF, fontStyle: 'italic', fontWeight: 400, letterSpacing: '-0.02em', color }}>{children}</span>
 );
 
@@ -97,7 +97,7 @@ export const Caption: React.FC<{ items: { at: number; out?: number; label?: stri
     {items.map((it, i) => (
       <div key={i} style={{ position: 'absolute', width: 900, left: 30 }}>
         <Reveal at={it.at} out={it.out}>
-          {it.label ? <Label style={{ color: C.orangeSoft, marginBottom: 22 }}>{it.label}</Label> : null}
+          {it.label ? <Label style={{ color: C.sand, marginBottom: 22 }}>{it.label}</Label> : null}
           <Headline size={84}>
             {it.a}
             {it.b ? (
@@ -122,7 +122,7 @@ export const typed = (text: string, f: number, at: number, cps = 28) => {
 export const Caret: React.FC<{ on: boolean }> = ({ on }) => {
   const f = useCurrentFrame();
   if (!on) return null;
-  return <span style={{ display: 'inline-block', width: 3, height: '1em', marginLeft: 2, verticalAlign: '-0.12em', background: C.orange, opacity: Math.floor(f / 8) % 2 ? 0.2 : 1 }} />;
+  return <span style={{ display: 'inline-block', width: 3, height: '1em', marginLeft: 2, verticalAlign: '-0.12em', background: C.accent, opacity: Math.floor(f / 8) % 2 ? 0.2 : 1 }} />;
 };
 
 /** A finger tap: a soft ring that grows and fades. */

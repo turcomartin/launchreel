@@ -26,20 +26,21 @@ export const S = {
 };
 
 export const C = {
-  black: '#000000',
-  night: '#0B0B0D',
-  ink: '#F5F5F3',
-  muted: '#A8A9B0',
-  dim: '#6E6F77',
-  orange: '#FF5A1F',
-  orangeSoft: '#FF7A47',
+  // Stage: midnight blue, Lisbon tile blue as the brand accent, warm sand for the serif words.
+  black: '#070B14',
+  night: '#0E1524',
+  ink: '#F4F1EA',
+  muted: '#A9B1C2',
+  dim: '#6B7487',
+  accent: '#3D6BFF',
+  sand: '#E9D6B0',
   // product UI (from the design)
   bg: '#F3F4F6',
   card: '#FFFFFF',
   line: '#E3E4E8',
   text: '#111114',
   sub: '#5B5D66',
-  link: '#C2410C',
+  link: '#2449C9',
   green: '#1E3A2F',
   ok: '#166534',
   live: '#16A34A',
