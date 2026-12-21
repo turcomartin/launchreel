@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from 'remo
 import { A, Dashboard } from './admin';
 import { LobbyMark } from './brand';
 import { G, GuestScreen, Phone } from './guest';
-import { C, S, SANS, SERIF, TOTAL, easeInOut, sec } from './theme';
+import { C, PACE, S, SANS, SERIF, TOTAL, easeInOut, sec } from './theme';
 import { Accent, Caption, Glow, Headline, Label, Reveal, lerp } from './ui';
 
 const len = (a: number, b: number) => sec(b - a);
@@ -17,10 +17,10 @@ const Out: React.FC<{ dur: number; children: React.ReactNode; k?: number }> = ({
 
 /* 0 – 3 s · Hook: the questions guests ask */
 const QUESTIONS = [
-  { q: 'What should we see today?', x: 90, y: 470, at: 4 },
-  { q: 'Where do locals eat?', x: 380, y: 610, at: 15 },
-  { q: 'Do people tip here?', x: 120, y: 1230, at: 26 },
-  { q: 'Breakfast until when?', x: 400, y: 1370, at: 37 },
+  { q: 'What should we see today?', x: 90, y: 470, at: 5 },
+  { q: 'Where do locals eat?', x: 380, y: 610, at: 18 },
+  { q: 'Do people tip here?', x: 120, y: 1230, at: 31 },
+  { q: 'Breakfast until when?', x: 400, y: 1370, at: 44 },
 ];
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
@@ -114,7 +114,7 @@ const Statement: React.FC = () => (
       <Reveal at={0}>
         <Headline size={118}>Your hotel,</Headline>
       </Reveal>
-      <Reveal at={15}>
+      <Reveal at={18}>
         <Headline size={118}>
           <Accent>in every guest’s pocket.</Accent>
         </Headline>
@@ -169,7 +169,7 @@ const STAGE_MASK = 'linear-gradient(180deg, transparent 0px, #000 36px)';
 const FOCUS_X = 500; // where the focus point sits, in the 1080 x 1000 stage
 const FOCUS_Y = 470;
 const cam = (f: number) => {
-  const t = f / 30;
+  const t = f / 30 / PACE;
   let i = 0;
   while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
   const [t0, z0, x0, y0] = CAM[i];

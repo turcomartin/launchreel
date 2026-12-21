@@ -1,10 +1,12 @@
 import { Easing } from 'remotion';
 
 export const FPS = 30;
-export const sec = (s: number) => Math.round(s * FPS);
+// PACE stretches every scene time. 1.2 with 100 BPM keeps each cut on a beat (1 beat = 0.6 s = 18 frames).
+export const PACE = 1.2;
+export const sec = (s: number) => Math.round(s * PACE * FPS);
 export const TOTAL = sec(42);
 
-// Scene starts in seconds. 120 BPM: 1 beat = 0.5 s = 15 frames. Every cut is on a beat.
+// Scene starts in base seconds (multiplied by PACE). Every cut is on a half second = 1 beat at 100 BPM.
 // Keep the same times in sound/soundtrack.py (CUES, HITS).
 export const S = {
   hook: 0,

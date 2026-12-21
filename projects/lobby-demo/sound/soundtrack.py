@@ -2,7 +2,7 @@
 mixed with pedalboard, mastered to -14 LUFS / -1 dBTP. Based on the sound-designer template.
 
 Run:  python3 sound/soundtrack.py      (writes public/music.wav and sound/stems/*.wav)
-Check: analyze_audio.py public/music.wav --hits 26,39 --cues 3,8.5,10,14.5,18,22,27.5
+Check: analyze_audio.py public/music.wav --hits 31.2,46.8 --cues 3.6,10.2,12,17.4,21.6,26.4,33
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,16 +10,18 @@ SKILL = os.environ.get("SOUNDLIB", os.path.join(HERE, "..", "..", "..", "vendor/
 sys.path.insert(0, SKILL)
 from soundlib import *  # noqa
 
-# ---- 1. Cues from src/theme.ts (seconds). 120 BPM: every cut is on a beat.
-DUR = 42.0
-BPM = 120
+# ---- 1. Cues from src/theme.ts (base seconds, times PACE). 100 BPM: every cut is on a beat.
+PACE = 1.2                         # same as PACE in src/theme.ts
+DUR = 42.0 * PACE
+BPM = 100
 B = 60 / BPM
 bar = 4 * B
 CUES = dict(name=3.0, statement=6.0, hotel=8.5, admin=10.0, style=14.5, city=18.0, qr=22.0,
             guest=26.0, phone=27.5, end=39.0)
+CUES = {k: v * PACE for k, v in CUES.items()}
 HITS = ["guest", "end"]
-TAPS = [12.3, 15.4, 16.4, 17.3, 18.6, 19.9, 28.7, 30.7]   # finger taps on screen
-POPS = [0.13, 0.5, 0.87, 1.23]                             # question bubbles in the hook
+TAPS = [t * PACE for t in (12.3, 15.4, 16.4, 17.3, 18.6, 19.9, 28.7, 30.7)]   # finger taps on screen
+POPS = [f / 30 for f in (5, 18, 31, 44)]                    # question bubbles in the hook (frames)
 
 # ---- 2. Score. Key: F major, warm and open. Fmaj7 - Am7 - Bbmaj7 - C(sus2)
 prog = [chord("F3", "maj7"), chord("A2", "min7"), chord("Bb2", "maj7"), chord("C3", "sus2")]
@@ -46,8 +48,8 @@ def motif(t0, t1, vel=64, step=B):
         piano.add(t, step * 0.9, note(seq[k % 4]), vel + (8 if k % 4 == 0 else 0))
         k += 1; t += step
 motif(0.05, CUES["hotel"] - 0.25, 60)
-motif(CUES["admin"], CUES["guest"] - 0.5, 56)
-motif(CUES["phone"], CUES["end"] - 0.25, 66)
+motif(CUES["admin"], CUES["guest"] - B, 56)
+motif(CUES["phone"], CUES["end"] - 2 * B, 66)
 piano.add(CUES["end"], 3.0, [note("F4"), note("A4"), note("C5"), note("G5")], 70)
 
 bass = Track("bass", GM["fingered_bass"])
@@ -56,7 +58,7 @@ for i in range(int(DUR / bar) + 1):
     if CUES["admin"] <= t < CUES["end"]:
         r = chord_at(t)[0] - 12
         for k in range(4):
-            if not (CUES["guest"] - 0.5 <= t + k * B < CUES["guest"]):
+            if not (CUES["guest"] - B <= t + k * B < CUES["guest"]):
                 bass.add(t + k * B, B * 0.8, r, 78 if k == 0 else 64)
 bass.add(CUES["end"], 2.5, note("F1"), 80)
 
@@ -74,9 +76,9 @@ horns.add(CUES["guest"], 2 * bar, chord("F3", "power"), vel=104).swell(CUES["gue
 drums = Track("drums", drums=True)
 t = CUES["admin"]
 k = 0
-while t < CUES["end"] - 0.01:
+while t < CUES["end"] - 2 * B - 0.01:   # 2 quiet beats before the end card
     in_guest = t >= CUES["guest"]
-    if not (CUES["guest"] - 0.5 <= t < CUES["guest"]):
+    if not (CUES["guest"] - B <= t < CUES["guest"]):
         if in_guest:
             drums.hit(t, "kick", 110 if k % 4 == 0 else 88)
         elif k % 2 == 0:
@@ -86,7 +88,7 @@ while t < CUES["end"] - 0.01:
         drums.hit(t + B / 2, "closed_hat", 60 if in_guest else 46)
     t += B; k += 1
 drums.hit(CUES["guest"], "crash", 122)
-drums.hit(CUES["end"], "crash", 90)
+drums.hit(CUES["end"], "crash", 115)
 
 music_stems = {tr.name: tr.render(DUR) for tr in (pad, piano, bass, strings, horns, drums)}
 
@@ -107,7 +109,7 @@ place(sfx, impact(3.0, weight=0.55, bright=1.4), CUES["guest"], -2)        # THE
 place(sfx, sub_drop(1.6), CUES["guest"], -18)
 place(sfx, whoosh(0.8), CUES["phone"] - 0.8 * 0.55, -18)
 end_at(sfx, reverse_swell(1.2), CUES["end"], -20)
-place(sfx, impact(2.0, weight=0.35, bright=1.2), CUES["end"], -8)
+place(sfx, impact(2.0, weight=0.35, bright=1.6), CUES["end"], -5)
 place(sfx, shimmer(3.0), CUES["end"], -16)
 
 # ---- 4. Mix
