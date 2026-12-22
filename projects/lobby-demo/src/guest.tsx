@@ -343,24 +343,22 @@ export const GuestScreen: React.FC = () => (
   </div>
 );
 
-/** Generic phone frame: no notch shape, no logos. A small punch-hole dot. */
+/** The guest screen as a clean floating card: no phone frame (App Store style). */
 export const Phone: React.FC<{ children: React.ReactNode; glow?: string }> = ({ children, glow = C.accent }) => {
-  const bezel = 16;
+  const bezel = 0;
   return (
     <div
       style={{
         width: SCREEN_W + bezel * 2,
         height: SCREEN_H + bezel * 2,
-        borderRadius: 92,
+        borderRadius: 60,
         padding: bezel,
         boxSizing: 'border-box',
-        background: 'linear-gradient(145deg, #3a3d44, #0c0d10 40%, #1c1e23)',
-        boxShadow: `0 0 0 2px #50545e80, 0 60px 160px #000, 0 0 140px ${glow}44`,
+        boxShadow: `0 0 0 1.5px #ffffff22, 0 60px 160px #000, 0 0 140px ${glow}44`,
       }}
     >
-      <div style={{ width: SCREEN_W, height: SCREEN_H, borderRadius: 78, overflow: 'hidden', position: 'relative', background: '#000' }}>
+      <div style={{ width: SCREEN_W, height: SCREEN_H, borderRadius: 60, overflow: 'hidden', position: 'relative', background: '#000' }}>
         {children}
-        <div style={{ position: 'absolute', top: 22, left: '50%', width: 22, height: 22, marginLeft: -11, borderRadius: 11, background: '#000', zIndex: 60 }} />
       </div>
     </div>
   );

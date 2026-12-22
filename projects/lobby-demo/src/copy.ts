@@ -27,7 +27,7 @@ const en = {
   ],
   capGuest: [
     { label: 'The guest', a: 'One scan.', b: 'No app to install.' },
-    { label: 'Their stay', a: 'Room and surname.', b: 'Dates and guests, ready.' },
+    { label: 'Their stay', a: 'Room and surname.', b: 'Their stay, ready.' },
     { label: 'Welcome page', a: 'ChatGPT, Claude', b: 'or Gemini.' },
     { label: 'The greeting', a: 'Made for their stay.', b: 'Local customs, a menu.' },
     { label: 'Live data', a: 'Tomorrow’s weather.', b: 'Live transport.' },

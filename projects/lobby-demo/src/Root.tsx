@@ -4,6 +4,7 @@ import { FPS, TOTAL } from './theme';
 
 const fonts: [string, string, FontFaceDescriptors][] = [
   ['Schibsted Grotesk', 'fonts/SchibstedGrotesk.ttf', { weight: '400 900' }],
+  ['Schibsted Grotesk', 'fonts/SchibstedGrotesk-Italic.ttf', { weight: '400 900', style: 'italic' }],
   ['Instrument Serif', 'fonts/InstrumentSerif-Italic.ttf', { style: 'italic' }],
   ['Instrument Serif', 'fonts/InstrumentSerif-Regular.ttf', { style: 'normal' }],
 ];

@@ -19,7 +19,8 @@ node scripts/stills.mjs out/stills 300 600 900             # quick still frames 
 
 ## Versions
 
-- `renders/lobby-demo-en.mp4` and `renders/lobby-demo-es.mp4`: 69.6 s, 1080 × 1920, 30 fps, h264 + aac.
+- `renders/lobby-demo-en.mp4`: 69.6 s, 1080 × 1920, 30 fps, h264 + aac. App Store style: 1 clear sans font (Schibsted Grotesk, with its italic for accent words), no small labels above the captions, guest screens as floating cards (no phone frame), visible sidebar taps between dashboard pages.
+- `renders/lobby-demo-es.mp4`: the earlier style (v3). Not rendered again with the App Store style. To update it, run the `ReelES` render command.
 
 ## What it shows
 
@@ -37,5 +38,5 @@ All guest, weather, transport and scan values are sample data for a made-up hote
 ## Sources
 
 - Screens: rebuilt from the "Hotel AI concierge, first design" canvas. Words: from that canvas and the pitch deck.
-- Fonts: Schibsted Grotesk and Instrument Serif (SIL Open Font License, `public/fonts/`).
+- Fonts: Schibsted Grotesk (regular and italic) and Instrument Serif (only for the hotel name inside the app) (SIL Open Font License, `public/fonts/`).
 - Music: original, score as code (`sound/soundtrack.py`), FluidR3_GM sound bank (MIT).

@@ -93,7 +93,7 @@ const Pill: React.FC<{ kind: 'Done' | 'Check'; children: React.ReactNode; action
 };
 
 /* Sidebar, as in the design */
-const Side: React.FC<{ active: number }> = ({ active }) => {
+const Side: React.FC<{ active: number; taps: { nav: number; at: number }[] }> = ({ active, taps }) => {
   const t = useCopy();
   return (
   <div style={{ width: 220, flexShrink: 0, background: '#fff', borderRight: `1.5px solid ${C.line}`, padding: '24px 14px', display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -113,6 +113,7 @@ const Side: React.FC<{ active: number }> = ({ active }) => {
         <div
           key={n}
           style={{
+            position: 'relative',
             padding: '12px 12px',
             borderRadius: 12,
             fontSize: 18,
@@ -122,6 +123,9 @@ const Side: React.FC<{ active: number }> = ({ active }) => {
           }}
         >
           {n}
+          {taps.filter((x) => x.nav === i).map((x) => (
+            <Tap key={x.at} at={x.at} x={70} y={24} />
+          ))}
         </div>
       ))}
     </div>
@@ -576,7 +580,10 @@ const PAGES: { t: number; to: number; nav: number; C: React.FC }[] = [
 /** The dashboard window, 900 x 920. Pages swap inside; the sidebar follows. */
 export const Dashboard: React.FC = () => {
   const f = useCurrentFrame();
-  const nav = PAGES.filter((p) => f >= f0(p.t)).slice(-1)[0]?.nav ?? 0;
+  // the owner taps the sidebar a moment before each page opens
+  const TAP_LEAD = 6;
+  const taps = PAGES.slice(1).map((p) => ({ nav: p.nav, at: f0(p.t) - TAP_LEAD }));
+  const nav = PAGES.filter((p) => f >= f0(p.t) - TAP_LEAD).slice(-1)[0]?.nav ?? 0;
   return (
     <div
       style={{
@@ -599,7 +606,7 @@ export const Dashboard: React.FC = () => {
         <span style={{ marginLeft: 16, fontSize: 15, color: C.sub, background: '#fff', borderRadius: 8, padding: '4px 14px' }}>lobby.example/dashboard</span>
       </div>
       <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
-        <Side active={nav} />
+        <Side active={nav} taps={taps} />
         <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
           {PAGES.map((p) => (
             <Swap key={p.t} from={f0(p.t)} to={f0(p.to)} style={{ padding: 28 }}>

@@ -265,7 +265,7 @@ const Guest: React.FC = () => {
           { at: t(G.ask), out: dur - 14, ...cap[5] },
         ]}
       />
-      <div style={{ position: 'absolute', top: 500, left: 282, width: 516, height: 1066, perspective: 1600 }}>
+      <div style={{ position: 'absolute', top: 500, left: 296, width: 488, height: 1040, perspective: 1600 }}>
         <div
           style={{
             transform: `translateY(${(1 - rise) * 900}px) rotateX(${(1 - rise) * 28}deg) scale(${PHONE_SCALE})`,

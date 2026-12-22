@@ -20,7 +20,7 @@ CUES = dict(name=3.0, statement=6.0, hotel=8.5, admin=10.0, style=18.0, city=21.
             guest=35.5, phone=37.0, end=55.0)
 CUES = {k: v * PACE for k, v in CUES.items()}
 HITS = ["guest", "end"]
-TAPS = [t * PACE for t in (10.5, 14.4, 18.9, 19.9, 20.8, 22.1, 23.4, 38.2, 39.9, 42.7)]   # finger taps on screen
+TAPS = [t * PACE for t in (10.5, 14.4, 17.83, 21.33, 26.33, 31.33, 18.9, 19.9, 20.8, 22.1, 23.4, 38.2, 39.9, 42.7)]   # finger taps on screen (incl. sidebar nav taps, 6 frames before each page)
 POPS = [f / 30 for f in (5, 18, 31, 44)]                    # question bubbles in the hook (frames)
 
 # ---- 2. Score. Key: F major, warm and open. Fmaj7 - Am7 - Bbmaj7 - C(sus2)

@@ -1,6 +1,6 @@
 import React from 'react';
 import { interpolate, useCurrentFrame } from 'remotion';
-import { C, SANS, SERIF, easeOut, sec } from './theme';
+import { C, SANS, easeOut, sec } from './theme';
 
 export const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 export const lerp = (f: number, a: number, b: number, from = 0, to = 1, ease = easeOut) =>
@@ -37,8 +37,8 @@ export const Headline: React.FC<{ size?: number; children: React.ReactNode; styl
       fontFamily: SANS,
       fontSize: size,
       fontWeight: 650,
-      letterSpacing: '-0.05em',
-      lineHeight: 0.98,
+      letterSpacing: '-0.035em',
+      lineHeight: 1.04,
       color: C.ink,
       textAlign: 'center',
       maxWidth: 1000,
@@ -51,9 +51,9 @@ export const Headline: React.FC<{ size?: number; children: React.ReactNode; styl
   </div>
 );
 
-/** Serif italic accent (from the deck): for the second half of a line. */
+/** Italic accent in the same clear sans (App Store style): for the second half of a line. */
 export const Accent: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = C.sand }) => (
-  <span style={{ fontFamily: SERIF, fontStyle: 'italic', fontWeight: 400, letterSpacing: '-0.02em', color }}>{children}</span>
+  <span style={{ fontFamily: SANS, fontStyle: 'italic', fontWeight: 500, letterSpacing: '-0.03em', color }}>{children}</span>
 );
 
 export const Label: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
@@ -100,8 +100,7 @@ export const Caption: React.FC<{ items: { at: number; out?: number; label?: stri
     {items.map((it, i) => (
       <div key={i} style={{ position: 'absolute', width: 900, left: 30 }}>
         <Reveal at={it.at} out={it.out}>
-          {it.label ? <Label style={{ color: C.sand, marginBottom: 22 }}>{it.label}</Label> : null}
-          <Headline size={84}>
+          <Headline size={86} style={{ fontWeight: 720 }}>
             {it.a}
             {it.b ? (
               <>
