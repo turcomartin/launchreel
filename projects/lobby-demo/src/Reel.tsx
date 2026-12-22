@@ -155,23 +155,37 @@ const Chapter: React.FC<{ which: 'hotelCh' | 'guestCh'; dur: number; flash?: boo
 
 /* Camera over the dashboard: [local second, zoom, focus x, focus y in window px]. */
 const CAM: [number, number, number, number][] = [
+  // 1 · hotel info: website card, typing, refine panel
   [0, 1.0, 450, 470],
-  [0.7, 1.0, 450, 470],
-  [1.4, 1.5, 560, 350],
-  [3.4, 1.5, 560, 370],
-  [4.2, 1.42, 560, 420],
-  [6.2, 1.42, 560, 430],
-  [6.8, 1.05, 450, 470],
-  [7.4, 1.5, 560, 400],
-  [9.7, 1.5, 560, 440],
-  [10.3, 1.05, 450, 470],
-  [10.9, 1.55, 560, 300],
-  [12.0, 1.5, 560, 420],
-  [12.8, 1.45, 560, 560],
-  [13.7, 1.45, 560, 580],
-  [14.3, 1.05, 450, 470],
-  [14.9, 1.42, 560, 430],
-  [18, 1.42, 560, 450],
+  [0.4, 1.5, 560, 290],
+  [1.8, 1.5, 560, 320],
+  [2.3, 1.42, 560, 480],
+  [4.5, 1.42, 560, 520],
+  [5.1, 1.32, 560, 540],
+  [7.4, 1.32, 560, 550],
+  // 2 · voice & style
+  [8.0, 1.05, 450, 470],
+  [8.6, 1.5, 560, 400],
+  [10.9, 1.5, 560, 440],
+  // 3 · neighborhood + city data
+  [11.5, 1.05, 450, 470],
+  [12.1, 1.55, 560, 290],
+  [12.8, 1.45, 560, 440],
+  [13.4, 1.45, 560, 600],
+  [14.0, 1.45, 560, 700],
+  [15.9, 1.45, 560, 710],
+  // 4 · live data
+  [16.5, 1.05, 450, 470],
+  [17.1, 1.45, 560, 300],
+  [18.1, 1.45, 560, 320],
+  [18.6, 1.42, 560, 470],
+  [19.8, 1.42, 560, 500],
+  [20.3, 1.42, 560, 670],
+  [21.0, 1.42, 560, 680],
+  // 5 · QR, print card, scans
+  [21.5, 1.05, 450, 470],
+  [22.1, 1.42, 560, 430],
+  [25.5, 1.42, 560, 450],
 ];
 const STAGE_MASK = 'linear-gradient(180deg, transparent 0px, #000 36px)';
 const FOCUS_X = 500; // where the focus point sits, in the 1080 x 1000 stage
@@ -202,11 +216,12 @@ const Admin: React.FC = () => {
       <Glow color={C.accent} size={1300} y="62%" opacity={0.3 * rise} />
       <Caption
         items={[
-          { at: t(A.info) + 6, out: t(A.info + 2.4), ...cap[0] },
-          { at: t(A.info + 2.6), out: t(A.style) - 8, ...cap[1] },
+          { at: t(A.info) + 6, out: t(A.info + 4.2), ...cap[0] },
+          { at: t(A.info + 4.4), out: t(A.style) - 8, ...cap[1] },
           { at: t(A.style), out: t(A.city) - 8, ...cap[2] },
-          { at: t(A.city), out: t(A.qr) - 8, ...cap[3] },
-          { at: t(A.qr), out: dur - 14, ...cap[4] },
+          { at: t(A.city), out: t(A.live) - 8, ...cap[3] },
+          { at: t(A.live), out: t(A.qr) - 8, ...cap[4] },
+          { at: t(A.qr), out: dur - 14, ...cap[5] },
         ]}
       />
       <div style={{ position: 'absolute', top: 530, left: 0, width: 1080, height: 1390, perspective: 2200, overflow: 'hidden', WebkitMaskImage: STAGE_MASK, maskImage: STAGE_MASK }}>
@@ -242,10 +257,12 @@ const Guest: React.FC = () => {
       <Glow color={C.sand} size={700} x="25%" y="85%" opacity={0.1 * rise} />
       <Caption
         items={[
-          { at: t(G.scan) + 8, out: t(G.welcome) - 4, ...cap[0] },
-          { at: t(G.welcome), out: t(G.chat) - 8, ...cap[1] },
-          { at: t(G.chat), out: t(G.ask) - 8, ...cap[2] },
-          { at: t(G.ask), out: dur - 14, ...cap[3] },
+          { at: t(G.scan) + 8, out: t(G.login) - 4, ...cap[0] },
+          { at: t(G.login), out: t(G.welcome) - 8, ...cap[1] },
+          { at: t(G.welcome), out: t(G.chat) - 8, ...cap[2] },
+          { at: t(G.chat), out: t(G.plan) - 8, ...cap[3] },
+          { at: t(G.plan), out: t(G.ask) - 8, ...cap[4] },
+          { at: t(G.ask), out: dur - 14, ...cap[5] },
         ]}
       />
       <div style={{ position: 'absolute', top: 500, left: 282, width: 516, height: 1066, perspective: 1600 }}>

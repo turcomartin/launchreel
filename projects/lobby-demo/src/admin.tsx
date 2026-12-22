@@ -1,12 +1,12 @@
 import React from 'react';
 import { Sequence, interpolate, useCurrentFrame } from 'remotion';
 import { LobbyMark, QR, Sparkle, TiloMark } from './brand';
-import { C, SANS, SERIF, sec } from './theme';
+import { C, SANS, SERIF, easeInOut, sec } from './theme';
 import { useCopy } from './copy';
 import { Caret, Swap, Tap, clamp, lerp, typed } from './ui';
 
 /* Local times inside the dashboard sequence (seconds from S.admin). */
-export const A = { info: 0, style: 6.5, city: 10, qr: 14, end: 18 };
+export const A = { info: 0, style: 8, city: 11.5, live: 16.5, qr: 21.5, end: 25.5 };
 const f0 = (t: number) => sec(t);
 
 
@@ -136,34 +136,59 @@ const Side: React.FC<{ active: number }> = ({ active }) => {
   );
 };
 
-/* 1 · Hotel info + Refine with AI */
+/* 1 · Hotel info: read the website, add own words, Refine with AI */
 const Info: React.FC = () => {
   const f = useCurrentFrame();
   const t = useCopy();
   const T = t.info;
-  const tType = f0(0.6);
-  const tTap = f0(2.6);
+  const tSite = f0(0.5);
+  const tFound = f0(1.1);
+  const tType = f0(2.0);
+  const tTap = f0(4.4);
+  const reading = f > tSite && f < tFound;
+  const found = lerp(f, tFound, tFound + 8);
   const refined = f >= tTap + 8;
   const sweep = lerp(f, tTap, tTap + 18, -30, 130);
   const panel = lerp(f, tTap + 20, tTap + 36);
+  // the page scrolls a little so the check panel fits in the window
+  const scroll = easeInOut(lerp(f, tTap + 14, tTap + 36)) * 210;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, transform: `translateY(${-scroll}px)` }}>
       <Eyebrow>{T.eyebrow}</Eyebrow>
       <Title>{T.title}</Title>
-      <Card>
+      <Card style={{ gap: 12 }}>
+        <FieldLabel>{T.site}</FieldLabel>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <Input style={{ flex: 1, padding: '10px 14px' }}>casatilo.example</Input>
+          <div style={{ position: 'relative', minWidth: 150, textAlign: 'center', padding: '11px 18px', borderRadius: 12, background: C.text, color: '#fff', fontSize: 18, fontWeight: 700, transform: `scale(${f > tSite - 4 && f < tSite + 4 ? 0.95 : 1})` }}>
+            {reading ? t.liveData.fetching : T.siteBtn}
+            <Tap at={tSite} x={70} y={22} />
+          </div>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', opacity: found }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: C.ok, marginRight: 4 }}>✓ {T.siteRead}</span>
+          {T.found.map((x, i) => (
+            <span key={x} style={{ fontSize: 15, fontWeight: 600, padding: '5px 12px', borderRadius: 999, background: '#ECFDF3', color: C.ok, opacity: lerp(f, tFound + i * 4, tFound + i * 4 + 8) }}>
+              {x}
+            </span>
+          ))}
+        </div>
+      </Card>
+      <Card style={{ gap: 12 }}>
         <div style={{ fontSize: 22, fontWeight: 750 }}>{T.card}</div>
         <FieldLabel>{T.field}</FieldLabel>
         <div style={{ position: 'relative' }}>
-          <Input focus={!refined} style={{ minHeight: 210, position: 'relative', overflow: 'hidden' }}>
+          <Input focus={!refined && f > tType - 6} style={{ minHeight: 200, position: 'relative', overflow: 'hidden', fontSize: 18 }}>
             {refined ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {T.clean.map((l) => (
                   <span key={l}>{l}</span>
                 ))}
               </div>
             ) : (
               <>
-                {T.draft + typed(T.typed, f, tType, 34)}
+                <span style={{ opacity: found }}>{T.draft}</span>
+                {typed(T.typed, f, tType, 46)}
                 <Caret on={f > tType - 6} />
               </>
             )}
@@ -205,11 +230,12 @@ const Info: React.FC = () => {
         </div>
       </Card>
       <div style={{ opacity: panel, transform: `translateY(${(1 - panel) * 30}px)` }}>
-        <Card style={{ gap: 14 }}>
+        <Card style={{ gap: 10, padding: 18 }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: C.sub, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{T.checked}</div>
+          <Pill kind="Done">{T.imported}</Pill>
           <Pill kind="Done">{T.fixed}</Pill>
-          <Pill kind="Check" action={T.add}>
-            {T.parking}
+          <Pill kind="Check" action={T.answer}>
+            {T.conflict}
           </Pill>
         </Card>
       </div>
@@ -319,10 +345,24 @@ const City: React.FC = () => {
           {T.ready}
         </div>
       </Card>
+      <Card style={{ gap: 10, opacity: ready, padding: 18 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline' }}>
+          <span style={{ flex: 1, fontSize: 20, fontWeight: 750 }}>{T.dataTitle}</span>
+          <span style={{ fontSize: 14, color: C.sub }}>{T.dataNote}</span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+          {T.facts.map(([k, v], i) => (
+            <div key={k} style={{ background: C.bg, borderRadius: 10, padding: '8px 12px', opacity: lerp(f, tPick + 16 + i * 3, tPick + 26 + i * 3) }}>
+              <div style={{ fontSize: 13, color: C.sub, fontWeight: 600 }}>{k}</div>
+              <div style={{ fontSize: 17, fontWeight: 700 }}>{v}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
       <Card style={{ gap: 4, opacity: ready }}>
         {T.sections.map((s, i) => (
-          <div key={s} style={{ display: 'flex', alignItems: 'center', padding: '10px 0', borderTop: i ? `1.5px solid ${C.line}` : 'none' }}>
-            <span style={{ flex: 1, fontSize: 20, fontWeight: 600, color: i === 3 && off > 0.5 ? C.sub : C.text }}>{s}</span>
+          <div key={s} style={{ display: 'flex', alignItems: 'center', padding: '7px 0', borderTop: i ? `1.5px solid ${C.line}` : 'none' }}>
+            <span style={{ flex: 1, fontSize: 19, fontWeight: 600, color: i === 3 && off > 0.5 ? C.sub : C.text }}>{s}</span>
             <span style={{ fontSize: 15, color: C.sub, marginRight: 12 }}>{T.show}</span>
             <div style={{ position: 'relative' }}>
               <Toggle on={i === 3 ? 1 - off : 1} />
@@ -342,7 +382,120 @@ const City: React.FC = () => {
   );
 };
 
-/* 4 · QR, print card, scans */
+/* 4 · Live data: weather, transport, guest data (sample values) */
+const Sky: React.FC<{ icon: string }> = ({ icon }) => (
+  <svg width={40} height={40} viewBox="0 0 40 40">
+    {icon === 'sun' ? (
+      <>
+        <circle cx={20} cy={20} r={8} fill="#F5B301" />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+          <line key={a} x1={20} y1={4} x2={20} y2={9} stroke="#F5B301" strokeWidth={3} strokeLinecap="round" transform={`rotate(${a} 20 20)`} />
+        ))}
+      </>
+    ) : (
+      <>
+        <path d="M11 27a7 7 0 0 1 1-14 9 9 0 0 1 17 3 6 6 0 0 1 0 11z" fill={icon === 'rain' ? '#8C9AB3' : '#B7BFCC'} />
+        {icon === 'rain'
+          ? [13, 20, 27].map((x) => <line key={x} x1={x} y1={31} x2={x - 2} y2={37} stroke={C.accent} strokeWidth={2.5} strokeLinecap="round" />)
+          : null}
+      </>
+    )}
+  </svg>
+);
+
+const Src: React.FC<{ children: React.ReactNode; live?: boolean }> = ({ children, live = true }) => (
+  <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: C.sub }}>
+    {live ? <span style={{ width: 8, height: 8, borderRadius: 4, background: C.live }} /> : null}
+    {children}
+  </span>
+);
+
+const Shimmer: React.FC<{ h: number }> = ({ h }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ height: h, borderRadius: 10, background: `linear-gradient(90deg, ${C.bg} 0%, #fff 50%, ${C.bg} 100%)`, backgroundSize: '200% 100%', backgroundPosition: `${(-f * 6) % 200}% 0` }} />
+  );
+};
+
+const Live: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = useCopy();
+  const T = t.liveData;
+  const tW = f0(0.8);
+  const tL = f0(1.8);
+  const tTip = f0(2.6);
+  const tG = f0(3.5);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <Eyebrow>{T.eyebrow}</Eyebrow>
+      <Title>{T.title}</Title>
+      <Card style={{ gap: 12, padding: 18 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline' }}>
+          <span style={{ flex: 1, fontSize: 20, fontWeight: 750 }}>{T.weather}</span>
+          <Src>{f < tW ? T.fetching : T.weatherSrc}</Src>
+        </div>
+        {f < tW ? (
+          <Shimmer h={96} />
+        ) : (
+          <div style={{ display: 'flex', gap: 10 }}>
+            {T.days.map((d, i) => {
+              const p = lerp(f, tW + i * 4, tW + i * 4 + 10);
+              return (
+                <div key={d.day} style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10, background: i === 1 ? '#E3EAFF' : C.bg, borderRadius: 12, padding: '10px 12px', opacity: p, transform: `translateY(${(1 - p) * 12}px)` }}>
+                  <Sky icon={d.icon} />
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: 14, color: C.sub, fontWeight: 600 }}>{d.day}</span>
+                    <span style={{ fontSize: 24, fontWeight: 800 }}>{d.temp}</span>
+                    <span style={{ fontSize: 13, color: C.sub, lineHeight: 1.2 }}>{d.sky}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+      <Card style={{ gap: 8, padding: 18 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline' }}>
+          <span style={{ flex: 1, fontSize: 20, fontWeight: 750 }}>{T.transport}</span>
+          <Src>{f < tL ? T.fetching : T.transportSrc}</Src>
+        </div>
+        {f < tL ? (
+          <Shimmer h={110} />
+        ) : (
+          T.lines.map((l, i) => (
+            <div key={l.name} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 18, padding: '5px 0', opacity: lerp(f, tL + i * 4, tL + i * 4 + 8) }}>
+              <span style={{ width: 12, height: 12, borderRadius: 6, background: l.ok ? C.live : '#F59E0B' }} />
+              <span style={{ flex: 1, fontWeight: 650 }}>{l.name}</span>
+              <span style={{ color: l.ok ? C.sub : '#B45309', fontWeight: l.ok ? 500 : 700 }}>{l.state}</span>
+            </div>
+          ))
+        )}
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 4, opacity: lerp(f, tTip - 8, tTip) }}>
+          <span style={{ fontSize: 14, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: C.text, color: '#fff', flexShrink: 0 }}>{T.tipLabel}</span>
+          <Input focus={f > tTip && f < tTip + sec(1.6)} style={{ flex: 1, fontSize: 17, padding: '8px 12px' }}>
+            {typed(T.tip, f, tTip, 40)}
+            <Caret on={f > tTip - 4 && f < tTip + sec(1.6)} />
+          </Input>
+        </div>
+      </Card>
+      <Card style={{ gap: 8, padding: 18, opacity: lerp(f, tG, tG + 10) }}>
+        <div style={{ display: 'flex', alignItems: 'baseline' }}>
+          <span style={{ flex: 1, fontSize: 20, fontWeight: 750 }}>{T.guest}</span>
+          <Src>PMS</Src>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {[t.login.pill, ...t.login.stay].map((x) => (
+            <span key={x} style={{ fontSize: 16, fontWeight: 650, padding: '6px 12px', borderRadius: 999, background: C.bg }}>{x}</span>
+          ))}
+        </div>
+        <div style={{ fontSize: 15, color: C.sub, lineHeight: 1.35 }}>{T.guestNote}</div>
+      </Card>
+      <div style={{ fontSize: 14, color: C.sub }}>{T.sample}</div>
+    </div>
+  );
+};
+
+/* 5 · QR, print card, scans */
 const SCANS = [128, 46, 31]; // example numbers
 const QRPage: React.FC = () => {
   const f = useCurrentFrame();
@@ -415,8 +568,9 @@ const QRPage: React.FC = () => {
 const PAGES: { t: number; to: number; nav: number; C: React.FC }[] = [
   { t: A.info, to: A.style, nav: 0, C: Info },
   { t: A.style, to: A.city, nav: 1, C: Style },
-  { t: A.city, to: A.qr, nav: 2, C: City },
-  { t: A.qr, to: A.end + 1, nav: 3, C: QRPage },
+  { t: A.city, to: A.live, nav: 2, C: City },
+  { t: A.live, to: A.qr, nav: 3, C: Live },
+  { t: A.qr, to: A.end + 1, nav: 4, C: QRPage },
 ];
 
 /** The dashboard window, 900 x 920. Pages swap inside; the sidebar follows. */
