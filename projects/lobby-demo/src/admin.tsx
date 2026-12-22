@@ -485,11 +485,19 @@ const Live: React.FC = () => {
       <Card style={{ gap: 8, padding: 18, opacity: lerp(f, tG, tG + 10) }}>
         <div style={{ display: 'flex', alignItems: 'baseline' }}>
           <span style={{ flex: 1, fontSize: 20, fontWeight: 750 }}>{T.guest}</span>
-          <Src>PMS</Src>
+          <Src live={false}>{T.guestSrc}</Src>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: C.bg, borderRadius: 12, padding: '10px 14px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: C.sub }}>{T.codeLabel}</span>
+            <span style={{ fontSize: 26, fontWeight: 800, letterSpacing: '0.08em' }}>{t.login.codeVal}</span>
+            <span style={{ fontSize: 13, color: C.sub }}>{T.codeWhere}</span>
+          </div>
+          <span style={{ fontSize: 15, fontWeight: 700, color: C.link }}>{T.newCode}</span>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {[t.login.pill, ...t.login.stay].map((x) => (
-            <span key={x} style={{ fontSize: 16, fontWeight: 650, padding: '6px 12px', borderRadius: 999, background: C.bg }}>{x}</span>
+          {t.login.stay.map((x) => (
+            <span key={x} style={{ fontSize: 15, fontWeight: 650, padding: '5px 12px', borderRadius: 999, background: C.bg }}>{x}</span>
           ))}
         </div>
         <div style={{ fontSize: 15, color: C.sub, lineHeight: 1.35 }}>{T.guestNote}</div>

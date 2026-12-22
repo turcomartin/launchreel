@@ -1,6 +1,6 @@
 # Lobby demo video
 
-A keynote-style product demo of Lobby, an AI concierge for small independent hotels. It shows the admin view (hotel dashboard) and the guest view (scan, log in with room and surname, pick an AI app, chat). "Lobby" and "Casa Tilo" are placeholder names.
+A keynote-style product demo of Lobby, an AI concierge for small independent hotels. It shows the admin view (hotel dashboard) and the guest view (scan, enter the welcome code, add the party, pick an AI app, chat). "Lobby" and "Casa Tilo" are placeholder names.
 
 This is custom work with the `apple-show-video` and `sound-designer` skills in `vendor/video-projects/`. It does not use the fixed reel template.
 
@@ -19,7 +19,7 @@ node scripts/stills.mjs out/stills 300 600 900             # quick still frames 
 
 ## Versions
 
-- `renders/lobby-demo-en.mp4`: 69.6 s, 1080 × 1920, 30 fps, h264 + aac. App Store style: 1 clear sans font (Schibsted Grotesk, with its italic for accent words), no small labels above the captions, guest screens as floating cards (no phone frame), visible sidebar taps between dashboard pages.
+- `renders/lobby-demo-en.mp4`: 71.4 s, 1080 × 1920, 30 fps, h264 + aac. App Store style: 1 clear sans font (Schibsted Grotesk, with its italic for accent words), no small labels above the captions, guest screens as floating cards (no phone frame), visible sidebar taps between dashboard pages.
 - `renders/lobby-demo-es.mp4`: the earlier style (v3). Not rendered again with the App Store style. To update it, run the `ReelES` render command.
 
 ## What it shows
@@ -27,9 +27,9 @@ node scripts/stills.mjs out/stills 300 600 900             # quick still frames 
 1. Admin, hotel info: read the hotel website, add notes, "Refine with AI" (with a conflict check).
 2. Admin, voice and style.
 3. Admin, neighborhood: shared guide, sections on/off, own tips, city data.
-4. Admin, live data: weather forecast, public transport status, own facts, guest data from the booking system.
+4. Admin, live data: weather forecast, public transport status, own facts, guest details and the welcome code of the week.
 5. Admin, QR code, print card, scan counts.
-6. Guest: scan, log in with room number and surname (dates, guests, ages), pick an AI app.
+6. Guest: scan, enter the welcome code (key card, check-in email or front desk), add the party (dates, adults, children's ages, access needs), pick an AI app. No booking-system link.
 7. Guest chat: a greeting for this stay, local customs, a menu, a plan for tomorrow with the live forecast and transport, questions in the hotel's voice.
 
 All guest, weather, transport and scan values are sample data for a made-up hotel. The video does not fetch live data.

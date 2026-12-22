@@ -6,7 +6,7 @@ import { Copy, useCopy } from './copy';
 import { Caret, Swap, Tap, lerp, typed } from './ui';
 
 /* Local times inside the phone sequence (seconds from S.phone). */
-export const G = { scan: 0, login: 1.5, welcome: 4, chat: 6.5, plan: 10, ask: 14.5, end: 18 };
+export const G = { scan: 0, login: 1.5, welcome: 5.5, chat: 8, plan: 11.5, ask: 16, end: 19.5 };
 const f0 = (t: number) => sec(t);
 
 export const SCREEN_W = 568;
@@ -74,60 +74,88 @@ const Scan: React.FC = () => {
   );
 };
 
-/* 2 · Login: room number + surname bring in the stay (sample data) */
-const Field: React.FC<{ label: string; value: string; focus: boolean }> = ({ label, value, focus }) => (
+/* 2 · Welcome code, then the guest adds the party (sample data) */
+const Field: React.FC<{ label: string; value: string; focus: boolean; big?: boolean }> = ({ label, value, focus, big }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
     <span style={{ fontSize: 18, fontWeight: 600, color: C.sub }}>{label}</span>
-    <div style={{ fontSize: 28, padding: '16px 20px', borderRadius: 18, background: '#fff', border: `2px solid ${focus ? C.accent : C.line}`, minHeight: 38 }}>
+    <div style={{ fontSize: big ? 34 : 24, fontWeight: big ? 700 : 500, letterSpacing: big ? '0.08em' : 0, padding: big ? '16px 20px' : '12px 16px', borderRadius: 16, background: '#fff', border: `2px solid ${focus ? C.accent : C.line}`, minHeight: big ? 40 : 30 }}>
       {value}
       <Caret on={focus} />
     </div>
   </div>
 );
+const Btn: React.FC<{ children: React.ReactNode; tap: number }> = ({ children, tap }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ position: 'relative', textAlign: 'center', padding: '18px 0', borderRadius: 20, background: C.green, color: '#fff', fontSize: 24, fontWeight: 700, transform: `scale(${f > tap - 4 && f < tap + 4 ? 0.97 : 1})` }}>
+      {children}
+      <Tap at={tap} x={250} y={32} />
+    </div>
+  );
+};
 const Login: React.FC = () => {
   const f = useCurrentFrame();
   const T = useCopy().login;
-  const tRoom = f0(0.2);
-  const tName = f0(0.65);
-  const tTap = f0(1.4);
-  const ok = lerp(f, tTap + 8, tTap + 22);
+  const tCode = f0(0.2);
+  const tGo = f0(0.9);
+  const tParty = f0(1.1);
+  const tNeed = f0(2.4);
+  const tSave = f0(2.9);
+  const ok = lerp(f, tSave + 8, tSave + 22);
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#FBFAF8', display: 'flex', flexDirection: 'column', fontFamily: SANS }}>
       <div style={{ margin: '70px 24px 0', padding: '12px 18px', borderRadius: 16, background: '#EFEDEA', fontSize: 19, color: C.sub, textAlign: 'center' }}>
         lobby.example/casa-tilo
       </div>
-      <div style={{ padding: '44px 34px 0', display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <TiloMark size={64} />
-        <div style={{ fontFamily: SERIF, fontSize: 56, lineHeight: 1.0 }}>{T.title}</div>
-        <div style={{ fontSize: 22, lineHeight: 1.4, color: C.sub }}>{T.sub}</div>
+      <div style={{ padding: '30px 34px 0', display: 'flex', alignItems: 'center', gap: 16 }}>
+        <TiloMark size={56} />
+        <div style={{ fontFamily: SERIF, fontSize: 52, lineHeight: 1.0 }}>{T.title}</div>
       </div>
-      <div style={{ padding: '30px 30px 0', display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <Field label={T.room} value={typed('204', f, tRoom, 14)} focus={f >= tRoom - 4 && f < tName} />
-        <Field label={T.surname} value={typed('Silva', f, tName, 16)} focus={f >= tName && f < tTap} />
-        <div
-          style={{
-            position: 'relative',
-            textAlign: 'center',
-            padding: '20px 0',
-            borderRadius: 20,
-            background: C.green,
-            color: '#fff',
-            fontSize: 24,
-            fontWeight: 700,
-            transform: `scale(${f > tTap - 4 && f < tTap + 4 ? 0.97 : 1})`,
-          }}
-        >
-          {T.btn}
-          <Tap at={tTap} x={250} y={34} />
-        </div>
-        <div style={{ textAlign: 'center', fontSize: 18, color: C.link }}>{T.skip}</div>
+      <div style={{ position: 'relative', flex: 1 }}>
+        <Swap from={-10} to={tParty}>
+          <div style={{ padding: '24px 30px 0', display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div style={{ fontSize: 22, lineHeight: 1.4, color: C.sub }}>{T.sub}</div>
+            <Field big label={T.code} value={typed(T.codeVal, f, tCode, 24)} focus={f >= tCode - 4 && f < tGo} />
+            <div style={{ fontSize: 17, color: C.sub, marginTop: -8 }}>{T.codeHint}</div>
+            <Btn tap={tGo}>{T.btn}</Btn>
+          </div>
+        </Swap>
+        <Swap from={tParty} to={f0(9)}>
+          <div style={{ padding: '24px 30px 0', display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ fontSize: 30, fontWeight: 750, letterSpacing: '-0.02em' }}>{T.partyTitle}</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              {T.fields.map(([k, v], i) => (
+                <div key={k} style={{ opacity: lerp(f, tParty + 4 + i * 5, tParty + 12 + i * 5) }}>
+                  <Field label={k} value={v} focus={false} />
+                </div>
+              ))}
+            </div>
+            <span style={{ fontSize: 18, fontWeight: 600, color: C.sub, marginTop: 4 }}>{T.needs}</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              {T.needsList.map((n, i) => {
+                const on = i === 0 && f >= tNeed;
+                return (
+                  <span key={n} style={{ position: 'relative', fontSize: 20, fontWeight: 600, padding: '10px 16px', borderRadius: 999, background: on ? C.green : '#fff', color: on ? '#fff' : C.text, border: `2px solid ${on ? C.green : C.line}`, opacity: lerp(f, tParty + 24 + i * 3, tParty + 32 + i * 3) }}>
+                    {on ? '✓ ' : ''}
+                    {n}
+                    {i === 0 ? <Tap at={tNeed} x={90} y={24} /> : null}
+                  </span>
+                );
+              })}
+            </div>
+            <div style={{ marginTop: 6 }}>
+              <Btn tap={tSave}>{T.save}</Btn>
+            </div>
+            <div style={{ fontSize: 17, color: C.sub, textAlign: 'center' }}>{T.privacy}</div>
+          </div>
+        </Swap>
       </div>
       <div
         style={{
           position: 'absolute',
           left: 24,
           right: 24,
-          bottom: 50,
+          bottom: 40,
           padding: '22px 24px',
           borderRadius: 26,
           background: C.green,
@@ -137,6 +165,7 @@ const Login: React.FC = () => {
           gap: 8,
           opacity: ok,
           transform: `translateY(${(1 - ok) * 40}px)`,
+          boxShadow: '0 20px 50px rgba(0,0,0,0.25)',
         }}
       >
         <span style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 1 }}>{T.hello}</span>

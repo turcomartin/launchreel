@@ -12,15 +12,15 @@ from soundlib import *  # noqa
 
 # ---- 1. Cues from src/theme.ts (base seconds, times PACE). 100 BPM: every cut is on a beat.
 PACE = 1.2                         # same as PACE in src/theme.ts
-DUR = 58.0 * PACE
+DUR = 59.5 * PACE
 BPM = 100
 B = 60 / BPM
 bar = 4 * B
 CUES = dict(name=3.0, statement=6.0, hotel=8.5, admin=10.0, style=18.0, city=21.5, live=26.5, qr=31.5,
-            guest=35.5, phone=37.0, end=55.0)
+            guest=35.5, phone=37.0, end=56.5)
 CUES = {k: v * PACE for k, v in CUES.items()}
 HITS = ["guest", "end"]
-TAPS = [t * PACE for t in (10.5, 14.4, 17.83, 21.33, 26.33, 31.33, 18.9, 19.9, 20.8, 22.1, 23.4, 38.2, 39.9, 42.7)]   # finger taps on screen (incl. sidebar nav taps, 6 frames before each page)
+TAPS = [t * PACE for t in (10.5, 14.4, 17.83, 21.33, 26.33, 31.33, 18.9, 19.9, 20.8, 22.1, 23.4, 38.2, 39.4, 40.9, 41.4, 44.2)]   # finger taps on screen (incl. sidebar nav taps, 6 frames before each page)
 POPS = [f / 30 for f in (5, 18, 31, 44)]                    # question bubbles in the hook (frames)
 
 # ---- 2. Score. Key: F major, warm and open. Fmaj7 - Am7 - Bbmaj7 - C(sus2)
