@@ -1,5 +1,5 @@
 """Lobby demo soundtrack: original score as code (FluidSynth, FluidR3_GM, MIT), SFX synthesized,
-mixed with pedalboard, mastered to -14 LUFS / -1 dBTP. Based on the sound-designer template.
+mixed with pedalboard, mastered to -14 LUFS / -1.5 dBTP (about -1 after AAC). Based on the sound-designer template.
 
 Run:  python3 sound/soundtrack.py      (writes public/music.wav and sound/stems/*.wav)
 Check: analyze_audio.py public/music.wav --hits 33.6,49.2 --cues 3.6,10.2,12,19.8,24,28.8,35.4
@@ -136,7 +136,7 @@ sfx_wet = room(soft_clip(sfx, 8), size=0.5, wet=0.12)
 for k in HITS:
     suck_out(music, CUES[k], 0.2, depth_db=7, fade=0.3)
     suck_out(sfx_wet, CUES[k], 0.2, depth_db=7, fade=0.3)
-mix = master(music + sfx_wet, lufs=-14.0, tp=-1.0)
+mix = master(music + sfx_wet, lufs=-14.0, tp=-1.5)   # headroom: the AAC encode adds about 0.4 dB
 nf = int(0.6 * SR); mix[-nf:] *= np.linspace(1, 0, nf)[:, None]
 
 os.makedirs(os.path.join(HERE, "stems"), exist_ok=True)

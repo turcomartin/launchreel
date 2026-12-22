@@ -1,6 +1,6 @@
 # Lobby demo video
 
-A keynote-style product demo of Lobby, an AI concierge for small independent hotels. It shows the admin view (hotel dashboard) and the guest view (scan, pick an AI app, chat). "Lobby" and "Casa Tilo" are placeholder names.
+A keynote-style product demo of Lobby, an AI concierge for small independent hotels. It shows the admin view (hotel dashboard) and the guest view (scan, log in with room and surname, pick an AI app, chat). "Lobby" and "Casa Tilo" are placeholder names.
 
 This is custom work with the `apple-show-video` and `sound-designer` skills in `vendor/video-projects/`. It does not use the fixed reel template.
 
@@ -19,8 +19,20 @@ node scripts/stills.mjs out/stills 300 600 900             # quick still frames 
 
 ## Versions
 
-- `renders/lobby-demo-en.mp4` and `renders/lobby-demo-es.mp4`: 52.8 s, 1080 × 1920, 30 fps, h264 + aac.
-- Words on screen: `src/copy.ts`. Scene times: `src/theme.ts` (`S`, `PACE`). Keep `sound/soundtrack.py` in step with them.
+- `renders/lobby-demo-en.mp4` and `renders/lobby-demo-es.mp4`: 69.6 s, 1080 × 1920, 30 fps, h264 + aac.
+
+## What it shows
+
+1. Admin, hotel info: read the hotel website, add notes, "Refine with AI" (with a conflict check).
+2. Admin, voice and style.
+3. Admin, neighborhood: shared guide, sections on/off, own tips, city data.
+4. Admin, live data: weather forecast, public transport status, own facts, guest data from the booking system.
+5. Admin, QR code, print card, scan counts.
+6. Guest: scan, log in with room number and surname (dates, guests, ages), pick an AI app.
+7. Guest chat: a greeting for this stay, local customs, a menu, a plan for tomorrow with the live forecast and transport, questions in the hotel's voice.
+
+All guest, weather, transport and scan values are sample data for a made-up hotel. The video does not fetch live data.
+- Words on screen: `src/copy.ts`. Scene times: `src/theme.ts` (`S`, `PACE`), `A` in `src/admin.tsx`, `G` in `src/guest.tsx`. Keep `sound/soundtrack.py` in step with them.
 
 ## Sources
 
