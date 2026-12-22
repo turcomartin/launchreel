@@ -12,15 +12,15 @@ from soundlib import *  # noqa
 
 # ---- 1. Cues from src/theme.ts (base seconds, times PACE). 100 BPM: every cut is on a beat.
 PACE = 1.2                         # same as PACE in src/theme.ts
-DUR = 44.0 * PACE
+DUR = 58.0 * PACE
 BPM = 100
 B = 60 / BPM
 bar = 4 * B
-CUES = dict(name=3.0, statement=6.0, hotel=8.5, admin=10.0, style=16.5, city=20.0, qr=24.0,
-            guest=28.0, phone=29.5, end=41.0)
+CUES = dict(name=3.0, statement=6.0, hotel=8.5, admin=10.0, style=18.0, city=21.5, live=26.5, qr=31.5,
+            guest=35.5, phone=37.0, end=55.0)
 CUES = {k: v * PACE for k, v in CUES.items()}
 HITS = ["guest", "end"]
-TAPS = [t * PACE for t in (12.6, 17.4, 18.4, 19.3, 20.6, 21.9, 30.7, 32.7)]   # finger taps on screen
+TAPS = [t * PACE for t in (10.5, 14.4, 18.9, 19.9, 20.8, 22.1, 23.4, 38.2, 39.9, 42.7)]   # finger taps on screen
 POPS = [f / 30 for f in (5, 18, 31, 44)]                    # question bubbles in the hook (frames)
 
 # ---- 2. Score. Key: F major, warm and open. Fmaj7 - Am7 - Bbmaj7 - C(sus2)
@@ -33,7 +33,7 @@ pad = Track("pad", GM["warm_pad"])
 for i in range(int(DUR / bar) + 1):
     t = i * bar
     if t < CUES["end"]:
-        pad.add(t, bar + 0.05, chord_at(t), vel=62)
+        pad.add(t, min(bar + 0.05, CUES["end"] - t), chord_at(t), vel=62)
 pad.add(CUES["end"], DUR - CUES["end"], chord("F3", "add9"), vel=70)
 pad.swell(0, 2.5, 40, 85).swell(CUES["guest"] - 0.6, CUES["guest"], 85, 70).swell(DUR - 2.5, DUR, 85, 0)
 
@@ -49,7 +49,7 @@ def motif(t0, t1, vel=64, step=B):
         k += 1; t += step
 motif(0.05, CUES["hotel"] - 0.25, 60)
 motif(CUES["admin"], CUES["guest"] - B, 56)
-motif(CUES["phone"], CUES["end"] - 2 * B, 66)
+motif(CUES["phone"], CUES["end"] - 4 * B, 66)   # 1 quiet bar before the end hit
 piano.add(CUES["end"], 3.0, [note("F4"), note("A4"), note("C5"), note("G5")], 70)
 
 bass = Track("bass", GM["fingered_bass"])
@@ -58,15 +58,16 @@ for i in range(int(DUR / bar) + 1):
     if CUES["admin"] <= t < CUES["end"]:
         r = chord_at(t)[0] - 12
         for k in range(4):
-            if not (CUES["guest"] - B <= t + k * B < CUES["guest"]):
-                bass.add(t + k * B, B * 0.8, r, 78 if k == 0 else 64)
+            tb = t + k * B
+            if not (CUES["guest"] - B <= tb < CUES["guest"]) and tb < CUES["end"] - 2 * B:
+                bass.add(tb, B * 0.8, r, 78 if k == 0 else 64)
 bass.add(CUES["end"], 2.5, note("F1"), 80)
 
 strings = Track("strings", GM["slow_strings"])
 for i in range(int(DUR / bar) + 1):
     t = i * bar
-    if CUES["guest"] <= t < CUES["end"]:
-        strings.add(t, bar + 0.05, [n + 12 for n in chord_at(t)], vel=72)
+    if CUES["guest"] <= t < CUES["end"] - 4 * B:   # 1 quiet bar before the end hit
+        strings.add(t, min(bar + 0.05, CUES["end"] - 4 * B - t), [n + 12 for n in chord_at(t)], vel=72)
 strings.add(CUES["guest"] - 2.0, 1.95, [note("C4"), note("G4"), note("C5")], 60)
 strings.swell(CUES["guest"] - 2.0, CUES["guest"] - 0.25, 30, 100).swell(CUES["guest"], CUES["guest"] + 0.5, 120, 85)
 
@@ -76,7 +77,7 @@ horns.add(CUES["guest"], 2 * bar, chord("F3", "power"), vel=104).swell(CUES["gue
 drums = Track("drums", drums=True)
 t = CUES["admin"]
 k = 0
-while t < CUES["end"] - 2 * B - 0.01:   # 2 quiet beats before the end card
+while t < CUES["end"] - 4 * B - 0.01:   # 1 quiet bar (no drums) before the end card
     in_guest = t >= CUES["guest"]
     if not (CUES["guest"] - B <= t < CUES["guest"]):
         if in_guest:
@@ -100,7 +101,7 @@ place(sfx, impact(2.0, weight=0.25, bright=1.2), CUES["name"], -14)       # soft
 place(sfx, shimmer(2.5), CUES["name"] + 0.1, -22)
 place(sfx, whoosh(0.7), CUES["hotel"] - 0.7 * 0.55, -18)
 place(sfx, impact(1.5, weight=0.3, bright=1.0), CUES["admin"], -18)        # dashboard lands
-for c in ("style", "city", "qr"):
+for c in ("style", "city", "live", "qr"):
     place(sfx, whoosh(0.5, 600, 5000), CUES[c] - 0.5 * 0.55, -24)
 for tt in TAPS:
     place(sfx, click(2600, 0.04), tt, -20)
@@ -126,6 +127,7 @@ MUSIC_DB = float(os.environ.get("MUSIC_DB", 12))
 music = np.zeros_like(sfx)
 for name, x in music_stems.items():
     y = process(x, eq[name]) * 10 ** ((level_db[name] + MUSIC_DB) / 20)
+    y = np.pad(y, ((0, max(0, len(music) - len(y))), (0, 0)))[: len(music)]   # float rounding of DUR
     music_stems[name] = y
     music += y
 music = room(music, size=0.75, wet=0.2)
