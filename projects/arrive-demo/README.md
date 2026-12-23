@@ -41,5 +41,5 @@ If the page changes, step 2 measures the new positions (`pos.json`). Check the s
 - Words on screen: `src/copy.ts`. Scene times: `src/theme.ts` (`S`, `PACE`). Keep `sound/soundtrack.py` in step.
 - The 3D card: `src/card3d.tsx`, from the faces of the real print PDF.
 - Fonts: Schibsted Grotesk, regular and italic (SIL Open Font License, `public/fonts/`).
-- Music: original, score as code (`sound/soundtrack.py`), FluidR3_GM sound bank (MIT).
+- Music: original, warm and cinematic, score as code (`sound/soundtrack.py`): felt piano, strings, cello, horns, harp, celesta, timpani and low toms. FluidR3_GM sound bank (MIT).
 - The AI answer in the chat is a sample, written for the video. The message the guest sends is the real one from the guest page.
