@@ -40,5 +40,6 @@ __pycache__/
 .idea/
 .vscode/
 
-# the Lobby demo keeps its final renders in git (music.wav renders again from sound/soundtrack.py)
+# the Lobby and table card demos keep their final renders in git (music.wav renders again from sound/soundtrack.py)
 !projects/lobby-demo/renders/*.mp4
+!projects/arrive-demo/renders/*.mp4

@@ -8,7 +8,7 @@ Rules from the owner: talk to one person, the AI apps by name only (no logos), n
 
 ## Status
 
-**Draft only.** The final video must use the short setup of PR 6 (`claude/easy-setup`) after its real-browser check passes. On 23 Dec 2026 PR 6 said: "Not checked in a real browser yet".
+**Final:** `renders/arrive-demo-en.mp4`, made from mywww PR 6 head `22f3b8a` (`claude/easy-setup`; its page code is the same as `c305c21`, which passed 3363 real-browser checks, 0 fail) and the guest page of mywww `main` (`8a37bd7`).
 
 ## Make it
 

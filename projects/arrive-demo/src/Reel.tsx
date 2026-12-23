@@ -65,9 +65,24 @@ const Screen: React.FC<{ src: string; scroll: number; children?: React.ReactNode
 const Stage: React.FC<{ children: React.ReactNode; top?: number }> = ({ children, top = 510 }) => {
   const f = useCurrentFrame();
   const rise = lerp(f, 0, 26);
+  const sweep = lerp(f, 14, 46, -30, 140);
   return (
     <div style={{ position: 'absolute', left: (1080 - W) / 2, top, perspective: 2200 }}>
-      <div style={{ transform: `translateY(${(1 - rise) * 500}px) rotateX(${(1 - rise) * 24}deg)`, opacity: Math.min(1, rise * 2), transformOrigin: '50% 0%' }}>{children}</div>
+      <div style={{ position: 'relative', transform: `translateY(${(1 - rise) * 500}px) rotateX(${(1 - rise) * 24}deg)`, opacity: Math.min(1, rise * 2), transformOrigin: '50% 0%' }}>
+        {children}
+        {/* a soft light sweep when the screen lands */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: 54,
+            pointerEvents: 'none',
+            mixBlendMode: 'screen',
+            background: `linear-gradient(115deg, transparent ${sweep - 18}%, rgba(255,236,220,0.35) ${sweep}%, transparent ${sweep + 18}%)`,
+            opacity: sweep > -20 && sweep < 130 ? 1 : 0,
+          }}
+        />
+      </div>
     </div>
   );
 };
@@ -482,5 +497,7 @@ export const Reel: React.FC<{ music: boolean }> = ({ music }) => (
     <Sequence from={sec(S.end)} durationInFrames={TOTAL - sec(S.end)}>
       <End />
     </Sequence>
+    {/* cinematic vignette */}
+    <AbsoluteFill style={{ pointerEvents: 'none', background: 'radial-gradient(120% 85% at 50% 45%, transparent 55%, rgba(0,0,0,0.5) 100%)' }} />
   </AbsoluteFill>
 );

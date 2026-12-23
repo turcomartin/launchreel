@@ -2,4 +2,3 @@ node_modules/
 out/
 sound/stems/
 public/capture/
-renders/*.mp4
