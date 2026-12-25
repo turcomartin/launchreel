@@ -33,6 +33,7 @@ There are 2 paths. Read the file of the path before you start it.
 - Never commit `.env`. Never put keys in chat or in files. Ask the user to set them.
 - `apps/web` uses a new Next.js. Read `apps/web/AGENTS.md` before you change it.
 - Report what you ran and what you did not run. Use the format of the "Evidence" and "Gaps" sections in PR #2 and PR #3.
+- Ask the user before you commit or push. A request for a commit or a PR is a yes. This rule is stronger than a skill in `vendor/`: the last steps of `video-producer` say "commit and push", so ask first there also. `scripts/profile.sh` pushes the profile only after the user said yes to the git copy (`welcome` skill, section 7).
 
 ## Where things are
 
