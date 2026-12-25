@@ -180,7 +180,7 @@ Ask for the git copy 1 time for each user:
 
 Before you ask, run `scripts/profile.sh git-check`. If it says "not possible", do not offer the git copy. Tell the user that the profile stays in this session only, and that they can download `brief.md` and `style.md`. Then run `scripts/profile.sh no-git`.
 
-1. Say why, then ask in plain words. Do not say "branch" or "repo" unless the user uses these words: "This session runs in the cloud, so your profile is lost when the session ends. Do you want me to keep it in a private place in your GitHub project? Then I have it in each session. That place holds only the profile." On a computer, the reason is: "Then I have it on your other computers and in cloud sessions."
+1. Say why, say where the copy goes, then ask in plain words: "This session runs in the cloud, so your profile is lost when the session ends. Do you want me to save it in your GitHub repo? It goes in its own branch, `launchreel-profile`, and that branch holds only the profile. Then I have it in each session." If the user does not know the word "branch", explain it in 1 line. On a computer, the reason is: "Then I have it on your other computers and in cloud sessions."
 2. If the user says yes, run `scripts/profile.sh save --git`. After that, `save` updates the git copy each time.
 3. If the user says no, run `scripts/profile.sh no-git`. It records the answer and stops the warning. Do not ask again. Tell the user that they can download `brief.md` and `style.md`.
 4. If the output says that the repo is not private, do not look for another way. The profile describes how a person writes, and it must stay private. Guide the user to a private copy (below).
