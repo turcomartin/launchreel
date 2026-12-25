@@ -91,7 +91,7 @@ Keep it short: give only the row of the intent of the user, in 4 to 6 lines. Giv
 
 For each intent, say: before the first video on a new machine, Claude installs the tools and makes 1 test video. That takes some minutes. Claude does other work during that time.
 
-About the cost: all the work runs in this Claude session and uses the Claude plan of the user. No API key is necessary, for a demo or for an ad. Do not talk about API keys.
+About the cost: all the work runs in this Claude session and uses the Claude plan of the user. No API key is necessary, for a demo or for an ad. If the user asks about API keys, explain why: Claude does the work in this session. Only the platform (path 2) needs a key.
 
 Also say:
 
